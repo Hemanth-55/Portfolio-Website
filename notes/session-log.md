@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-11-28: Soundtrack button (branch feat/music)
+- Done: round sound button next to Menu; player card with the official Spotify embed of Badass (Leo); loads Spotify only on tap; equalizer moves only while playing; fallback to the plain embed. Write-up: website-docs/06.
+- Next: Hemi tries the real embed on the preview, then merge to main.
+
 ## 2026-11-27 (night): Cric Secrets ops floor + transitions (branch feat/cric-office)
 - Done: the Agent Office (pixel-art office where AI agents take a job and return a finished document) is now the **ops floor** under the 3D HQ at `/hq/office/`, cast as Tamil CEO, Research Analyst, Modeling Scientist, Brand & Content and Red Team. Source in `cric-office/` (React + TS + Vite; the same code runs as the local Ollama app). New transitions: portfolio portal zoom → HQ fly-in; HQ → pixel wave → ops floor and back. 14 tests pass; desktop, mobile and reduced-motion verified in a browser. New `website-docs/` notebook records every step.
 - Branch / preview: feat/cric-office (from feat/v2); Vercel preview after push.

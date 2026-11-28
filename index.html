@@ -575,6 +575,34 @@ body.flying .herocopy>*:nth-child(4){transition-delay:1.12s}body.flying .herocop
 .hqops:hover,.hqops:focus-visible{border-color:rgba(255,200,87,.55);transform:translateY(-2px)}
 .hqops .mono{color:var(--gold);font-size:11px;letter-spacing:.14em}.hqops b{font:700 16px var(--body);color:#FFF3EA}.hqops small{color:var(--mute);font-size:12px;margin-left:auto}
 @media (max-width:700px){.hqops small{margin-left:0}.hqstats{grid-template-columns:minmax(0,1fr)}.pcta{left:16px;bottom:14px}.portal{aspect-ratio:4/3}}
+
+/* ===== soundtrack ===== */
+.snd{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:rgba(32,10,28,.8);display:grid;place-items:center;cursor:pointer;transition:border-color .25s,background .25s}
+.snd:hover,.snd[aria-expanded="true"]{border-color:rgba(255,200,190,.4)}
+.snd.playing{background:rgba(255,61,127,.16);border-color:rgba(255,61,127,.6)}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{display:block;width:3px;border-radius:2px;background:linear-gradient(#FFC857,#FF3D7F);transform-origin:bottom}
+.eq i:nth-child(1){height:6px}.eq i:nth-child(2){height:12px}.eq i:nth-child(3){height:9px}.eq i:nth-child(4){height:5px}
+.snd.playing .eq i{animation:eqb .9s ease-in-out infinite alternate}
+.snd.playing .eq i:nth-child(2){animation-duration:.7s;animation-delay:-.3s}.snd.playing .eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.6s}.snd.playing .eq i:nth-child(4){animation-duration:.8s;animation-delay:-.2s}
+@keyframes eqb{from{transform:scaleY(.3)}to{transform:scaleY(1.15)}}
+.sndcard{position:fixed;top:70px;right:max(16px,env(safe-area-inset-right,0px));z-index:45;width:min(352px,calc(100vw - 32px));padding:16px 16px 14px;border-radius:20px;
+  background:rgba(30,10,26,.9);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 30px 70px -30px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:opacity .3s var(--eo),transform .45s var(--eo),visibility 0s .45s}
+.sndcard.open{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--eo),transform .45s var(--eo),visibility 0s}
+.sndhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.sndk{color:var(--mute);font-size:10.5px}
+.sndt{font-family:Anton,Impact,sans-serif;font-size:32px;line-height:1;margin-top:6px;letter-spacing:.01em;text-transform:uppercase;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
+.snds{color:#EFD3CF;font-size:13.5px;margin-top:4px}
+.sndx{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);font-size:17px;cursor:pointer}
+.spwrap{border-radius:12px;overflow:hidden;min-height:152px;background:rgba(255,255,255,.04);display:grid}
+.spwrap iframe{display:block;width:100%;height:152px;border:0}
+.spload{place-self:center;color:var(--mute);font-size:10.5px}
+.sndnote{margin-top:10px;color:var(--mute);font-size:12px;line-height:1.5}
+.sndnote a{color:var(--text)}
+body.rec .snd{display:none}
+@media (max-width:900px){.snd{width:34px;height:34px}.sndcard{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:12px;right:12px;width:auto;transform-origin:bottom center;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.snd.playing .eq i{animation:none}}
 </style>
 
 </head>
@@ -610,9 +638,16 @@ body.flying .herocopy>*:nth-child(4){transition-delay:1.12s}body.flying .herocop
   <nav aria-label="Sections" id="nav"></nav>
   <div class="tools">
     <div class="modes" role="group" aria-label="Experience mode"><button type="button" data-mode="immersive" aria-pressed="true">Immersive</button><button type="button" data-mode="recruiter" aria-pressed="false">Recruiter</button></div>
+    <button class="snd" id="sndBtn" type="button" aria-label="Soundtrack: Badass from Leo. Open the player" aria-expanded="false" aria-controls="sndCard"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button class="chipb" id="kBtn" type="button" aria-label="Open command menu">Menu <kbd class="kbdhint">⌘K</kbd></button>
   </div>
 </header>
+<section class="sndcard" id="sndCard" aria-label="Soundtrack player" aria-hidden="true">
+  <div class="sndhead"><div><div class="mono sndk">Soundtrack · Hemi's pick</div><div class="sndt">Badass</div><div class="snds">From <i>Leo</i> · Anirudh Ravichander</div></div>
+    <button class="sndx" id="sndX" type="button" aria-label="Close the player">×</button></div>
+  <div class="spwrap" id="spEmbed"><div class="spload mono">Loading Spotify…</div></div>
+  <p class="sndnote">Plays through Spotify: a preview, or the full song when you're signed in. <a href="https://open.spotify.com/track/32qnBgfzURbwNayQIEB5W5" target="_blank" rel="noopener">Open in Spotify ↗</a></p>
+</section>
 <div id="prog" aria-hidden="true"></div>
 <div id="ehud" class="mono" aria-hidden="true"></div>
 <div class="rail" id="rail" aria-label="Scene progress"></div>
@@ -1239,6 +1274,26 @@ safe('cine',()=>{const sec=$('#cine');if(!sec)return;const fr=$('#cframe'),v=$('
     const a=clamp((p-.42)/.18,0,1);t.style.opacity=a;t.style.transform=`translateY(${40*(1-a)}px)`;
     rs.forEach((d,i)=>{const b=clamp((p-.62-i*.07)/.14,0,1);d.style.opacity=b;d.style.transform=`translateY(${16*(1-b)}px)`})};
   requestAnimationFrame(tick)});
+
+/* ===================== soundtrack: official Spotify embed, loaded only on tap ===================== */
+safe('music',()=>{const btn=$('#sndBtn'),card=$('#sndCard'),box=$('#spEmbed');if(!btn||!card)return;
+  const ID='32qnBgfzURbwNayQIEB5W5';let ctrl=null,asked=false;
+  const playing=on=>{btn.classList.toggle('playing',on);btn.setAttribute('aria-label',on?'Soundtrack playing: Badass from Leo. Open the player':'Soundtrack: Badass from Leo. Open the player')};
+  const plain=()=>{if(box.querySelector('iframe'))return;box.innerHTML=`<iframe title="Spotify player: Badass from Leo" src="https://open.spotify.com/embed/track/${ID}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`};
+  const load=()=>{if(asked)return;asked=true;
+    const t=setTimeout(()=>{if(!ctrl)plain()},6000);
+    window.onSpotifyIframeApiReady=API=>{const host=document.createElement('div');box.innerHTML='';box.append(host);
+      API.createController(host,{uri:'spotify:track:'+ID,width:'100%',height:152},c=>{clearTimeout(t);ctrl=c;
+        c.addListener('playback_update',e=>playing(!!e.data&&!e.data.isPaused));
+        c.addListener('ready',()=>{const f=box.querySelector('iframe');if(f)f.title='Spotify player: Badass from Leo';try{c.play()}catch(_){}})})};
+    const sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;sc.onerror=()=>{clearTimeout(t);plain()};document.head.append(sc)};
+  const open=()=>{load();card.classList.add('open');card.setAttribute('aria-hidden','false');btn.setAttribute('aria-expanded','true');track('music',{action:'open'})};
+  const close=f=>{card.classList.remove('open');card.setAttribute('aria-hidden','true');btn.setAttribute('aria-expanded','false');if(f)btn.focus()};
+  btn.addEventListener('click',()=>card.classList.contains('open')?close():open());
+  $('#sndX').addEventListener('click',()=>close(true));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains('open'))close(true)});
+  document.addEventListener('pointerdown',e=>{if(card.classList.contains('open')&&!card.contains(e.target)&&!btn.contains(e.target))close()});
+});
 /* ===================== intro ===================== */
 const introEl=$('#intro');
 function endIntro(fast){if(!introEl||introEl.classList.contains('out'))return;introEl.classList.add('out');document.body.classList.remove('lock');if(fast){intro.on=false}else{intro.exit=performance.now()}setTimeout(()=>{introEl.hidden=true},950);try{sessionStorage.setItem('btg-intro','1')}catch(e){}}

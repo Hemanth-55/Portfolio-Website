@@ -26,3 +26,4 @@ At the end of every build session, add a new `0X-session-YYYY-MM-DD-<topic>.md` 
 - what's next
 
 Then add it to the table above. In Claude, say **"wrap up and update website docs"**.
+- `06-session-2026-11-28-soundtrack.md`: the Spotify soundtrack button
