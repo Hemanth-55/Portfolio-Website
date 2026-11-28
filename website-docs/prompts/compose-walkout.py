@@ -1,172 +1,202 @@
-"""'Walk Out': an original hard-rock loop for Hemi's site, composed and synthesised in code.
-E minor, 150 BPM, 16 bars, seamless loop. No samples, no third-party audio."""
+"""'Walk Out' v2: melodic, Anirudh-style energy. Original melody and chords, synthesised in code.
+A minor (harmonic colour: E major as the V), 128 BPM, 16 bars, seamless loop.
+Intro (whistle + plucks + parai) -> drop (supersaw hook, claps, sub bass, pumping pads) -> hook variation -> build back."""
 import numpy as np
 from scipy import signal
 import wave, sys
 
-SR = 44100
-BPM = 150
-BEAT = 60 / BPM
-BAR = 4 * BEAT
-S16 = BEAT / 4
-BARS = 16
-L = int(round(BARS * BAR * SR))
-TAIL = int(3 * SR)
-rng = np.random.default_rng(7)
+SR = 44100; BPM = 128; BEAT = 60 / BPM; BAR = 4 * BEAT; S16 = BEAT / 4; BARS = 16
+L = int(round(BARS * BAR * SR)); TAIL = int(3 * SR)
+rng = np.random.default_rng(11)
 
-def buf():
-    return np.zeros((2, L + TAIL))
-
+def buf(): return np.zeros((2, L + TAIL))
+def T(d): return np.arange(int(d * SR)) / SR
 def place(bus, x, t, pan=0.0, gain=1.0):
     i = int(round(t * SR))
     if x.ndim == 1:
         l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
         x = np.vstack([x * l * 1.414, x * r * 1.414])
     n = min(x.shape[1], bus.shape[1] - i)
-    if n > 0:
-        bus[:, i:i + n] += x[:, :n] * gain
+    if n > 0: bus[:, i:i + n] += x[:, :n] * gain
+def filt(x, kind, f, order=2):
+    return signal.sosfilt(signal.butter(order, f, kind, fs=SR, output='sos'), x)
+def mtof(m): return 440 * 2 ** ((m - 69) / 12)
+def saw(ph): return 2 * (ph % 1) - 1
 
-def bp(x, lo, hi, order=2):
-    sos = signal.butter(order, [lo, hi], 'bandpass', fs=SR, output='sos'); return signal.sosfilt(sos, x)
-def hp(x, f, order=2):
-    sos = signal.butter(order, f, 'highpass', fs=SR, output='sos'); return signal.sosfilt(sos, x)
-def lp(x, f, order=2):
-    sos = signal.butter(order, f, 'lowpass', fs=SR, output='sos'); return signal.sosfilt(sos, x)
-def T(d): return np.arange(int(d * SR)) / SR
-def saw(f, t, ph=0.0): return 2 * ((f * t + ph) % 1) - 1
-def note(n): return 440 * 2 ** ((n - 69) / 12)  # midi -> Hz
+# ---------------- instruments ----------------
+def supersaw(m, dur, bright=3500, voices=7, spread=18, att=.01):
+    t = T(dur + .25); f = mtof(m); out = np.zeros((2, len(t)))
+    for v in range(voices):
+        c = (v - (voices - 1) / 2) / ((voices - 1) / 2) * spread
+        s = saw(f * 2 ** (c / 1200) * t + rng.random())
+        pan = (v / (voices - 1)) * 2 - 1
+        out[0] += s * (1 - pan) * .5; out[1] += s * (1 + pan) * .5
+    env = np.minimum(1, t / att) * np.clip((dur + .2 - t) / .2, 0, 1)
+    out *= env / voices * 2.2
+    return np.vstack([filt(out[0], 'lowpass', bright, 2), filt(out[1], 'lowpass', bright, 2)])
 
-# ---------------- drums ----------------
-def kick():
-    t = T(.45); f = 48 + 120 * np.exp(-t / .028)
-    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .26)
-    click = hp(rng.standard_normal(len(t)), 3000) * np.exp(-t / .004) * .5
-    return np.tanh((body + click) * 2.2) * .95
-def snare():
-    t = T(.5)
-    n = bp(rng.standard_normal(len(t)), 1500, 7500) * np.exp(-t / .11)
-    tone = np.sin(2 * np.pi * 186 * t) * np.exp(-t / .05) + .5 * np.sin(2 * np.pi * 330 * t) * np.exp(-t / .03)
-    return np.tanh((n * .9 + tone * .7) * 1.6) * .8
-def hat(open_=False):
-    t = T(.35 if open_ else .06)
-    return hp(rng.standard_normal(len(t)), 7500, 4) * np.exp(-t / (.12 if open_ else .018)) * .35
-def tom(f0):
-    t = T(.5); f = f0 * (1 + .5 * np.exp(-t / .05))
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .22) * .8
-def crash():
-    t = T(2.6)
-    return hp(rng.standard_normal(len(t)), 4000) * np.exp(-t / .9) * .32
-
-def reverb_ir(sec=1.6, decay=.45):
-    t = T(sec)
-    ir = np.vstack([rng.standard_normal(len(t)), rng.standard_normal(len(t))]) * np.exp(-t / decay)
-    ir = lp(ir, 6000); ir[:, :int(.012 * SR)] *= np.linspace(0, 1, int(.012 * SR)); return ir / np.abs(ir).sum(axis=1, keepdims=True).max() * 18
-
-def verb(bus, mix, ir):
-    wet = np.vstack([signal.fftconvolve(bus[0], ir[0])[:bus.shape[1]], signal.fftconvolve(bus[1], ir[1])[:bus.shape[1]]])
-    return bus + wet * mix
-
-# ---------------- guitar ----------------
-def power(root_midi, dur, palm=False, detune=0.0):
-    t = T(dur + .12)
-    v = np.zeros(len(t))
-    for semi, g in ((0, 1), (7, .8), (12, .6)):
-        f = note(root_midi + semi)
-        for c in (-6, 6):
-            v += g * saw(f * 2 ** ((c + detune) / 1200), t, rng.random())
-    env = np.minimum(1, t / .004)
-    rel = np.clip((dur + .1 - t) / .1, 0, 1)
-    env *= (np.exp(-t / .07) * .9 + .1 if palm else .75 + .25 * np.exp(-t / .25)) * rel
-    x = np.tanh(v * env * 3.2)
-    x = hp(x, 90)
-    x = lp(x, 1400 if palm else 4200, 4)
-    return x * (.5 if palm else .42)
-
-def gtr(bus, root, t0, dur, palm=False):
-    place(bus, power(root, dur, palm, -3), t0, -.75)
-    place(bus, power(root, dur, palm, 4), t0 + .011, .75)
-
-def bass(bus, root, t0, dur):
-    t = T(dur + .05); f = note(root - 12)
-    x = .7 * saw(f, t) + .6 * np.sin(2 * np.pi * f * t)
-    env = np.minimum(1, t / .003) * np.clip((dur + .04 - t) / .04, 0, 1)
-    place(bus, lp(np.tanh(x * env * 1.8), 700, 3) * .55, t0)
-
-def lead(bus, midi, t0, dur):
-    t = T(dur + .05); f = note(midi)
-    vib = 1 + .006 * np.sin(2 * np.pi * 5.6 * t) * np.clip((t - .15) / .2, 0, 1)
+def lead(m, dur):  # bright hook: supersaw + octave-up square for bite, glide-free, slight vibrato
+    t = T(dur + .25); f = mtof(m)
+    vib = 1 + .004 * np.sin(2 * np.pi * 5.8 * t) * np.clip((t - .18) / .2, 0, 1)
     ph = np.cumsum(f * vib) / SR
-    x = .6 * (2 * (ph % 1) - 1) + .4 * np.sign(np.sin(2 * np.pi * ph * 1.003))
-    env = np.minimum(1, t / .01) * (.8 + .2 * np.exp(-t / .2)) * np.clip((dur + .04 - t) / .05, 0, 1)
-    place(bus, lp(np.tanh(x * env * 1.4), 3200, 2) * .22, t0)
+    sq = np.sign(np.sin(2 * np.pi * ph * 2)) * .18
+    env = np.minimum(1, t / .008) * (.75 + .25 * np.exp(-t / .15)) * np.clip((dur + .06 - t) / .08, 0, 1)
+    ss = supersaw(m, dur, bright=5200, voices=7, spread=14, att=.008)[:, :len(t)]
+    return ss * .9 + filt(sq * env, 'lowpass', 4500)[None, :] * .5
 
-# ---------------- arrangement ----------------
-E, G, A, B, C, D = 40, 43, 45, 47, 48, 50  # E2 power-chord roots (low E string)
-drums, gt, bs, ld, cym = buf(), buf(), buf(), buf(), buf()
-K, S_, H = kick(), snare(), hat()
-HO = hat(True)
+def whistle(m, dur):  # airy whistle: sine + breath, expressive vibrato and scoop
+    t = T(dur + .2); f = mtof(m)
+    scoop = 1 - .03 * np.exp(-t / .04)
+    vib = 1 + .009 * np.sin(2 * np.pi * 6.2 * t) * np.clip((t - .12) / .15, 0, 1)
+    ph = np.cumsum(f * scoop * vib) / SR
+    tone = np.sin(2 * np.pi * ph) + .08 * np.sin(4 * np.pi * ph)
+    breath = filt(rng.standard_normal(len(t)), 'bandpass', [f * .9, f * 1.6]) * .12
+    env = np.minimum(1, t / .03) * np.clip((dur + .1 - t) / .12, 0, 1)
+    return (tone + breath) * env * .55
 
-for bar in range(BARS):
-    b0 = bar * BAR
-    sec = bar // 4  # 0 chug, 1 riff, 2 riff+lead, 3 big hits + fill
-    # drums
-    if sec in (0, 1, 2):
-        for k in (0, 6, 8, 11) if sec else (0, 8, 10):
-            place(drums, K, b0 + k * S16)
-        for s in (4, 12):
-            place(drums, S_, b0 + s * S16, .1)
-        for h in range(8):
-            place(drums, HO if (sec and h == 7) else H, b0 + h * 2 * S16, .35, .9 if h % 2 else .6)
-    else:
-        for k in (0, 3, 6, 8):
-            place(drums, K, b0 + k * S16)
-        place(drums, S_, b0 + 8 * S16, .1)
-        for h in range(4):
-            place(drums, HO, b0 + h * 4 * S16, .35, .5)
-        if bar == BARS - 1:  # tom fill back to the top
-            for i, (f, pos) in enumerate(((160, 8), (160, 9), (130, 10), (130, 11), (105, 12), (105, 13), (88, 14), (88, 15))):
-                place(drums, tom(f), b0 + pos * S16, -.4 + i * .1, .9)
-            place(drums, S_, b0 + 14 * S16, .1, .7); place(drums, S_, b0 + 15 * S16, .1, .9)
-    if bar % 4 == 0:
-        place(cym, crash(), b0, -.3)
-    # guitars + bass
+def pluck(m, dur=.22):
+    t = T(dur + .15); f = mtof(m)
+    x = .6 * saw(f * t + rng.random()) + .4 * saw(f * 1.004 * t + rng.random())
+    cut = 600 + 5000 * np.exp(-t / .05)
+    y = np.zeros_like(x); s1 = s2 = 0.0  # simple swept 2-pole lowpass
+    for i in range(len(x)):
+        a = 1 - np.exp(-2 * np.pi * cut[i] / SR); s1 += a * (x[i] - s1); s2 += a * (s1 - s2); y[i] = s2
+    return y * np.exp(-t / .16) * .5
+
+def sub(m, dur):
+    t = T(dur + .03); f = mtof(m - 24)
+    x = np.sin(2 * np.pi * f * t) + .25 * np.sin(4 * np.pi * f * t)
+    env = np.minimum(1, t / .004) * np.clip((dur + .02 - t) / .03, 0, 1)
+    return np.tanh(x * env * 1.4) * .62
+
+def kick():
+    t = T(.38); f = 46 + 140 * np.exp(-t / .022)
+    b = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .2)
+    c = filt(rng.standard_normal(len(t)), 'highpass', 2500) * np.exp(-t / .003) * .4
+    return np.tanh((b + c) * 2.4) * .9
+def clap():
+    t = T(.4); n = filt(rng.standard_normal(len(t)), 'bandpass', [900, 6000]); env = np.zeros(len(t))
+    for k, d in enumerate((0, .009, .018, .027)):
+        env += np.where(t >= d, np.exp(-(t - d) / (.008 if k < 3 else .12)), 0)
+    return n * env * .55
+def hat(open_=False):
+    t = T(.3 if open_ else .05)
+    return filt(rng.standard_normal(len(t)), 'highpass', 8000, 4) * np.exp(-t / (.09 if open_ else .014)) * .28
+def parai(high=True):  # folk frame drum: slap transient + short tuned body
+    t = T(.25); f0 = 260 if high else 170
+    body = np.sin(2 * np.pi * np.cumsum(f0 * (1 + .25 * np.exp(-t / .015))) / SR) * np.exp(-t / .07)
+    slap = filt(rng.standard_normal(len(t)), 'bandpass', [1200, 5000]) * np.exp(-t / .012)
+    return np.tanh((body * .8 + slap * .9) * 1.5) * .5
+def snare_roll_hit():
+    t = T(.16); return filt(rng.standard_normal(len(t)), 'bandpass', [1500, 7000]) * np.exp(-t / .05) * .45
+def riser(dur):
+    t = T(dur); n = rng.standard_normal(len(t)); out = np.zeros(len(t)); seg = int(.05 * SR)
+    for i in range(0, len(t), seg):
+        fc = 400 + 7000 * (i / len(t)) ** 2
+        out[i:i + seg] = filt(n[i:i + seg], 'bandpass', [fc * .7, min(fc * 1.4, 20000)], 1)
+    return out * (t / dur) ** 2 * .35
+def impact():
+    t = T(2.2); return filt(rng.standard_normal(len(t)), 'lowpass', 1200) * np.exp(-t / .5) * .5 + np.sin(2 * np.pi * 45 * t) * np.exp(-t / .6) * .5
+
+def reverb_ir(sec=2.2, decay=.6):
+    t = T(sec); ir = np.vstack([rng.standard_normal(len(t)), rng.standard_normal(len(t))]) * np.exp(-t / decay)
+    ir = np.vstack([filt(ir[0], 'lowpass', 7000), filt(ir[1], 'lowpass', 7000)])
+    pre = int(.02 * SR); ir[:, :pre] = 0
+    return ir / np.abs(ir).sum(axis=1).max() * 14
+def verb(bus, mix, ir):
+    return bus + np.vstack([signal.fftconvolve(bus[c], ir[c])[:bus.shape[1]] for c in (0, 1)]) * mix
+def echo(bus, steps, fb=.35):
+    d = int(steps * S16 * SR); out = bus.copy(); tap = bus.copy()
+    for k in range(1, 4):
+        tap = np.roll(tap, d, axis=1); tap[:, :d] = 0; tap = tap[[1, 0]] * fb; out += tap
+    return out
+
+# ---------------- music ----------------
+# chords per bar (A minor, harmonic colour): Am F G E
+CH = {'Am': [57, 60, 64], 'F': [53, 57, 60], 'G': [55, 59, 62], 'E': [56, 59, 64]}
+ROOT = {'Am': 57, 'F': 53, 'G': 55, 'E': 52}
+PROG = ['Am', 'F', 'G', 'E'] * 4
+# the hook: one phrase per chord, (midi, start16, len16)
+HOOK = {
+    'Am': [(69, 0, 2), (72, 2, 2), (76, 4, 3), (74, 7, 1), (76, 8, 2), (79, 10, 2), (76, 12, 4)],
+    'F':  [(77, 0, 2), (76, 2, 2), (74, 4, 3), (72, 7, 1), (74, 8, 4), (72, 12, 2), (71, 14, 2)],
+    'G':  [(71, 0, 2), (74, 2, 2), (79, 4, 3), (77, 7, 1), (76, 8, 2), (74, 10, 2), (71, 12, 4)],
+    'E':  [(68, 0, 2), (71, 2, 2), (76, 4, 3), (74, 7, 1), (72, 8, 2), (71, 10, 2), (68, 12, 2), (71, 14, 2)],
+}
+HOOK2_E = [(68, 0, 2), (71, 2, 2), (76, 4, 2), (80, 6, 2), (81, 8, 8)]  # lift at the end of the variation
+
+drums, perc, bass, pad, arp, ld, wh, fx = (buf() for _ in range(8))
+K, CL, H, HO = kick(), clap(), hat(), hat(True)
+kick_times = []
+
+for bar, ch in enumerate(PROG):
+    b0 = bar * BAR; sec = bar // 4  # 0 intro, 1 drop, 2 hook variation, 3 build
+    notes = CH[ch]
+    # plucked arpeggio (all sections, softer in drop)
+    patt = [0, 1, 2, 1, 2, 0, 1, 2, 0, 1, 2, 1, 2, 0, 1, 2]
+    for i, k in enumerate(patt):
+        m = notes[k] + (12 if i % 8 in (2, 5) else 0)
+        place(arp, pluck(m + 12), b0 + i * S16, (-.35 if i % 2 else .35), .55 if sec in (1, 2) else .8)
+    # pads (sidechained later)
+    for m in notes:
+        place(pad, supersaw(m, BAR * .98, bright=1800 if sec == 0 else 2600, att=.12), b0, 0, .22)
+    # parai groove (kuthu feel) in intro, variation and build
+    if sec in (0, 2, 3):
+        for st, hi in ((0, 0), (3, 1), (6, 1), (8, 0), (10, 1), (11, 1), (14, 1)):
+            place(perc, parai(bool(hi)), b0 + st * S16, -.25 if hi else .2, .9)
+    if sec in (1, 2):
+        # kick: four on the floor with an Anirudh-style skip into beat 3
+        for st in (0, 4, 8, 12) + ((7,) if bar % 2 else ()):
+            place(drums, K, b0 + st * S16); kick_times.append(b0 + st * S16)
+        for st in (4, 12): place(drums, CL, b0 + st * S16, .05)
+        for i in range(16):
+            place(drums, HO if i % 4 == 2 else H, b0 + i * S16, .3, .75 if i % 2 else .35)
+        # sub bass: root on the beat, octave bounce on the off-beats
+        r = ROOT[ch]
+        for st, oc in ((0, 0), (2, 12), (4, 0), (6, 12), (8, 0), (10, 12), (12, 0), (14, 12)):
+            place(bass, sub(r + oc, S16 * 1.8), b0 + st * S16)
+        # the hook
+        phrase = HOOK2_E if (sec == 2 and bar == 11) else HOOK[ch]
+        for m, st, ln in phrase:
+            place(ld, lead(m, ln * S16 * .95), b0 + st * S16, 0, .55)
+        if sec == 2:  # whistle answers an octave below, delayed by half a bar
+            for m, st, ln in HOOK[ch][:4]:
+                place(wh, whistle(m - 12 + 12, ln * S16), b0 + (st + 8) * S16 if st + 8 < 16 else b0 + st * S16, .3, .55)
     if sec == 0:
-        pat = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 2, 2]
-        for i, p in enumerate(pat):
-            if p == 1: gtr(gt, E, b0 + i * S16, S16 * .9, palm=True); bass(bs, E, b0 + i * S16, S16 * .9)
-            if p == 2: gtr(gt, G if bar % 2 else A, b0 + i * S16, S16 * .95); bass(bs, G if bar % 2 else A, b0 + i * S16, S16 * .9)
-    elif sec in (1, 2):
-        prog = [(E, 0, 3), (E, 3, 3), (G, 6, 2), (A, 8, 3), (A, 11, 3), (G, 14, 2)] if bar % 2 == 0 else \
-               [(C, 0, 3), (C, 3, 3), (D, 6, 2), (B, 8, 6), (B - 12 + 12, 14, 2)]
-        for r, st, ln in prog:
-            gtr(gt, r, b0 + st * S16, ln * S16 * .96); bass(bs, r, b0 + st * S16, ln * S16 * .95)
-    else:
-        for r, st, ln in ((E, 0, 3), (E, 3, 3), (E, 6, 2), (G, 8, 4) if bar % 2 == 0 else (C, 8, 4), (A, 12, 4) if bar % 2 == 0 else (B, 12, 4)):
-            gtr(gt, r, b0 + st * S16, ln * S16 * .96); bass(bs, r, b0 + st * S16, ln * S16 * .95)
-    # lead hook in section 3
-    if sec == 2:
-        hook = [[(76, 0, 2), (79, 2, 2), (81, 4, 3), (79, 7, 1), (76, 8, 4), (74, 12, 4)],
-                [(72, 0, 3), (74, 3, 3), (76, 6, 2), (71, 8, 8)]][bar % 2]
-        if bar == 11: hook = [(76, 0, 2), (79, 2, 2), (83, 4, 4), (81, 8, 2), (79, 10, 2), (78, 12, 4)]
-        for m, st, ln in hook:
-            lead(ld, m, b0 + st * S16, ln * S16 * .97)
+        # intro: whistle states the hook, half speed feel
+        for m, st, ln in HOOK[ch][::2]:
+            place(wh, whistle(m, ln * 2 * S16 * .9), b0 + st * S16, -.15, .8)
+        r = ROOT[ch]; place(bass, sub(r, BAR * .95), b0, 0, .55)
+        if bar == 3: place(fx, riser(BAR), b0, 0, .9)
+    if sec == 3:
+        r = ROOT[ch]
+        for st in (0, 8): place(drums, K, b0 + st * S16); kick_times.append(b0 + st * S16); place(bass, sub(r, S16 * 7), b0 + st * S16)
+        place(drums, CL, b0 + 12 * S16, .05)
+        for m, st, ln in HOOK[ch][:3]:
+            place(wh, whistle(m, ln * S16 * 1.4), b0 + st * S16, .2, .7)
+        if bar == 15:  # snare roll + riser back into the top
+            for i in range(16): place(drums, snare_roll_hit(), b0 + i * S16, 0, .25 + .55 * i / 15)
+            place(fx, riser(BAR), b0, 0, 1)
+    if bar in (4, 8, 0):
+        place(fx, impact(), b0, 0, .8 if bar else .45)
+
+# sidechain pump from the kick onto pads, arps and bass tails
+duck = np.ones(L + TAIL)
+for kt in kick_times:
+    i = int(kt * SR); n = int(.28 * SR); seg = 1 - .65 * np.exp(-np.arange(n) / (.07 * SR))
+    j = min(n, len(duck) - i); duck[i:i + j] = np.minimum(duck[i:i + j], seg[:j])
+pad *= duck; arp *= .5 + .5 * duck; ld *= .85 + .15 * duck
 
 ir = reverb_ir()
-drums = verb(drums, .18, ir)
-ld = verb(ld, .45, ir)
-# lead echo (dotted eighth)
-d = int(3 * S16 * SR); echo = np.zeros_like(ld); echo[:, d:] = ld[:, :-d] * .32; echo[[0, 1], 2 * d:] += ld[[1, 0], :-2 * d] * .14
-ld = ld + echo
+ld = verb(echo(ld, 3, .28), .32, ir)
+wh = verb(echo(wh, 3, .3), .45, ir)
+arp = verb(arp, .25, ir); pad = verb(pad, .3, ir); perc = verb(perc, .15, ir); drums = verb(drums, .08, ir)
 
-mix = drums * 1.0 + gt * .85 + bs * 1.0 + ld * 1.1 + cym * .8
-# seamless loop: fold the tail back onto the start
+mix = drums * 1.0 + perc * .85 + bass * 1.0 + pad * .7 + arp * .6 + ld * 1.0 + wh * .9 + fx * .7
 loop = mix[:, :L].copy(); loop[:, :TAIL] += mix[:, L:L + TAIL]
-# gentle bus glue + limiter
-loop = hp(loop, 30)
-peak = np.abs(loop).max(); loop = loop / peak * 1.6
-loop = np.tanh(loop) / np.tanh(1.6) * .89
-rms = 20 * np.log10(np.sqrt((loop ** 2).mean()))
-print(f"length {L / SR:.2f}s  rms {rms:.1f} dBFS  peak {20*np.log10(np.abs(loop).max()):.1f} dBFS")
-out = (loop.T * 32767).astype('<i2')
+loop = np.vstack([filt(loop[0], 'highpass', 28), filt(loop[1], 'highpass', 28)])
+loop = loop / np.abs(loop).max() * 1.5
+loop = np.tanh(loop) / np.tanh(1.5) * .89
+print(f"length {L/SR:.2f}s  rms {20*np.log10(np.sqrt((loop**2).mean())):.1f} dBFS")
 with wave.open(sys.argv[1], 'wb') as w:
-    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(out.tobytes())
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((loop.T * 32767).astype('<i2').tobytes())

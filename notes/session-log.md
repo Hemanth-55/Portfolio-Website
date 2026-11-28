@@ -1,7 +1,7 @@
 # Build log (newest first)
 
 ## 2026-11-28: Soundtrack toggle (branch feat/music)
-- Done: original loop "Walk Out" (composed in code, media/walkout.mp3) plays from the visitor's first tap; round toggle next to Menu turns it off and remembers the choice. Spotify embed tried first, then dropped (preview-only; can't host Badass). Write-up: website-docs/06.
+- Done: original loop "Walk Out" v2, melodic, Anirudh-style (composed in code, media/walkout.mp3) plays from the visitor's first tap; round toggle next to Menu turns it off and remembers the choice. Spotify embed tried first, then dropped (preview-only; can't host Badass). Write-up: website-docs/06.
 - Next: Hemi listens and approves the loop on the preview, then merge to main.
 
 ## 2026-11-27 (night): Cric Secrets ops floor + transitions (branch feat/cric-office)

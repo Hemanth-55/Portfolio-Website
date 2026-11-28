@@ -1029,7 +1029,7 @@ scene('engine','How this site works',`<div class="wide" style="max-width:940px">
     <div><b>9.81</b><span>m/s² in the cricket simulator: numerically integrated flight, not a canned animation</span></div>
     <div><b>1</b><span>config object holds all content, shared by Immersive and Recruiter modes</span></div>
   </div>
-  <p class="rv" style="font-size:15px">Soundtrack: “Walk Out”, an original 150 BPM loop composed and synthesised in code for this site. No samples, no licences. Turn it off with the sound button at the top.</p>
+  <p class="rv" style="font-size:15px">Soundtrack: “Walk Out”, an original 128 BPM loop composed and synthesised in code for this site. No samples, no licences. Turn it off with the sound button at the top.</p>
   <p class="mono rv">Semantic HTML underneath · keyboard navigable · honours reduced motion · directed and written by me, built with AI-assisted development</p>
 </div>`,{shape:'network',ox:0,s:1.5,tilt:.2,a:.3});
 
@@ -1266,7 +1266,7 @@ safe('music',()=>{const btn=$('#sndBtn');if(!btn)return;const SRC='media/walkout
   const ensure=()=>{if(loading)return loading;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return Promise.reject(new Error('no audio'));
     ctx=ctx||new AC();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
     loading=fetchIt().then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab.slice(0),res,rej))).then(b=>{buffer=b;
-      const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.015)i++;const st=i/b.sampleRate,len=25.6;
+      const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.015)i++;const st=i/b.sampleRate,len=30;
       src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=st;src.loopEnd=Math.min(b.duration,st+len);src.connect(gain);src.start(0,st)});
     return loading};
   const fade=(to,sec)=>{const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(to,t+sec)};

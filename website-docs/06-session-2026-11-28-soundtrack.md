@@ -42,6 +42,19 @@ A stock "royalty-free" track still comes with licence terms that can change or n
 6. **Credit.** The "How this site works" section notes the soundtrack is an original loop composed in code.
 7. The Spotify card from step 2 was removed.
 
+## Version 2: more melodic, Anirudh-style beats (Hemi: "more melodic with beats in it like Anirudh")
+
+Rewritten from scratch. The melody and chords are original; it borrows a style, not a song.
+
+- **Key and groove:** A minor with harmonic-minor colour (Am · F · G · **E major**). 128 BPM, 16 bars, 30 s, seamless loop.
+- **Intro (bars 1–4):** an airy whistle states the hook at half speed over plucked arpeggios, a soft pad, and a parai-style folk drum in a kuthu pattern. A noise riser leads into the drop.
+- **Drop (bars 5–8):** a supersaw lead plays the hook. Four-on-the-floor kick with a skip into beat 3, layered claps, 16th hats, and a sub bass bouncing root–octave. Pads and plucks pump with the kick (sidechain).
+- **Variation (bars 9–12):** the parai returns, the whistle answers the lead, and the last phrase lifts up to a high A.
+- **Build (bars 13–16):** half-time hits with the whistle; a snare roll and riser throw it back to the top.
+- **Sound design, all in code:** 7-voice detuned supersaw, swept-filter plucks, a whistle with scoop and vibrato plus breath noise, a frame-drum slap, convolution reverb, dotted-eighth echo.
+- **Check:** the spectrogram shows a clear melody line, a rhythmic sub bass and an intro → drop level lift (−13.8 dB → −10.6 dB RMS).
+- `media/walkout.mp3` replaced (about 0.6 MB). The script is in `prompts/compose-walkout.py`; v1 was replaced.
+
 ## Tools and skills
 
 - **Python (NumPy, SciPy)**: composed and synthesised the loop.
