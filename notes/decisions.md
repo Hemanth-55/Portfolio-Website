@@ -16,4 +16,4 @@
 - One codebase, two editions, switched by `VITE_EDITION` in `cric-office/src/edition.ts` (2026-11-27)
 - Transitions hand off through sessionStorage flags (`hq-portal`, `px-in`); reduced motion = plain links (2026-11-27)
 - Every session is also written up in `website-docs/` so Hemi can explain and recreate the work (2026-11-27)
-- Music: official Spotify embed of Badass (Leo), never a hosted audio file; Spotify loads only when a visitor taps the sound button (2026-11-28)
+- Music: an original loop composed in code ("Walk Out") plays from the first tap with an on/off toggle; never host copyrighted songs. Badass via Spotify was dropped: preview-only for most visitors (2026-11-28)
