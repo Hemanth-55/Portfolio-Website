@@ -1,5 +1,16 @@
 # Build log (newest first)
 
+## 2026-11-28 (late): Sports Agent Store live + Cric Secrets MCP connector
+- **Live at the permanent link https://hemi5.vercel.app** (hemi.com and hemi.vercel.app are taken; hemi5 is ours and free). The store is at /store/, the MCP endpoint at /api/mcp. Canonical and share links moved to hemi5.
+- **Custom MCP connector** (`api/mcp.js`):
+  - Stateless Streamable HTTP, read-only, public data.
+  - Six tools: store_overview, search_agents, get_agent, chase_win_probability, company_overview, get_catalog.
+  - The store loads its catalogue through it, and the try-it gets its number from it. The home page's HQ cards show live counts over MCP. If the connector is down, the store falls back to its static files.
+- **Store restyled** to the portfolio palette and fonts. Added a three-step guide and a "Connected by MCP" section. One subtle "concept demo" line.
+- **Computer vision:** Hemi confirmed Batting Technique CV is his own project, built with Claude.
+- **Verified:** live Playwright run on desktop and iPhone, 0 errors, no overflow, connector live. Docs: website-docs/08. Link file saved on the Desktop as Website Docs/HEMI-LINK.md.
+- **Next:** India Grassroots agent definitions; the Wave 2 cricket agents; sport names on repeated agent names.
+
 ## 2026-11-27 (night): Cric Secrets ops floor + transitions (branch feat/cric-office)
 - Done: the Agent Office (pixel-art office where AI agents take a job and return a finished document) is now the **ops floor** under the 3D HQ at `/hq/office/`, cast as Tamil CEO, Research Analyst, Modeling Scientist, Brand & Content and Red Team. Source in `cric-office/` (React + TS + Vite; the same code runs as the local Ollama app). New transitions: portfolio portal zoom → HQ fly-in; HQ → pixel wave → ops floor and back. 14 tests pass; desktop, mobile and reduced-motion verified in a browser. New `website-docs/` notebook records every step.
 - Branch / preview: feat/cric-office (from feat/v2); Vercel preview after push.
