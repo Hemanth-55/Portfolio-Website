@@ -20,6 +20,11 @@ Claude: read this file, then `notes/`, at the start of every session.
 - Keep `prefers-reduced-motion`, keyboard navigation, ARIA labels, and mobile performance intact.
 - Demo data is always labeled as demo data.
 
+## Design skills (in `.claude/skills/`, added 29 Nov 2026)
+- **apple-motion** (Apple's WWDC fluid-interfaces rules for the web: springs, respond on press, interruptible, velocity handoff): use for every animation, transition and gesture on the site, and to review existing motion.
+- **apple-look** (Apple's Human Interface Guidelines, 123 pages): use for app UI and as a design review lens (What / Why / Fix). It's written for apps; for web layout, take the principles, not the native controls.
+- Source: https://glamorous-pencil-2e4.notion.site/Make-Claude-Design-to-Apple-s-Standard-The-Two-Skills-3f6f8ee1272181bd8c0df0df5f912e8a (MIT licences kept in each folder).
+
 ## Deploying: main = LIVE
 - Every push to `main` deploys to the live site within about a minute.
 - Small text fixes: commit to `main` after Hemi approves.
