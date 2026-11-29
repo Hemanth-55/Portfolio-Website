@@ -8,17 +8,18 @@
 <meta name="theme-color" content="#F5F5F7">
 <meta property="og:title" content="Sports Agent Store">
 <meta property="og:description" content="AI agents for sports decisions, with the test behind every result we claim. A preview by Cric Secrets.">
-<meta property="og:image" content="https://hemanthkumargopi.vercel.app/og.png">
+<meta property="og:image" content="https://hemi5.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--ink2:#424245;--mute:#6E6E73;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);
-  --accent:#E0245E;--accent2:#FF7A5C;--gold:#E8A33D;--teal:#13A89E;--ok:#1E8E5A;--warn:#B26B00;
-  --wood1:#E9D8C3;--wood2:#D9C1A3;--wood3:#C7A988;
+  /* Hemi's portfolio palette (index.html): void, plum, sunset pink, teal, amber */
+  --bg:#12060F;--card:#1E0A1A;--card2:#2A0F24;--ink:#FFF3EA;--ink2:#E6C3C0;--mute:#C99AA6;--line:rgba(255,170,170,.14);--line2:rgba(255,170,170,.26);
+  --accent:#FF3D7F;--accent2:#FF7A5C;--gold:#FFC857;--teal:#2EC4B6;--ok:#2EC4B6;--warn:#FFC857;
+  --wood1:#2A0F24;--wood2:#241020;--wood3:#3A1430;
   --night:#14060F;--plum:#2A0F24;--sunset:linear-gradient(100deg,#FF3D7F,#FF7A5C 45%,#FFC857);
   --r:22px;--eo:cubic-bezier(.16,1,.3,1);
-  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--disp:"Inter Tight","Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --sans:"Manrope","Segoe UI",Helvetica,Arial,sans-serif;--disp:"Unbounded","Arial Black","Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --pad:clamp(16px,4vw,48px)
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -252,6 +253,46 @@ footer p{max-width:80ch;margin-bottom:8px}
   .earn{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ================= Portfolio theme overrides (dark sunset) ================= */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 14px;max-width:980px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--ink2);line-height:1.5}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);color:#12060F;background:var(--sunset)}
+.steps strong{color:var(--ink);font-weight:600}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.live{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-decoration:none;margin:2px 0 12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.live.ok i{background:var(--teal);box-shadow:0 0 0 4px rgba(46,196,182,.15)}.live.ok{color:#9FEBE2}
+.live.off i{background:var(--gold)}
+.mcpbox{background:linear-gradient(180deg,#22091D,#1A0716);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px)}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px var(--mono);letter-spacing:.06em;color:var(--ink2);margin-bottom:22px}
+.flow span{border:1px solid var(--line2);border-radius:999px;padding:7px 12px}
+.flow .hub{border-color:var(--accent);color:var(--ink);box-shadow:0 0 22px -6px rgba(255,61,127,.6)}
+.flow i{flex:1;min-width:18px;max-width:80px;height:1px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+.mcpgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+@media(max-width:760px){.mcpgrid{grid-template-columns:1fr}}
+.mcpgrid code{display:block;font:500 14px var(--mono);color:var(--ink);background:#12060F;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 12px;overflow-wrap:anywhere}
+.tools{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools li{font:500 12px var(--mono);color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+
+.nav{background:rgba(18,6,15,.82)!important;border-color:var(--line)!important}
+.banner{background:transparent;color:var(--mute);font-size:11.5px;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.banner a{color:var(--ink2)}
+.tile,.table,.fam,.how-card,.studio,.panel,.shopfront{box-shadow:none!important;border-color:var(--line)}
+.tile{background:linear-gradient(180deg,#22091D,#1A0716)}
+.tile:hover,.table:hover{border-color:var(--line2);box-shadow:0 18px 40px -26px rgba(255,61,127,.35)!important}
+.b-verified{background:rgba(46,196,182,.14);color:#6EE3D7}.b-beta{background:rgba(255,200,87,.14);color:#FFD98A}
+.b-building{background:rgba(255,122,92,.14);color:#FFB59A}.b-planned{background:rgba(255,170,170,.08);color:var(--mute)}
+.proof.v{background:rgba(46,196,182,.12);color:#BDF3EC}.proof.b{background:rgba(255,200,87,.12);color:#FFE6B0}.proof.n{background:var(--card2);color:var(--ink2)}
+.pbtn.dark,.seg button[aria-pressed=true]{background:var(--accent);color:#12060F;border-color:var(--accent)}
+.toast{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.table .devs span{background:#12060F;box-shadow:inset 0 0 0 1.5px rgba(255,170,170,.22)}
+.table .devs span.on{background:var(--accent)}
+dialog::backdrop{background:rgba(10,3,8,.6)}
+.sheet{border-left:1px solid var(--line)}
+input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line2)}
+input::placeholder{color:var(--mute)}
+h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -263,7 +304,7 @@ footer p{max-width:80ch;margin-bottom:8px}
     <div class="logo3d"><svg class="mark" viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs>
       <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg)"/><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></svg></div></div></div>
   <div class="gate-copy">
-    <div class="mono">Cric Secrets presents · preview</div>
+    <div class="mono">Cric Secrets presents · concept demo</div>
     <h1>Sports Agent Store</h1>
     <p>The place to find tested AI agents that help coaches make better calls, and to sell the ones you build.</p>
     <button class="enter" id="enter" type="button">Step inside <span aria-hidden="true">→</span></button>
@@ -271,10 +312,10 @@ footer p{max-width:80ch;margin-bottom:8px}
   </div>
 </div>
 
-<div class="banner">Preview of a platform in development. Planned prices, no payments taken. <a href="#how">How it works</a> · <a href="/">Back to Hemi's portfolio</a></div>
+<div class="banner">A concept demo of what Hemi is building. <a href="/">← Hemi's portfolio</a></div>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#top" aria-label="Sports Agent Store home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Agent Store</a>
-  <nav aria-label="Store sections"><a href="#shelf">First shelf</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a></nav>
+  <nav aria-label="Store sections"><a href="#shelf">First shelf</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a><a href="#mcp" class="hide-s">Connector</a></nav>
   <button class="bagbtn" id="bagBtn" type="button" aria-label="Open your bag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN"></b></button>
 </div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="markSym" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg2)"/><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></symbol></svg>
@@ -283,6 +324,12 @@ footer p{max-width:80ch;margin-bottom:8px}
   <section class="hero"><div class="wrap">
     <h2>Welcome in.<br><span>Agents for the big call. The coach still makes it.</span></h2>
     <p class="lede">Every agent is built to make one sports decision better. Each listing says how far it has been tested, from planned to verified. Built by Cric Secrets first, and later by builders like you.</p>
+    <ol class="steps" aria-label="How to use the store">
+      <li><b>1</b><span><strong>Pick your sport.</strong> Each agent does one job, like choosing the next batter or scouting an opponent.</span></li>
+      <li><b>2</b><span><strong>Check the proof.</strong> Every listing shows how far it has been tested, from planned to verified.</span></li>
+      <li><b>3</b><span><strong>Try it, or build your own.</strong> Run the real cricket model here, or design an agent and open your own store.</span></li>
+    </ol>
+    <a class="live" id="live" href="#mcp"><i></i><span>Connecting to Cric Secrets…</span></a>
     <div class="chips" id="chips" aria-live="polite"></div>
     <div class="search" role="search">
       <label class="sr" for="q">Search agents</label><input id="q" type="search" placeholder="Search every agent: “scout”, “workload”, “cricket”…" autocomplete="off">
@@ -362,6 +409,19 @@ footer p{max-width:80ch;margin-bottom:8px}
         <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>You'd keep (85% of net, planned)</small><b id="eYou">$0</b></div><div><small>Store fee (15%, planned)</small><b id="eFee">$0</b></div></div>
         <p class="note" id="earnNote">Illustrative maths, not an earnings estimate. Payment fees are deducted before the split.</p>
         <p class="note">Planned marketplace terms, subject to a final builder agreement. Payment processing fees not included.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="mcp"><div class="wrap">
+    <div class="shead"><h3>Connected by MCP. <span>Built for this store.</span></h3><p>This page doesn't keep its own copy of the agents. It asks Cric Secrets through a custom <b>MCP connector</b> (Model Context Protocol, the open standard AI assistants use to talk to tools). The same connector works in Claude, so an assistant can search the store or run the win model for you.</p></div>
+    <div class="mcpbox">
+      <div class="flow" aria-hidden="true"><span>This website</span><i></i><span class="hub">Cric Secrets MCP</span><i></i><span>Store catalogue · win model · company</span></div>
+      <div class="mcpgrid">
+        <div><div class="mono">Endpoint</div><code id="mcpUrl">https://hemi5.vercel.app/api/mcp</code>
+          <button class="pbtn ghost" type="button" id="mcpCopy">Copy URL</button>
+          <p class="note">Add it in Claude: Settings → Connectors → Add custom connector. Read-only, public data, no sign-in.</p></div>
+        <div><div class="mono">Tools it serves · <span id="mcpState">checking…</span></div><ul class="tools" id="mcpTools"><li>store_overview</li><li>search_agents</li><li>get_agent</li><li>chase_win_probability</li><li>company_overview</li><li>get_catalog</li></ul></div>
       </div>
     </div>
   </div></section>
@@ -457,16 +517,23 @@ function search() {
 const wp = (r, b, w) => { if (r <= 0) return 100; if (w <= 0 || b <= 0) return 0; r = Math.min(r, 120); b = Math.min(b, 60); return GRID[((r - 1) * 60 + (b - 1)) * 10 + (w - 1)] };
 async function grid() { if (GRID) return GRID; const t = await (await fetch('data/wp-grid.txt')).text(); GRID = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)); return GRID }
 
+let mcpT = 0;
+function askMCP(r, b, w) {
+  if (!MCP_OK) return; clearTimeout(mcpT);
+  mcpT = setTimeout(() => mcpTool('chase_win_probability', { runs_needed: r, balls_left: b, wickets_left: w })
+    .then(o => { if (+$('#tr')?.value === r && +$('#tb')?.value === b && +$('#tw')?.value === w) { $('#tp').textContent = o.winProbabilityPercent + '%'; const v = $('#tpv'); if (v) v.textContent = 'answered by the Cric Secrets MCP connector'; } })
+    .catch(() => {}), 160);
+}
 function tryWP(el) {
   el.innerHTML = `<div class="mono">Try it · real model output</div>
     <label for="tr">Runs needed <b id="trv"></b></label><input id="tr" type="range" min="1" max="120" value="30">
     <label for="tb">Balls left <b id="tbv"></b></label><input id="tb" type="range" min="1" max="60" value="18">
     <label for="tw">Wickets left <b id="twv"></b></label><input id="tw" type="range" min="1" max="10" value="5">
-    <div class="big" id="tp" aria-live="polite">…</div><div style="color:#F0D6D2;font-size:13.5px">chance the chasing side wins</div>
+    <div class="big" id="tp" aria-live="polite">…</div><div style="color:#F0D6D2;font-size:13.5px">chance the chasing side wins</div><div class="mono" id="tpv" style="color:#9FEBE2;margin-top:4px;font-size:10px"></div>
     <table aria-label="What the next balls do"><tbody id="tn"></tbody></table>
     <p style="color:#E4B9BE;font-size:12px;margin-top:10px">Men's T20 model trained on chases before 2024, tested on 2,451 chases from 2024 on. Doesn't yet know the bowlers left or the pitch.</p>`;
   grid().then(() => {
-    const d = () => { const r = +$('#tr').value, b = +$('#tb').value, w = +$('#tw').value; $('#trv').textContent = r; $('#tbv').textContent = b; $('#twv').textContent = w; const p = wp(r, b, w); $('#tp').textContent = p + '%';
+    const d = () => { const r = +$('#tr').value, b = +$('#tb').value, w = +$('#tw').value; $('#trv').textContent = r; $('#tbv').textContent = b; $('#twv').textContent = w; const p = wp(r, b, w); $('#tp').textContent = p + '%'; askMCP(r, b, w);
       const bb = Math.max(b - 6, 0), nx = b < 6 ? 'the last ' + b + (b === 1 ? ' ball' : ' balls') : 'the next over', rows = [['Quiet: 4 runs in ' + nx, r - 4, bb, w], ['Par: 8 runs in ' + nx, r - 8, bb, w], ['Big: 15 runs in ' + nx, r - 15, bb, w], ['A wicket and 6 runs in ' + nx, r - 6, bb, w - 1]];
       $('#tn').innerHTML = rows.map(([t, rn, bn, wn]) => { const q = bn <= 0 && rn > 0 ? 0 : wp(rn, bn, wn), x = q - p; return `<tr><td>${t}</td><td>${q}% <span style="color:${x >= 0 ? '#5BD49A' : '#FF8A8A'}">(${x > 0 ? '+' : ''}${x})</span></td></tr>` }).join('') };
     ['#tr', '#tb', '#tw'].forEach(s => $(s).addEventListener('input', d)); d();
@@ -555,7 +622,27 @@ $('#clearQ').addEventListener('click', () => { $('#q').value = ''; $('#fSport').
 ['#bSport', '#bName', '#bJob', '#bStore', '#bPrice', '#bTeams'].forEach(s => $(s).addEventListener('input', prev));
 $('#bSubmit').addEventListener('click', () => toast('Preview only: builder submissions open when the store opens.'));
 
-Promise.all([fetch('data/catalog.json').then(r => r.json()), fetch('data/agents.json').then(r => r.json()).catch(() => ({}))]).then(([c, d]) => {
+// ---- Cric Secrets MCP connector: the store loads through it; static files are the fallback ----
+const MCP_URL = '/api/mcp';
+let mcpId = 0;
+async function mcp(method, params) {
+  const r = await fetch(MCP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++mcpId, method, params }) });
+  if (!r.ok) throw new Error('MCP ' + r.status);
+  const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+const mcpTool = (name, args) => mcp('tools/call', { name, arguments: args || {} }).then(r => { if (r.isError) throw new Error(r.content?.[0]?.text); return r.structuredContent });
+let MCP_OK = false;
+function liveUI(ok, tools) {
+  const l = $('#live'); if (l) { l.classList.toggle('ok', ok); l.classList.toggle('off', !ok); l.querySelector('span').textContent = ok ? 'Live via Cric Secrets MCP' : 'Offline copy · MCP unreachable'; }
+  const st = $('#mcpState'); if (st) st.textContent = ok ? 'connected' : 'not reachable right now';
+  if (tools && $('#mcpTools')) $('#mcpTools').innerHTML = tools.map(t => `<li title="${esc(t.description || '')}">${esc(t.name)}</li>`).join('');
+}
+$('#mcpCopy')?.addEventListener('click', () => { navigator.clipboard?.writeText($('#mcpUrl').textContent).then(() => toast('Connector URL copied'), () => toast($('#mcpUrl').textContent)); });
+const viaMCP = mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'hemi5-store', version: '1.0' } })
+  .then(() => Promise.all([mcpTool('get_catalog', { definitions: true }), mcp('tools/list').catch(() => null)]))
+  .then(([c, tl]) => { MCP_OK = true; liveUI(true, tl && tl.tools); return [c.catalog, c.definitions || {}] });
+const viaFiles = () => Promise.all([fetch('data/catalog.json').then(r => r.json()), fetch('data/agents.json').then(r => r.json()).catch(() => ({}))]);
+viaMCP.catch(e => { console.info('[store] MCP unavailable, using static copy:', e.message); liveUI(false); return viaFiles() }).then(([c, d]) => {
   CAT = c; DEFS = d; safe('render', render); bagUI();
   const m = location.hash.match(/^#agent=(.+)$/); if (m) openAgent(decodeURIComponent(m[1]));
 }).catch(e => { console.warn('[store] catalogue failed', e); $('#chips').innerHTML = '<span class="chip">The catalogue could not load. Please refresh.</span>' });
