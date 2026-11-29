@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sports Agent Store · by Cric Secrets</title>
+<meta name="description" content="A preview of a store for sports AI agents: 250 planned across 25 sport groups, 13 on Cric Secrets' first shelf. Platform in development.">
+<meta name="theme-color" content="#F5F5F7">
+<meta property="og:title" content="Sports Agent Store">
+<meta property="og:description" content="AI agents for sports decisions, with the test behind every result we claim. A preview by Cric Secrets.">
+<meta property="og:image" content="https://hemi5.vercel.app/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  /* Hemi's portfolio palette (index.html): void, plum, sunset pink, teal, amber */
+  --bg:#12060F;--card:#1E0A1A;--card2:#2A0F24;--ink:#FFF3EA;--ink2:#E6C3C0;--mute:#C99AA6;--line:rgba(255,170,170,.14);--line2:rgba(255,170,170,.26);
+  --accent:#FF3D7F;--accent2:#FF7A5C;--gold:#FFC857;--teal:#2EC4B6;--ok:#2EC4B6;--warn:#FFC857;
+  --wood1:#2A0F24;--wood2:#241020;--wood3:#3A1430;
+  --night:#14060F;--plum:#2A0F24;--sunset:linear-gradient(100deg,#FF3D7F,#FF7A5C 45%,#FFC857);
+  --r:22px;--eo:cubic-bezier(.16,1,.3,1);
+  --sans:"Manrope","Segoe UI",Helvetica,Arial,sans-serif;--disp:"Unbounded","Arial Black","Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --pad:clamp(16px,4vw,48px)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:10px}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.grad{background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ================= ENTRANCE: the glass cube on a sunset plaza ================= */
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:#FFF3EA;
+  background:radial-gradient(120% 70% at 50% 100%,#FFC857 0%,#FF7A5C 22%,#C21E56 46%,#3A0F2E 72%,#14060F 100%)}
+#gate.gone{display:none}
+#gate .stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 18%,#fff8,transparent),radial-gradient(1px 1px at 70% 12%,#fff6,transparent),radial-gradient(1.4px 1.4px at 85% 30%,#fff5,transparent),radial-gradient(1px 1px at 40% 8%,#fff7,transparent),radial-gradient(1px 1px at 10% 35%,#fff4,transparent);opacity:.8}
+#gate .plaza{position:absolute;left:-10%;right:-10%;bottom:0;height:34vh;background:linear-gradient(180deg,rgba(20,6,15,.0),rgba(20,6,15,.85) 60%);transform-origin:bottom}
+#gate .plaza::before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(255,200,150,.12) 1px,transparent 1px),linear-gradient(0deg,rgba(255,200,150,.12) 1px,transparent 1px);background-size:80px 40px;transform:perspective(400px) rotateX(60deg);transform-origin:bottom;mask-image:linear-gradient(transparent,#000 40%)}
+.scene{position:relative;width:min(46vmin,360px);aspect-ratio:1;perspective:1100px;margin-bottom:6vh}
+.cube{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg);animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(328deg)}}
+.face{position:absolute;inset:0;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 55%,rgba(255,200,87,.12));
+  box-shadow:inset 0 0 40px rgba(255,255,255,.12);backface-visibility:visible}
+.face::after{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(0deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:33.33% 33.33%;opacity:.35}
+.f1{transform:translateZ(calc(min(46vmin,360px)/2))}.f2{transform:rotateY(90deg) translateZ(calc(min(46vmin,360px)/2))}
+.f3{transform:rotateY(180deg) translateZ(calc(min(46vmin,360px)/2))}.f4{transform:rotateY(-90deg) translateZ(calc(min(46vmin,360px)/2))}
+.f5{transform:rotateX(90deg) translateZ(calc(min(46vmin,360px)/2));background:rgba(255,255,255,.08)}
+.logo3d{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);transform-style:preserve-3d;animation:counter 26s linear infinite}
+@keyframes counter{from{transform:translate(-50%,-50%) rotateY(32deg)}to{transform:translate(-50%,-50%) rotateY(-328deg)}}
+.mark{display:block;width:100%;height:100%;filter:drop-shadow(0 0 24px rgba(255,200,87,.9))}
+.gate-copy{position:absolute;left:0;right:0;bottom:max(7vh,36px);text-align:center;padding:0 20px}
+.gate-copy .mono{color:#FFD9C8;opacity:.85}
+.gate-copy h1{font-family:var(--disp);font-weight:700;font-size:clamp(40px,7vw,84px);letter-spacing:-.035em;line-height:1;margin:10px 0 10px}
+.gate-copy p{color:#FFE3D6;font-size:clamp(15px,1.6vw,19px);max-width:44ch;margin:0 auto 22px}
+.enter{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;border:0;background:#FFF3EA;color:var(--night);font-weight:600;font-size:16px;box-shadow:0 18px 50px -12px rgba(255,200,87,.7);transition:transform .3s var(--eo)}
+.enter:hover{transform:translateY(-2px)}
+.skipin{display:block;margin:14px auto 0;background:none;border:0;color:#FFD9C8;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#gate.go .scene{animation:walkin 1.15s cubic-bezier(.7,0,.2,1) forwards}
+#gate.go .gate-copy{animation:fadeout .5s forwards}
+#gate.go .logo3d{transition:opacity .35s;opacity:0}
+#gate.go::after{content:"";position:absolute;inset:0;background:var(--bg);animation:light .5s .75s forwards;opacity:0}
+@keyframes walkin{to{transform:scale(9) translateY(4%)}}
+@keyframes fadeout{to{opacity:0;transform:translateY(16px)}}
+@keyframes light{to{opacity:1}}
+
+/* ================= STORE CHROME ================= */
+.nav{position:sticky;top:0;z-index:30;background:rgba(245,245,247,.78);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:52px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:24px;height:24px}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:13px}
+.nav nav a{text-decoration:none;color:var(--ink2);white-space:nowrap}
+.nav nav a:hover{color:var(--ink)}
+.bagbtn{position:relative;width:36px;height:36px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
+.bagbtn b{position:absolute;right:0;top:2px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font:600 10px/17px var(--sans);text-align:center;padding:0 4px}
+.bagbtn b:empty{display:none}
+.banner{background:#1D1D1F;color:#F5F5F7;font-size:12.5px;text-align:center;padding:9px 16px}
+.banner a{color:#FFB59A}
+
+/* ================= HERO ================= */
+.hero{padding:56px 0 18px}
+.hero h2{font-family:var(--disp);font-size:clamp(44px,7vw,88px);font-weight:700;letter-spacing:-.04em;line-height:.98}
+.hero h2 span{color:var(--mute)}
+.hero p.lede{font-size:clamp(17px,1.6vw,21px);color:var(--ink2);margin:16px 0 26px;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:13.5px;color:var(--ink2)}
+.chip b{color:var(--ink);font-weight:700;margin-right:5px}
+.search{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search input,.search select{height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--card);padding:0 16px;font:15px var(--sans);color:var(--ink);min-width:0}
+.search input{flex:1 1 280px}
+.search select{flex:0 1 auto}
+
+/* ================= SECTIONS ================= */
+section.block{padding:54px 0}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.shead h3{font-family:var(--disp);font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.shead h3 span{color:var(--mute)}
+.shead p{color:var(--mute);font-size:15px;max-width:52ch}
+
+/* product tiles */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:18px;overflow-x:auto;padding:6px 2px 22px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tile{scroll-snap-align:start;position:relative;background:var(--card);border-radius:var(--r);padding:22px 22px 20px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:10px;min-height:270px;text-align:left;transition:transform .35s var(--eo),box-shadow .35s var(--eo)}
+.tile:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(0,0,0,.25)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font:700 15px var(--disp);letter-spacing:-.02em;flex:none}
+.tile h4{font-family:var(--disp);font-size:21px;letter-spacing:-.02em;line-height:1.15}
+.tile p{color:var(--ink2);font-size:14px;flex:1}
+.tile .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);gap:8px}
+.tile .meta b{color:var(--ink);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-verified{background:#E6F4EC;color:var(--ok)}.b-beta{background:#FFF2DE;color:var(--warn)}.b-building{background:#EAF1FF;color:#2F5BD3}.b-planned{background:#F0F0F2;color:var(--mute)}
+
+/* Cric Secrets shop-in-shop */
+.cs{position:relative;overflow:hidden;border-radius:30px;background:radial-gradient(90% 120% at 85% 0%,#C21E56 0%,#3A0F2E 45%,#14060F 80%);color:#FFF3EA;padding:clamp(26px,4vw,52px);isolation:isolate}
+.cs::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,240,230,.09) 1px,transparent 1.4px);background-size:6px 6px;z-index:-1}
+.cs .row{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,56px);align-items:center}
+.cs h3{font-family:var(--disp);font-size:clamp(34px,4.4vw,58px);font-weight:700;letter-spacing:-.035em;line-height:1}
+.cs p{color:#F0D6D2;margin:14px 0 22px;font-size:16px;max-width:48ch}
+.cs .acts{display:flex;flex-wrap:wrap;gap:10px}
+.pbtn{background:none;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:14.5px;text-decoration:none;transition:transform .25s var(--eo)}
+.pbtn:hover{transform:translateY(-1px)}
+.pbtn.light{background:#FFF3EA;color:var(--night)}
+.pbtn.ghost{border-color:rgba(255,243,234,.35);color:#FFF3EA}
+.pbtn.dark{background:var(--ink);color:#fff}
+.pbtn.line{border-color:var(--line2);color:var(--ink);background:var(--card)}
+.cs-shelf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cs-shelf button{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,243,234,.07);border:1px solid rgba(255,243,234,.14);border-radius:14px;padding:11px 12px;color:#FFF3EA;font-size:13.5px;transition:background .25s}
+.cs-shelf button:hover{background:rgba(255,243,234,.14)}
+.cs-shelf i{width:8px;height:8px;border-radius:50%;flex:none}
+.cs .mini{margin-top:16px;color:#E4B9BE;font-size:12.5px}
+
+/* the avenue: one wood table per sport */
+.avenue{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.table{position:relative;text-align:left;border:0;border-radius:20px;padding:18px 18px 16px;background:var(--card);border:1px solid var(--line);overflow:hidden;min-height:176px;transition:transform .35s var(--eo),box-shadow .35s var(--eo)}
+.table:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px rgba(0,0,0,.3)}
+.table .wood{position:absolute;left:12px;right:12px;bottom:12px;height:26px;border-radius:8px;background:linear-gradient(180deg,var(--wood1),var(--wood2));box-shadow:inset 0 -3px 0 var(--wood3)}
+.table .devs{position:absolute;left:22px;right:22px;bottom:30px;display:flex;gap:6px;align-items:flex-end}
+.table .devs span{flex:1;max-width:20px;border-radius:4px;background:#1D1D1F;box-shadow:inset 0 0 0 1.5px #3a3a3c}
+.table h4{font-family:var(--disp);font-size:18px;letter-spacing:-.02em}
+.table small{color:var(--mute);font-size:12.5px;display:block;margin-top:2px}
+.table .dot{position:absolute;right:16px;top:18px;font-size:11.5px;color:var(--mute)}
+
+/* families */
+.fams{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.fam b{display:block;font-family:var(--disp);font-size:17px;letter-spacing:-.01em;margin:10px 0 4px}
+.fam p{font-size:13.5px;color:var(--ink2)}
+.fam small{display:block;margin-top:10px;color:var(--mute);font-size:12px}
+.formula{margin-top:18px;text-align:center;color:var(--ink2);font-size:15px}
+.formula b{font-family:var(--disp);font-size:22px;color:var(--ink)}
+
+/* today at the store */
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sess{border-radius:22px;padding:22px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-align:left;border:0}
+.sess .mono{opacity:.85}
+.sess b{font-family:var(--disp);font-size:22px;letter-spacing:-.02em;line-height:1.15;display:block;margin:10px 0 6px}
+.sess span{font-size:14px;opacity:.9}
+
+/* builder studio */
+.studio{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.step{margin-bottom:18px}
+.step label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.step label span{color:var(--mute);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.field{width:100%;height:44px;border-radius:12px;border:1px solid var(--line2);padding:0 14px;font:15px var(--sans);background:var(--card);color:var(--ink)}
+textarea.field{height:76px;padding:10px 14px;resize:vertical}
+.range{display:flex;align-items:center;gap:12px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{min-width:70px;text-align:right;font-weight:600}
+.shopfront{border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.shopfront .sign{padding:18px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shopfront .sign b{font-family:var(--disp);font-size:20px;letter-spacing:-.02em}
+.shopfront .floor{background:linear-gradient(180deg,#FAFAFB,#F1F1F3);padding:22px 20px 16px}
+.shopfront .tbl{border-radius:10px;background:linear-gradient(180deg,var(--wood1),var(--wood2));box-shadow:inset 0 -3px 0 var(--wood3);height:16px;margin-top:-6px}
+.earn{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.earn div{background:var(--bg);border-radius:14px;padding:12px}
+.earn b{display:block;font-family:var(--disp);font-size:22px;letter-spacing:-.02em}
+.earn small{color:var(--mute);font-size:12px}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+
+/* product sheet + bag */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;inset:0}
+dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:min(640px,100%);background:var(--card);overflow-y:auto;box-shadow:-30px 0 80px -40px rgba(0,0,0,.4);animation:slide .45s var(--eo)}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.sheet .in{padding:28px clamp(20px,4vw,36px) 40px}
+.x{position:sticky;top:12px;float:right;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);font-size:18px;z-index:2}
+.sheet h3{font-family:var(--disp);font-size:34px;letter-spacing:-.03em;line-height:1.05;margin:14px 0 8px}
+.sheet .sub{color:var(--ink2);font-size:16px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.kv div{background:var(--bg);border-radius:14px;padding:12px}
+.kv small{display:block;color:var(--mute);font-size:12px}
+.kv b{font-size:15px}
+.proof{border-radius:16px;padding:14px 16px;margin:12px 0;font-size:14.5px}
+.proof.v{background:#E6F4EC;color:#0F5132}.proof.b{background:#FFF6E5;color:#6B4200}.proof.n{background:var(--bg);color:var(--ink2)}
+.buy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 6px}
+.price{font-family:var(--disp);font-size:26px;font-weight:700;letter-spacing:-.02em}
+.price small{font-size:13px;color:var(--mute);font-weight:500;letter-spacing:0}
+details.sec{border-top:1px solid var(--line);padding:14px 0}
+details.sec summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.sec summary::after{content:"+";color:var(--mute)}
+details.sec[open] summary::after{content:"–"}
+details.sec .body{margin-top:10px;font-size:14px;color:var(--ink2);white-space:pre-wrap;overflow-x:auto}
+.try{background:#14060F;color:#FFF3EA;border-radius:20px;padding:20px;margin:16px 0}
+.try .mono{color:#FFB59A}
+.try label{display:flex;justify-content:space-between;font-size:13.5px;margin-top:12px;color:#F0D6D2}
+.try input[type=range]{width:100%;accent-color:#FF7A5C}
+.try .big{font-family:var(--disp);font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:14px}
+.try table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.try td{padding:6px 0;border-top:1px solid rgba(255,243,234,.12)}
+.try td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:rgba(255,243,234,.06);border-radius:12px;padding:10px 12px}
+.opt small{color:#E4B9BE;grid-column:1}
+.opt b{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--disp);font-size:24px}
+.opt.best{outline:1.5px solid #FFC857}
+.bag{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--card);padding:26px 24px;overflow-y:auto;animation:slide .45s var(--eo)}
+.bag h3{font-family:var(--disp);font-size:28px;letter-spacing:-.02em;margin-bottom:16px}
+.bag li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}
+.bag li button{border:0;background:none;color:var(--accent);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-size:14px;opacity:0;transition:.35s var(--eo);z-index:80;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{padding:40px 0 60px;color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);margin-top:30px}
+footer p{max-width:80ch;margin-bottom:8px}
+.empty{color:var(--mute);padding:20px 0}
+
+@media (max-width:760px){
+  .nav .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:4px 12px}
+  .bagbtn{margin-left:auto}
+  .nav nav{order:3;width:100%;margin:0;gap:20px;overflow-x:auto;scrollbar-width:none;padding:4px 0 6px;font-size:14px}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a.hide-s{display:inline}
+  .rail{grid-auto-columns:minmax(240px,78vw)}
+}
+@media (max-width:900px){
+  .cs .row,.studio{grid-template-columns:1fr}
+  .fams{grid-template-columns:1fr 1fr}
+  .today{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .nav nav{gap:14px}
+  .fams{grid-template-columns:1fr}
+  .cs-shelf{grid-template-columns:1fr}
+  .earn{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ================= Portfolio theme overrides (dark sunset) ================= */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 14px;max-width:980px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--ink2);line-height:1.5}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);color:#12060F;background:var(--sunset)}
+.steps strong{color:var(--ink);font-weight:600}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.live{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-decoration:none;margin:2px 0 12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.live.ok i{background:var(--teal);box-shadow:0 0 0 4px rgba(46,196,182,.15)}.live.ok{color:#9FEBE2}
+.live.off i{background:var(--gold)}
+.mcpbox{background:linear-gradient(180deg,#22091D,#1A0716);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px)}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px var(--mono);letter-spacing:.06em;color:var(--ink2);margin-bottom:22px}
+.flow span{border:1px solid var(--line2);border-radius:999px;padding:7px 12px}
+.flow .hub{border-color:var(--accent);color:var(--ink);box-shadow:0 0 22px -6px rgba(255,61,127,.6)}
+.flow i{flex:1;min-width:18px;max-width:80px;height:1px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+.mcpgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+@media(max-width:760px){.mcpgrid{grid-template-columns:1fr}}
+.mcpgrid code{display:block;font:500 14px var(--mono);color:var(--ink);background:#12060F;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 12px;overflow-wrap:anywhere}
+.tools{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools li{font:500 12px var(--mono);color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+
+.nav{background:rgba(18,6,15,.82)!important;border-color:var(--line)!important}
+.banner{background:transparent;color:var(--mute);font-size:11.5px;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.banner a{color:var(--ink2)}
+.tile,.table,.fam,.how-card,.studio,.panel,.shopfront{box-shadow:none!important;border-color:var(--line)}
+.tile{background:linear-gradient(180deg,#22091D,#1A0716)}
+.tile:hover,.table:hover{border-color:var(--line2);box-shadow:0 18px 40px -26px rgba(255,61,127,.35)!important}
+.b-verified{background:rgba(46,196,182,.14);color:#6EE3D7}.b-beta{background:rgba(255,200,87,.14);color:#FFD98A}
+.b-building{background:rgba(255,122,92,.14);color:#FFB59A}.b-planned{background:rgba(255,170,170,.08);color:var(--mute)}
+.proof.v{background:rgba(46,196,182,.12);color:#BDF3EC}.proof.b{background:rgba(255,200,87,.12);color:#FFE6B0}.proof.n{background:var(--card2);color:var(--ink2)}
+.pbtn.dark,.seg button[aria-pressed=true]{background:var(--accent);color:#12060F;border-color:var(--accent)}
+.toast{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.table .devs span{background:#12060F;box-shadow:inset 0 0 0 1.5px rgba(255,170,170,.22)}
+.table .devs span.on{background:var(--accent)}
+dialog::backdrop{background:rgba(10,3,8,.6)}
+.sheet{border-left:1px solid var(--line)}
+input,select,textarea{background:var(--card);color:var(--ink);border-color:var(--line2)}
+input::placeholder{color:var(--mute)}
+h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
+</style>
+</head>
+<body>
+
+<!-- ENTRANCE -->
+<div id="gate" role="dialog" aria-label="Sports Agent Store entrance">
+  <div class="stars"></div><div class="plaza"></div>
+  <div class="scene" aria-hidden="true"><div class="cube"><div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div>
+    <div class="logo3d"><svg class="mark" viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs>
+      <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg)"/><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></svg></div></div></div>
+  <div class="gate-copy">
+    <div class="mono">Cric Secrets presents · concept demo</div>
+    <h1>Sports Agent Store</h1>
+    <p>The place to find tested AI agents that help coaches make better calls, and to sell the ones you build.</p>
+    <button class="enter" id="enter" type="button">Step inside <span aria-hidden="true">→</span></button>
+    <button class="skipin" id="skipin" type="button">Skip the entrance</button>
+  </div>
+</div>
+
+<div class="banner">A concept demo of what Hemi is building. <a href="/">← Hemi's portfolio</a></div>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Sports Agent Store home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Agent Store</a>
+  <nav aria-label="Store sections"><a href="#shelf">First shelf</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a><a href="#mcp" class="hide-s">Connector</a></nav>
+  <button class="bagbtn" id="bagBtn" type="button" aria-label="Open your bag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN"></b></button>
+</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="markSym" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg2)"/><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></symbol></svg>
+
+<main id="top">
+  <section class="hero"><div class="wrap">
+    <h2>Welcome in.<br><span>Agents for the big call. The coach still makes it.</span></h2>
+    <p class="lede">Every agent is built to make one sports decision better. Each listing says how far it has been tested, from planned to verified. Built by Cric Secrets first, and later by builders like you.</p>
+    <ol class="steps" aria-label="How to use the store">
+      <li><b>1</b><span><strong>Pick your sport.</strong> Each agent does one job, like choosing the next batter or scouting an opponent.</span></li>
+      <li><b>2</b><span><strong>Check the proof.</strong> Every listing shows how far it has been tested, from planned to verified.</span></li>
+      <li><b>3</b><span><strong>Try it, or build your own.</strong> Run the real cricket model here, or design an agent and open your own store.</span></li>
+    </ol>
+    <a class="live" id="live" href="#mcp"><i></i><span>Connecting to Cric Secrets…</span></a>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="search" role="search">
+      <label class="sr" for="q">Search agents</label><input id="q" type="search" placeholder="Search every agent: “scout”, “workload”, “cricket”…" autocomplete="off">
+      <label class="sr" for="fSport">Sport</label><select id="fSport"><option value="">All sports</option></select>
+      <label class="sr" for="fStatus">Status</label><select id="fStatus"><option value="">Any status</option><option value="verified">Verified</option><option value="beta">Beta</option><option value="building">Building</option><option value="planned">Planned</option></select>
+    </div>
+  </div></section>
+
+  <section class="block" id="results" hidden aria-live="polite"><div class="wrap">
+    <div class="shead"><h3 id="resT">Results</h3><button class="pbtn line" id="clearQ" type="button">Clear search</button></div>
+    <div class="rail" id="resRail"></div>
+  </div></section>
+
+  <section class="block" id="shelf"><div class="wrap">
+    <div class="shead"><h3>The first shelf. <span>Built by Cric Secrets.</span></h3><p>13 agents we build ourselves to stock the store, cricket first. Status and proof are shown as they really are.</p></div>
+    <div class="rail" id="shelfRail"></div>
+  </div></section>
+
+  <section class="block" id="cric"><div class="wrap">
+    <div class="cs">
+      <div class="row">
+        <div>
+          <div class="mono" style="color:#FFB59A">Store in store · Cricket</div>
+          <h3>Cric Secrets.</h3>
+          <p>Our own shop inside the store, run separately for cricket by a team of AI agents led by Tamil CEO. Start with the hardest call in the game: chasing 20 off 6, who walks out next?</p>
+          <div class="acts">
+            <a class="pbtn light" href="/hq/office/" data-pixel aria-label="Enter the Cric Secrets cricket office (pixel ops floor)">Enter the cricket office →</a>
+            <a class="pbtn ghost" href="/hq/">3D headquarters</a>
+            <button class="pbtn ghost" type="button" data-open="cricket/chase-win-probability">Try the win model</button>
+          </div>
+          <div class="mini">India first: replies in Tamil, Hindi and English are on the roadmap, with prices in rupees.</div>
+        </div>
+        <div><div class="cs-shelf" id="csShelf"></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="avenue"><div class="wrap">
+    <div class="shead"><h3>Shop by sport. <span>25 tables.</span></h3><p>Shop by sport, plus one table for college athletic departments. Ten agents each, released in three waves, most-needed first. Open listings are waiting for builders.</p></div>
+    <div class="avenue" id="avenueGrid"></div>
+  </div></section>
+
+  <section class="block" id="families"><div class="wrap">
+    <div class="shead"><h3>Eight families. <span>Build once, adapt everywhere.</span></h3><p>Every agent belongs to a family. We build one strong template per family, adapt it to each sport, and builders fork it for every level.</p></div>
+    <div class="fams" id="famGrid"></div>
+    <p class="formula"><b>8</b> families × <b>25</b> sports × <b>5</b> levels = room for about <b>1,000</b> agents. <b>250</b> are planned today.</p>
+  </div></section>
+
+  <section class="block" id="today"><div class="wrap">
+    <div class="shead"><h3>Today at the Store.</h3><p>Short sessions that show how the store works.</p></div>
+    <div class="today">
+      <button class="sess" type="button" data-open="cricket/next-batter" style="background:linear-gradient(150deg,#C21E56,#FF7A5C)"><div class="mono">Session · 2 min</div><div><b>The 20-off-6 problem</b><span>See how the Next-Batter Agent compares three batters in the last over (illustrative).</span></div></button>
+      <a class="sess" href="#sell" style="background:linear-gradient(150deg,#1D1D1F,#3A3A3C);text-decoration:none"><div class="mono">Session · 5 min</div><div><b>Open your own store</b><span>Pick a template, name your agent, see your shop and what you'd earn.</span></div></a>
+      <a class="sess" href="#how" style="background:linear-gradient(150deg,#0E7C74,#13A89E);text-decoration:none"><div class="mono">Session · 3 min</div><div><b>How proof works</b><span>Why every listing shows its test, and what “Verified” really means.</span></div></a>
+    </div>
+  </div></section>
+
+  <section class="block" id="sell"><div class="wrap">
+    <div class="shead"><h3>Sell your agent. <span>Planned: 85% to you.</span></h3><p>Builders open their own store inside ours. Start from a family template, adapt it to your sport and level, and list it. Planned terms: you keep 85% of net sales (after payment fees), the store keeps 15%.</p></div>
+    <div class="studio">
+      <div class="panel" aria-label="Builder studio">
+        <div class="step"><label>1 · Template <span>(family)</span></label><div class="seg" id="bFam" role="group" aria-label="Family template"></div></div>
+        <div class="step"><label for="bSport">2 · Sport</label><select class="field" id="bSport"></select></div>
+        <div class="step"><label>3 · Level</label><div class="seg" id="bLevel" role="group" aria-label="Level"></div></div>
+        <div class="step"><label for="bName">4 · Your agent</label><input class="field" id="bName" maxlength="48" placeholder="e.g., Powerplay Field Setter"><textarea class="field" id="bJob" maxlength="160" style="margin-top:8px" placeholder="The decision it improves, in one sentence"></textarea></div>
+        <div class="step"><label for="bStore">5 · Your store</label><input class="field" id="bStore" maxlength="32" placeholder="e.g., Marina Cricket Lab"><div class="seg" id="bColor" role="group" aria-label="Store colour" style="margin-top:8px"></div></div>
+        <div class="step"><label for="bPrice">6 · Price per team, per month</label><div class="range"><input id="bPrice" type="range" min="5" max="199" value="29"><output id="bPriceO" for="bPrice">$29</output></div>
+          <label for="bTeams" style="margin-top:12px">Teams subscribed</label><div class="range"><input id="bTeams" type="range" min="1" max="500" value="40"><output id="bTeamsO" for="bTeams">40</output></div></div>
+        <button class="pbtn dark" id="bSubmit" type="button">Submit for review</button>
+        <p class="note">Preview only: submissions open when the store opens. Every agent needs a proof plan before it can be listed, and a back-test before it can be Verified. Agents for under-18s need guardian consent and a data agreement before listing.</p>
+      </div>
+      <div>
+        <div class="shopfront" aria-live="polite">
+          <div class="sign" id="sfSign"><b id="sfName">Your store</b><span class="mono" style="opacity:.85">Store in store</span></div>
+          <div class="floor"><div class="tile" id="sfTile" style="min-height:220px;box-shadow:none"></div><div class="tbl"></div></div>
+        </div>
+        <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>You'd keep (85% of net, planned)</small><b id="eYou">$0</b></div><div><small>Store fee (15%, planned)</small><b id="eFee">$0</b></div></div>
+        <p class="note" id="earnNote">Illustrative maths, not an earnings estimate. Payment fees are deducted before the split.</p>
+        <p class="note">Planned marketplace terms, subject to a final builder agreement. Payment processing fees not included.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="mcp"><div class="wrap">
+    <div class="shead"><h3>Connected by MCP. <span>Built for this store.</span></h3><p>This page doesn't keep its own copy of the agents. It asks Cric Secrets through a custom <b>MCP connector</b> (Model Context Protocol, the open standard AI assistants use to talk to tools). The same connector works in Claude, so an assistant can search the store or run the win model for you.</p></div>
+    <div class="mcpbox">
+      <div class="flow" aria-hidden="true"><span>This website</span><i></i><span class="hub">Cric Secrets MCP</span><i></i><span>Store catalogue · win model · company</span></div>
+      <div class="mcpgrid">
+        <div><div class="mono">Endpoint</div><code id="mcpUrl">https://hemi5.vercel.app/api/mcp</code>
+          <button class="pbtn ghost" type="button" id="mcpCopy">Copy URL</button>
+          <p class="note">Add it in Claude: Settings → Connectors → Add custom connector. Read-only, public data, no sign-in.</p></div>
+        <div><div class="mono">Tools it serves · <span id="mcpState">checking…</span></div><ul class="tools" id="mcpTools"><li>store_overview</li><li>search_agents</li><li>get_agent</li><li>chase_win_probability</li><li>company_overview</li><li>get_catalog</li></ul></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="block" id="how"><div class="wrap">
+    <div class="shead"><h3>How the store works.</h3></div>
+    <div class="fams">
+      <div class="fam"><span class="badge b-planned">Planned</span><b>In the catalogue</b><p>The job, the sport and the family are set. Anyone can claim it from the template.</p></div>
+      <div class="fam"><span class="badge b-building">Building</span><b>Definition written</b><p>Inputs, outputs, method, free and legal data, and a proof plan.</p></div>
+      <div class="fam"><span class="badge b-beta">Beta</span><b>Runs end to end</b><p>Works on real inputs. No accuracy claim yet.</p></div>
+      <div class="fam"><span class="badge b-verified">Verified</span><b>Tested on unseen data</b><p>Back-tested on data it never saw, next to a simple baseline, with limits stated.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Sports Agent Store</b> is a preview of a platform in development by <b>Cric Secrets</b>, Hemi's cricket decision-intelligence company. The company is run by a team of AI agents led by Tamil CEO, with Hemi approving anything involving money, contracts or outreach.</p>
+  <p>Prices are planned list prices, not offers. No payments are taken. Marketplace terms (85% to builders) are a proposal pending a builder agreement reviewed by a lawyer. Results shown as “Verified” come from held-out tests; demo outputs are labelled. Ball-by-ball data from Cricsheet (cricsheet.org), used under ODC-By 1.0, processed and modelled by Cric Secrets.</p>
+  <p>Match-day use only where the competition's playing conditions allow it, on the team analyst's approved device; never sent to players or the dugout. Agents use public data only, never inside information, and are not for betting or fantasy use. Not affiliated with or endorsed by the NCAA, BCCI, ICC or any league or team named.</p>
+  <p><a href="/">Hemi's portfolio</a> · <a href="/hq/">Cric Secrets HQ</a> · <a href="/hq/office/">Cricket office</a></p>
+</div></footer>
+
+<dialog id="sheetD" aria-label="Agent details"><div class="sheet" role="document"><div class="in"><button class="x" type="button" data-close aria-label="Close">×</button><div id="sheetBody"></div></div></div></dialog>
+<dialog id="bagD" aria-label="Your bag"><div class="bag"><button class="x" type="button" data-close aria-label="Close">×</button><h3>Your bag</h3><ul id="bagList"></ul><div id="bagFoot"></div></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/hq/pixel-transition.js" defer></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const safe = (n, f) => { try { f() } catch (e) { console.warn('[store]', n, e) } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FAMC = { decide: '#E0245E', scout: '#6C47D9', recruit: '#2F5BD3', ready: '#13A89E', video: '#1D1D1F', develop: '#E8A33D', fans: '#FF7A5C', ops: '#6E6E73' };
+const STATUS = { verified: 'Verified', beta: 'Beta', building: 'Building', planned: 'Planned' };
+const mono = n => n.split(/[\s&-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+let CAT = null, DEFS = {}, GRID = null, bag = [];
+try { bag = JSON.parse(localStorage.getItem('sas-bag') || '[]') } catch (e) { bag = [] }
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600) };
+
+/* ---------- entrance ---------- */
+safe('gate', () => {
+  const g = $('#gate'); let seen = false; try { seen = sessionStorage.getItem('sas-in') } catch (e) {}
+  const open = fast => { try { sessionStorage.setItem('sas-in', 1) } catch (e) {}; if (fast || RM) { g.classList.add('gone'); return } g.classList.add('go'); setTimeout(() => g.classList.add('gone'), 1300) };
+  if (seen || location.hash) { g.classList.add('gone'); return }
+  document.body.style.overflow = 'hidden';
+  const done = () => { document.body.style.overflow = ''; };
+  $('#enter').addEventListener('click', () => { open(false); setTimeout(done, 900) });
+  $('#skipin').addEventListener('click', () => { open(true); done() });
+  $('#enter').focus({ preventScroll: true });
+  addEventListener('keydown', e => { if (!g.classList.contains('gone') && e.key === 'Escape') { open(true); done() } });
+});
+
+/* ---------- data ---------- */
+const tileHTML = a => `<button class="tile" type="button" data-open="${esc(a.id)}">
+  <div class="top"><div class="ic" style="background:${FAMC[a.family]}">${mono(a.name)}</div><span class="badge b-${a.status}">${STATUS[a.status]}</span></div>
+  <h4>${esc(a.name)}</h4><p>${esc(a.job)}</p>
+  <div class="meta"><span>${esc(a.groupName)} · ${esc(a.familyName)}</span><b>${a.forSale === false ? '<span style="font-weight:500;color:var(--mute)">Not for sale yet</span>' : (a.priceINR ? '₹' + a.priceINR.toLocaleString('en-IN') : '$' + a.priceUSD) + '<span style="font-weight:400;color:var(--mute)">/mo</span>'}</b></div></button>`;
+
+function render() {
+  const s = CAT.summary;
+  $('#chips').innerHTML = [[s.agents, 'agents'], [s.groups, 'sport groups'], [Object.keys(CAT.families).length, 'families'], [s.firstShelf, "on Cric Secrets' first shelf"], [s.byStatus.verified, 'verified']].map(([n, l]) => `<span class="chip"><b>${n}</b>${l}</span>`).join('');
+  const first = CAT.agents.filter(a => a.firstShelf).sort((a, b) => ['verified', 'beta', 'building'].indexOf(a.status) - ['verified', 'beta', 'building'].indexOf(b.status));
+  $('#shelfRail').innerHTML = first.map(tileHTML).join('');
+  const csBtn = a => `<button type="button" data-open="${esc(a.id)}"><i style="background:${a.status === 'verified' ? '#5BD49A' : a.status === 'beta' ? '#FFC857' : a.status === 'building' ? '#8FB3FF' : '#7A5A66'}"></i>${esc(a.name)}</button>`;
+  const india = CAT.agents.filter(a => a.group === 'cricket-india');
+  $('#csShelf').innerHTML = CAT.agents.filter(a => a.group === 'cricket').map(csBtn).join('') + (india.length ? `<div class="mono" style="grid-column:1/-1;color:#FFB59A;margin-top:8px">New · India grassroots collection</div>` + india.map(csBtn).join('') : '');
+  const groups = Object.entries(CAT.groups).filter(([, g]) => !g.collection);
+  $('#fSport').innerHTML += groups.map(([k, g]) => `<option value="${k}">${esc(g.name)}</option>`).join('');
+  $('#avenueGrid').innerHTML = groups.map(([k, g]) => {
+    const ags = CAT.agents.filter(a => a.group === k), live = ags.filter(a => a.status !== 'planned').length;
+    return `<button class="table" type="button" data-sport="${k}"><h4>${esc(g.name)}</h4><small>${esc(g.region)}</small><span class="dot">${live ? live + ' on the shelf' : '10 open'}</span>
+      <div class="devs" aria-hidden="true">${ags.map(a => `<span style="height:${a.wave === 1 ? 34 : a.wave === 2 ? 26 : 20}px;${a.status !== 'planned' ? 'background:' + FAMC[a.family] : 'opacity:.25'}"></span>`).join('')}</div><div class="wood"></div></button>`
+  }).join('');
+  $('#famGrid').innerHTML = Object.entries(CAT.families).map(([k, f]) => {
+    const n = CAT.agents.filter(a => a.family === k).length;
+    return `<div class="fam"><div class="ic" style="background:${FAMC[k]};width:40px;height:40px;border-radius:11px;font-size:13px">${mono(f.name)}</div><b>${esc(f.name)}</b><p>${esc(f.job)}</p><small>${n} agents in the catalogue</small></div>`
+  }).join('');
+  studio();
+}
+
+/* ---------- search ---------- */
+function search() {
+  const q = $('#q').value.trim().toLowerCase(), sp = $('#fSport').value, st = $('#fStatus').value;
+  const on = q || sp || st; $('#results').hidden = !on; if (!on) return;
+  const r = CAT.agents.filter(a => (!sp || a.group === sp) && (!st || a.status === st) && (!q || (a.name + ' ' + a.job + ' ' + a.groupName + ' ' + a.familyName).toLowerCase().includes(q)));
+  $('#resT').textContent = `${r.length} agent${r.length === 1 ? '' : 's'}`;
+  $('#resRail').innerHTML = r.length ? r.slice(0, 60).map(tileHTML).join('') : '<p class="empty">No agents match. Try another word, or open a table below.</p>';
+}
+
+/* ---------- product sheet ---------- */
+const wp = (r, b, w) => { if (r <= 0) return 100; if (w <= 0 || b <= 0) return 0; r = Math.min(r, 120); b = Math.min(b, 60); return GRID[((r - 1) * 60 + (b - 1)) * 10 + (w - 1)] };
+async function grid() { if (GRID) return GRID; const t = await (await fetch('data/wp-grid.txt')).text(); GRID = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)); return GRID }
+
+let mcpT = 0;
+function askMCP(r, b, w) {
+  if (!MCP_OK) return; clearTimeout(mcpT);
+  mcpT = setTimeout(() => mcpTool('chase_win_probability', { runs_needed: r, balls_left: b, wickets_left: w })
+    .then(o => { if (+$('#tr')?.value === r && +$('#tb')?.value === b && +$('#tw')?.value === w) { $('#tp').textContent = o.winProbabilityPercent + '%'; const v = $('#tpv'); if (v) v.textContent = 'answered by the Cric Secrets MCP connector'; } })
+    .catch(() => {}), 160);
+}
+function tryWP(el) {
+  el.innerHTML = `<div class="mono">Try it · real model output</div>
+    <label for="tr">Runs needed <b id="trv"></b></label><input id="tr" type="range" min="1" max="120" value="30">
+    <label for="tb">Balls left <b id="tbv"></b></label><input id="tb" type="range" min="1" max="60" value="18">
+    <label for="tw">Wickets left <b id="twv"></b></label><input id="tw" type="range" min="1" max="10" value="5">
+    <div class="big" id="tp" aria-live="polite">…</div><div style="color:#F0D6D2;font-size:13.5px">chance the chasing side wins</div><div class="mono" id="tpv" style="color:#9FEBE2;margin-top:4px;font-size:10px"></div>
+    <table aria-label="What the next balls do"><tbody id="tn"></tbody></table>
+    <p style="color:#E4B9BE;font-size:12px;margin-top:10px">Men's T20 model trained on chases before 2024, tested on 2,451 chases from 2024 on. Doesn't yet know the bowlers left or the pitch.</p>`;
+  grid().then(() => {
+    const d = () => { const r = +$('#tr').value, b = +$('#tb').value, w = +$('#tw').value; $('#trv').textContent = r; $('#tbv').textContent = b; $('#twv').textContent = w; const p = wp(r, b, w); $('#tp').textContent = p + '%'; askMCP(r, b, w);
+      const bb = Math.max(b - 6, 0), nx = b < 6 ? 'the last ' + b + (b === 1 ? ' ball' : ' balls') : 'the next over', rows = [['Quiet: 4 runs in ' + nx, r - 4, bb, w], ['Par: 8 runs in ' + nx, r - 8, bb, w], ['Big: 15 runs in ' + nx, r - 15, bb, w], ['A wicket and 6 runs in ' + nx, r - 6, bb, w - 1]];
+      $('#tn').innerHTML = rows.map(([t, rn, bn, wn]) => { const q = bn <= 0 && rn > 0 ? 0 : wp(rn, bn, wn), x = q - p; return `<tr><td>${t}</td><td>${q}% <span style="color:${x >= 0 ? '#5BD49A' : '#FF8A8A'}">(${x > 0 ? '+' : ''}${x})</span></td></tr>` }).join('') };
+    ['#tr', '#tb', '#tw'].forEach(s => $(s).addEventListener('input', d)); d();
+  }).catch(() => { $('#tp').textContent = 'Unavailable'; });
+}
+function tryNB(el) {
+  el.innerHTML = `<div class="mono">Try it · last over, 20 needed</div>
+    <div class="big" id="nbp">…</div><div style="color:#F0D6D2;font-size:13.5px">chance to win right now (real model, 5 wickets left)</div>
+    <div class="opts" id="nbo"></div>
+    <p style="color:#E4B9BE;font-size:12px;margin-top:10px">Batter cards are <b>illustrative</b>, not model output. The live chance above is real. The agent is in beta: it does not yet model bowlers, pitch or form.</p>`;
+  grid().then(() => { $('#nbp').textContent = wp(20, 6, 5) + '%' }).catch(() => {});
+  $('#nbo').innerHTML = [['Batter B', 'Finisher · scores fastest at the death', 12, 1], ['Batter A', 'Power hitter · more boundaries, more risk', 10], ['Batter C', 'Anchor · lower strike rate at the death', 6]]
+    .map(([n, s, p, best]) => `<div class="opt${best ? ' best' : ''}"><span><b style="font-family:var(--sans);font-size:15px;grid-row:auto">${n}</b>${best ? ' · send next' : ''}</span><small>${s}</small><b>${p}%</b></div>`).join('');
+}
+
+function openAgent(id) {
+  const a = CAT.agents.find(x => x.id === id); if (!a) return; const d = DEFS[id];
+  const proofCls = a.status === 'verified' ? 'v' : a.status === 'beta' ? 'b' : 'n';
+  const proofTxt = a.proof || (a.status === 'building' ? 'Definition written; proof plan set. No accuracy claim until it is back-tested.' : 'In the catalogue. Builders can claim it from the ' + a.familyName + ' template.');
+  const secs = d ? ['Inputs', 'Output', 'Method', 'Data (free and legal)', 'Proof plan', 'Limits'].filter(k => d[k]).map(k => `<details class="sec"><summary>${k}</summary><div class="body">${esc(d[k].replace(/\*\*/g, '').replace(/`/g, ''))}</div></details>`).join('') : '';
+  $('#sheetBody').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center"><div class="ic" style="background:${FAMC[a.family]}">${mono(a.name)}</div><span class="badge b-${a.status}">${STATUS[a.status]}</span>${a.firstShelf ? '<span class="badge b-planned" style="background:#FCE7EF;color:var(--accent)">First shelf</span>' : ''}</div>
+    <h3>${esc(a.name)}</h3><p class="sub">${esc(d && d.decision ? d.decision : a.job)}</p>
+    <div class="kv"><div><small>Sport</small><b>${esc(a.groupName)}</b></div><div><small>Family</small><b>${esc(a.familyName)}</b></div><div><small>Release</small><b>${a.launch ? ['1st', '2nd', '3rd'][a.wave - 1] + ' wave' : 'Collection'}</b></div></div>
+    <div class="proof ${proofCls}"><b>${a.status === 'verified' ? 'Verified · ' : a.status === 'beta' ? 'Beta · ' : ''}</b>${esc(proofTxt.replace(/^(Verified|Beta)\b:?\s*/, ''))}</div>
+    <div id="tryBox"></div>
+    <div class="buy"><div class="price">${a.forSale === false ? 'Not for sale yet' : (a.priceINR ? '₹' + a.priceINR.toLocaleString('en-IN') : '$' + a.priceUSD) + '<small> / team / month · planned</small>'}</div>
+      ${a.status === 'planned' ? `<button class="pbtn dark" type="button" data-claim="${esc(a.id)}">Build this agent</button>` : a.forSale === false ? `<a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Pilot list: ' + a.name)}">Join the free pilot list</a>` : `<button class="pbtn dark" type="button" data-add="${esc(a.id)}">Add to bag</button>`}</div>${a.forSale === false ? `<p class="note">Not for sale yet: ${esc(a.notForSaleReason)}</p>` : ''}
+    <p class="note">Builder: ${esc(a.builder)}${d && d.buyers ? ' · For: ' + esc(d.buyers) : ''}</p>${secs}`;
+  if (a.family === 'decide' && a.group.startsWith('cricket')) $('#tryBox').insertAdjacentHTML('beforebegin', '<p class="note">Match-day use only where the playing conditions allow it, on the team analyst\'s approved device. Never sent to players or the dugout. Not for betting or fantasy use.</p>');
+  if (id === 'cricket/chase-win-probability' || id === 'cricket/next-batter') { const t = document.createElement('div'); t.className = 'try'; $('#tryBox').append(t); (id === 'cricket/next-batter' ? tryNB : tryWP)(t) }
+  $('#sheetD').showModal(); $('#sheetD .x').focus(); history.replaceState(null, '', '#agent=' + encodeURIComponent(id));
+}
+
+/* ---------- bag ---------- */
+function bagUI() {
+  $('#bagN').textContent = bag.length || '';
+  try { localStorage.setItem('sas-bag', JSON.stringify(bag)) } catch (e) {}
+  const items = bag.map(id => CAT.agents.find(a => a.id === id)).filter(a => a && a.forSale !== false);
+  $('#bagList').innerHTML = items.length ? items.map(a => `<li><span>${esc(a.name)}<br><small style="color:var(--mute)">${esc(a.groupName)}</small></span><span>${a.priceINR ? '₹' + a.priceINR : '$' + a.priceUSD}/mo · planned<br><button type="button" data-rm="${esc(a.id)}">Remove</button></span></li>`).join('') : '<li>Your bag is empty.</li>';
+  const usd = items.filter(a => !a.priceINR).reduce((s, a) => s + a.priceUSD, 0), inr = items.filter(a => a.priceINR).reduce((s, a) => s + a.priceINR, 0);
+  $('#bagFoot').innerHTML = items.length ? `<p style="margin:16px 0;font-weight:600">${[usd ? '$' + usd + '/mo' : '', inr ? '₹' + inr.toLocaleString('en-IN') + '/mo' : ''].filter(Boolean).join(' + ')}</p>
+    <a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Sports Agent Store: pilot interest')}&body=${encodeURIComponent('Hi Hemi, I would like to pilot: ' + items.map(a => a.name).join(', '))}">Join the free pilot list</a>
+    <p class="note">Pilots are free. No payments are taken in this preview; this opens an email to Hemi.</p>` : '';
+}
+
+/* ---------- builder studio ---------- */
+let B = { fam: 'scout', level: 'Amateur', color: '#E0245E' };
+function studio() {
+  $('#bFam').innerHTML = Object.entries(CAT.families).map(([k, f]) => `<button type="button" data-f="${k}" aria-pressed="${k === B.fam}">${esc(f.name)}</button>`).join('');
+  $('#bSport').innerHTML = Object.entries(CAT.groups).map(([k, g]) => `<option value="${k}">${esc(g.name)}</option>`).join('');
+  $('#bLevel').innerHTML = ['Pro', 'College', 'Youth', 'Amateur', "Women's"].map(l => `<button type="button" data-l="${l}" aria-pressed="${l === B.level}">${l}</button>`).join('');
+  $('#bColor').innerHTML = ['#E0245E', '#1D1D1F', '#2F5BD3', '#13A89E', '#E8A33D', '#6C47D9'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === B.color}" aria-label="Colour ${c}" style="width:30px;height:30px;padding:0;background:${c};border-color:${c}"></button>`).join('');
+  prev();
+}
+function prev() {
+  const f = CAT.families[B.fam], sp = CAT.groups[$('#bSport').value] || { name: 'Cricket' };
+  const name = $('#bName').value.trim() || `${B.level} ${f.name.split(' ')[0]} Agent`, job = $('#bJob').value.trim() || f.job;
+  const price = +$('#bPrice').value, teams = +$('#bTeams').value, gross = price * teams;
+  $('#bPriceO').textContent = '$' + price; $('#bTeamsO').textContent = teams;
+  $('#sfName').textContent = $('#bStore').value.trim() || 'Your store';
+  $('#sfSign').style.background = B.color;
+  $('#sfTile').innerHTML = `<div class="top"><div class="ic" style="background:${B.color}">${mono(name)}</div><span class="badge b-planned">In review</span></div><h4>${esc(name)}</h4><p>${esc(job)}</p><div class="meta"><span>${esc(sp.name)} · ${esc(B.level)} · ${esc(f.name)}</span><b>$${price}/mo</b></div>`;
+  $('#eGross').textContent = '$' + gross.toLocaleString(); $('#eYou').textContent = '$' + Math.round(gross * .85).toLocaleString(); $('#eFee').textContent = '$' + Math.round(gross * .15).toLocaleString();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open],[data-sport],[data-add],[data-rm],[data-claim],[data-f],[data-l],[data-c],[data-close],[data-pixel]'); if (!t) return;
+  if (t.dataset.open) { openAgent(t.dataset.open) }
+  else if (t.dataset.sport) { $('#fSport').value = t.dataset.sport; $('#q').value = ''; $('#fStatus').value = ''; search(); $('#results').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }) }
+  else if (t.dataset.add) { if (!bag.includes(t.dataset.add)) bag.push(t.dataset.add); bagUI(); toast('Added to your bag') }
+  else if (t.dataset.rm) { bag = bag.filter(x => x !== t.dataset.rm); bagUI() }
+  else if (t.dataset.claim) { const a = CAT.agents.find(x => x.id === t.dataset.claim); $('#sheetD').close(); B.fam = a.family; $('#bName').value = a.name; $('#bJob').value = a.job; studio(); $('#bSport').value = a.group; prev(); $('#sell').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }) }
+  else if (t.dataset.f) { B.fam = t.dataset.f; $$('#bFam button').forEach(b => b.setAttribute('aria-pressed', b === t)); prev() }
+  else if (t.dataset.l) { B.level = t.dataset.l; $$('#bLevel button').forEach(b => b.setAttribute('aria-pressed', b === t)); prev() }
+  else if (t.dataset.c) { B.color = t.dataset.c; $$('#bColor button').forEach(b => b.setAttribute('aria-pressed', b === t)); prev() }
+  else if (t.hasAttribute('data-close')) { t.closest('dialog').close() }
+  else if (t.dataset.pixel !== undefined && window.pixelGo && !RM) { e.preventDefault(); const r = t.getBoundingClientRect(); pixelGo(t.getAttribute('href'), { x: r.left + r.width / 2, y: r.top + r.height / 2, label: 'CRIC SECRETS · CRICKET OFFICE' }) }
+});
+$('#sheetD').addEventListener('close', () => history.replaceState(null, '', location.pathname));
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close() }));
+$('#bagBtn').addEventListener('click', () => { bagUI(); $('#bagD').showModal() });
+['#q', '#fSport', '#fStatus'].forEach(s => $(s).addEventListener('input', search));
+$('#clearQ').addEventListener('click', () => { $('#q').value = ''; $('#fSport').value = ''; $('#fStatus').value = ''; search() });
+['#bSport', '#bName', '#bJob', '#bStore', '#bPrice', '#bTeams'].forEach(s => $(s).addEventListener('input', prev));
+$('#bSubmit').addEventListener('click', () => toast('Preview only: builder submissions open when the store opens.'));
+
+// ---- Cric Secrets MCP connector: the store loads through it; static files are the fallback ----
+const MCP_URL = '/api/mcp';
+let mcpId = 0;
+async function mcp(method, params) {
+  const r = await fetch(MCP_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++mcpId, method, params }) });
+  if (!r.ok) throw new Error('MCP ' + r.status);
+  const j = await r.json(); if (j.error) throw new Error(j.error.message); return j.result;
+}
+const mcpTool = (name, args) => mcp('tools/call', { name, arguments: args || {} }).then(r => { if (r.isError) throw new Error(r.content?.[0]?.text); return r.structuredContent });
+let MCP_OK = false;
+function liveUI(ok, tools) {
+  const l = $('#live'); if (l) { l.classList.toggle('ok', ok); l.classList.toggle('off', !ok); l.querySelector('span').textContent = ok ? 'Live via Cric Secrets MCP' : 'Offline copy · MCP unreachable'; }
+  const st = $('#mcpState'); if (st) st.textContent = ok ? 'connected' : 'not reachable right now';
+  if (tools && $('#mcpTools')) $('#mcpTools').innerHTML = tools.map(t => `<li title="${esc(t.description || '')}">${esc(t.name)}</li>`).join('');
+}
+$('#mcpCopy')?.addEventListener('click', () => { navigator.clipboard?.writeText($('#mcpUrl').textContent).then(() => toast('Connector URL copied'), () => toast($('#mcpUrl').textContent)); });
+const viaMCP = mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'hemi5-store', version: '1.0' } })
+  .then(() => Promise.all([mcpTool('get_catalog', { definitions: true }), mcp('tools/list').catch(() => null)]))
+  .then(([c, tl]) => { MCP_OK = true; liveUI(true, tl && tl.tools); return [c.catalog, c.definitions || {}] });
+const viaFiles = () => Promise.all([fetch('data/catalog.json').then(r => r.json()), fetch('data/agents.json').then(r => r.json()).catch(() => ({}))]);
+viaMCP.catch(e => { console.info('[store] MCP unavailable, using static copy:', e.message); liveUI(false); return viaFiles() }).then(([c, d]) => {
+  CAT = c; DEFS = d; safe('render', render); bagUI();
+  const m = location.hash.match(/^#agent=(.+)$/); if (m) openAgent(decodeURIComponent(m[1]));
+}).catch(e => { console.warn('[store] catalogue failed', e); $('#chips').innerHTML = '<span class="chip">The catalogue could not load. Please refresh.</span>' });
+})();
+</script>
+</body>
+</html>

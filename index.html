@@ -10,11 +10,11 @@
 <meta property="og:description" content="Professional cricketer building a career in sports analytics, machine learning and AI. Boston, MA.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://hemanthkumargopi.vercel.app/og.png">
+<meta property="og:image" content="https://hemi5.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://hemanthkumargopi.vercel.app/">
-<link rel="canonical" href="https://hemanthkumargopi.vercel.app/">
+<meta property="og:url" content="https://hemi5.vercel.app/">
+<link rel="canonical" href="https://hemi5.vercel.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -974,9 +974,11 @@ scene('lab','Analytics playground',`<div class="wide">
 scene('hq','Cric Secrets HQ',`<div class="wide">
   <div class="mono kick rv">World · Cric Secrets HQ</div>
   <h2 class="rv">Walk into the company I'm building</h2>
-  <p class="rv">Cric Secrets is a cricket decision-intelligence company in the making. Its first question: chasing 20 off 6, who should walk out next? It runs on a team of 13 AI agents and me. Step inside the office and meet every agent. Then go down to the ops floor, hand the team a job and watch it move desk to desk until a finished document lands on your desk.</p>
+  <p class="rv">Cric Secrets is a cricket decision-intelligence company in the making. Its first question: chasing 20 off 6, who should walk out next? It runs on a team of AI agents led by Tamil CEO, and me. It's also the first shelf of the Sports Agent Store, the platform I'm building where teams find, and builders sell, sports AI agents. Step inside the office and meet every agent. Then go down to the ops floor, hand the team a job and watch it move desk to desk until a finished document lands on your desk.</p>
   <a class="portal rv" href="/hq/" aria-label="Enter Cric Secrets HQ, a 3D office"><img src="media/hq.webp" alt="3D office of Cric Secrets at sunset: agents at their desks around a war-room table" loading="lazy"><span class="pglow"></span><span class="pcta"><b>Enter the HQ</b><small class="mono">3D · drag to look around · tap a desk</small></span></a>
   <a class="hqops rv" href="/hq/office/" data-hq-go aria-label="Go straight to the ops floor: give the agents a job"><span class="mono">Ops floor</span><b>Give the agents a job →</b><small>Pixel-art office · runs in your browser</small></a>
+  <a class="hqops rv" href="/store/" aria-label="Visit the Sports Agent Store, a concept demo of the platform Cric Secrets is building"><span class="mono">Next · the platform</span><b>Sports Agent Store →</b><small data-mcp-count>250 agents · 25 sports · concept demo</small></a>
+  <a class="hqops rv" href="/store/#mcp" aria-label="How this site connects to Cric Secrets: a custom MCP connector"><span class="mono">Custom MCP connector</span><b>Cric Secrets MCP →</b><small data-mcp-status>Connects this site, the store and Claude</small></a>
   <div class="hqstats rv"><div><b>13</b><span>AI agents, one human founder</span></div><div><b>0.915</b><span>AUC of the win-probability model on unseen chases</span></div><div><b>1 / 6</b><span>Roadmap phase: first models done, demo next</span></div></div>
 </div>`,{shape:'network',ox:0,s:1.3,tilt:.3,a:.25,nav:'HQ'});
 
@@ -1602,6 +1604,22 @@ requestAnimationFrame(loop);
   },true);
   addEventListener('pageshow',function(ev){if(ev.persisted)document.querySelectorAll('.pz,.pz-title').forEach(function(n){n.remove()})});
 }catch(err){console.warn('HQ entrance disabled',err)}})();
+</script>
+<script>
+/* Cric Secrets MCP: live status on the HQ cards. Independent of the rest of the page; fails quietly. */
+(function () {
+  try {
+    var call = function (id, method, params) { return fetch('/api/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: id, method: method, params: params }) }).then(function (r) { return r.json() }) };
+    var go = function () {
+      call(1, 'tools/call', { name: 'store_overview', arguments: {} }).then(function (j) {
+        var o = j && j.result && j.result.structuredContent; if (!o) return;
+        document.querySelectorAll('[data-mcp-count]').forEach(function (e) { e.textContent = o.agents + ' agents · ' + o.sportGroups + ' sports · concept demo' });
+        document.querySelectorAll('[data-mcp-status]').forEach(function (e) { e.textContent = '● Live · ' + (o.byStatus.verified + o.byStatus.beta + o.byStatus.building) + ' agents in work, served over MCP' });
+      }).catch(function () {});
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);
+  } catch (e) { /* never break the portfolio */ }
+})();
 </script>
 </body>
 </html>
