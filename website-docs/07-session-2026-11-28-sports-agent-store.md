@@ -71,6 +71,25 @@ Hemi shared his investor deck, *Cric Secrets → The Sports Agent Store* (26 sli
 | Opposition Scout promised scoring zones that Cricsheet doesn't record | Job line changed; zones need the team's own data |
 | Duplicate "Recruiting Board" in some NCAA groups | A second set of distinct agents fills each group |
 
+### Red Team round (before the preview)
+The Red Team's verdict was **FIX FIRST**, with 15 issues. All were fixed before the preview link went out:
+- **Claims:** "AI agents that win games" became "Agents for the big call. The coach still makes it." Claims of "proof on every listing" and "outside builders" were removed.
+- **Next-Batter demo:** the illustrative batter numbers now fit the real 9% chase chance. The investor-deck mention was removed.
+- **Proof text:**
+  - Chase model: now dated, with its calibration miss stated.
+  - Next-Batter: the +1.9 points is labelled as the model's own view.
+  - Recruitment Forecaster: shown as "verified with conditions".
+- **Not for sale yet:**
+  - Recruitment Forecaster: data licence and a later-season re-test needed.
+  - Market Value: a team project, so teammates must consent.
+  - Batting Technique: the AGPL licence on YOLO, and the footage is for research only.
+- **Health wording:** jobs now say "against limits your medical staff set". "Injury Risk Watch" became "Load Watch". The studio now notes that guardian consent is needed for under-18s.
+- **Match-day rules:** a "never to the dugout, not for betting or fantasy" note on cricket game-day agents and in the footer.
+- **Affiliations:** the NCAA/BCCI/ICC non-affiliation line and the full Cricsheet licence credit.
+- **Money:** 85% of net (after payment fees) labelled "planned", the calculator labelled as illustrative, and pilots marked free.
+- **Public scrub:** `export_site.py` now strips repo paths, tuning values, internal role names, to-dos, sales notes and vendor lists from the agent definitions before they reach the website.
+- **Share image** fixed to point at the live domain.
+
 ## Verification
 - Playwright on desktop (1440×900) and iPhone 13, through the whole journey:
   - entrance and walk-in
