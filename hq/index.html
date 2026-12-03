@@ -97,7 +97,7 @@ header>*{pointer-events:auto}
   <div class="acts"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Agent Store</a><button class="btn" id="tour" type="button">Tour</button><button class="btn" id="warroom" type="button">War room</button><a class="btn pri ops" id="ops" href="/hq/office/" aria-label="Go down to the ops floor: give the agents a job and watch them work">Ops floor ↓</a></div>
 </header>
 
-<nav id="dir" aria-label="Staff directory"><h2><span>Staff directory · 14 people, 13 AI</span></h2><ul id="dirl"></ul></nav>
+<nav id="dir" aria-label="Staff directory"><h2><span>Staff directory · 18 people, 17 AI</span></h2><ul id="dirl"></ul></nav>
 
 <aside id="panel" aria-live="polite" aria-label="Agent details"><button class="x" id="px" type="button" aria-label="Close">×</button><div id="pbody"></div></aside>
 <div id="hint" class="mono">Drag to look around · click a desk to meet the agent · Ops floor to watch them work</div>
@@ -121,6 +121,7 @@ const DEPTS = {
   part:   { name: 'Partnerships & Brand',color: '#F59ECF' },
   ops:    { name: 'Finance & Legal',     color: '#B9A3FF' },
   sec:    { name: 'Security & Red Team', color: '#8FE3A1' },
+  social: { name: 'Social Media',        color: '#7FD6FF' },
 };
 const AGENTS = [
   { id:'hemi', name:'Hemi', role:'Founder', d:'lead', human:true, job:'Makes the calls the agents can\'t: cricket judgment, approvals, relationships. Professional cricketer, MS Business Analytics student.', now:'Checking whether the model\'s picks make cricket sense before any case study goes out.' },
@@ -137,6 +138,10 @@ const AGENTS = [
   { id:'finance', name:'Finance & Legal Ops', role:'Costs & licences', d:'ops', job:'Pricing, costs and data licences. Flags when a real lawyer or accountant is needed.', now:'Keeping the licence register: open data, properly attributed. Running cost so far: $0 beyond one Claude plan.' },
   { id:'security', name:'Security Officer', role:'Security desk', d:'sec', job:'Reviews every new tool, data source and connection before the company uses it.', now:'Reviewing tools before they join the company.' },
   { id:'red', name:'Red Team', role:'Attacks every claim', d:'sec', walker:true, job:'Tries to break every number, model and pitch before it leaves the building.', now:'Flagged that the next-batter model sometimes picks tail-enders. A role guard now blocks weak picks.' },
+  { id:'social', name:'Social Lead', role:'The Tamil Instagram', d:'social', walker:true, job:'Runs the new Tamil Instagram account: brand, voice and a weekly plan. Every post goes to Hemi for a yes first.', now:'Planning "Building Cric Secrets", a weekly Reel series narrated by Tamil, the robot CEO.' },
+  { id:'trends', name:'Trend Scout', role:'What works on Reels', d:'social', job:'Studies what works in AI, startup and cricket Reels and turns it into patterns. Learns patterns, never copies content.', now:'Building the pattern library: founder story, show-don\'t-tell, list Reels.' },
+  { id:'reels', name:'Reel Producer', role:'Makes the Reels', d:'social', job:'Makes every Reel for free in code: real site captures, real model numbers, Tamil as narrator.', now:'Episodes 1 and 2 made; episode 3 renders automatically on Saturday.' },
+  { id:'socialdata', name:'Social Analyst', role:'Reel numbers', d:'social', job:'Measures what each Reel does (watch time, shares, saves, sign-ups) and says what to make more of.', now:'Waiting for the first posts to go live.' },
 ];
 
 /* ---------- renderer ---------- */
@@ -277,6 +282,7 @@ const POS = {
   design: [8, 6.5, 0],
   partner: [12, 6.5, 0], brand: [15, 6.5, 0],
   finance: [-4, 10, 0], security: [4, 10, 0], red: [7, 10, 0],
+  social: [-8, 10, 0], trends: [-11, 10, 0], reels: [-14, 10, 0], socialdata: [-17, 10, 0],
 };
 const ROSTER = [];
 AGENTS.forEach(a => {
@@ -319,7 +325,7 @@ const arc = add(box(.9, 2, .8, mat('#24091E', { metalness: .3 })), 18.5, 1, 1); 
 [[-18.5, -12], [18.5, -12], [-18.5, 12], [18.5, 12], [-7, -12.5], [7, -12.5], [0, 12.4]].forEach(([x, z]) => plant(x, z, 1.1));
 
 // department signs on the floor
-const DSIGN = { strat: [-10.5, -5.6], data: [-10.5, 4.2], prod: [8, 4.2], part: [13.5, 4.2], ops: [-4, 7.8], sec: [5.5, 7.8], lead: [13, -5.6] };
+const DSIGN = { strat: [-10.5, -5.6], data: [-10.5, 4.2], prod: [8, 4.2], part: [13.5, 4.2], ops: [-4, 7.8], sec: [5.5, 7.8], lead: [13, -5.6], social: [-12.5, 12.6] };
 Object.entries(DSIGN).forEach(([k, [x, z]]) => { const el = document.createElement('div'); el.className = 'tag dept'; el.textContent = DEPTS[k].name; const o = new CSS2DObject(el); o.position.set(x, .1, z); scene.add(o) });
 
 /* ---------- walkers: errands to the war room ---------- */
