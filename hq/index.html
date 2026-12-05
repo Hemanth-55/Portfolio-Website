@@ -62,6 +62,7 @@ header>*{pointer-events:auto}
 #panel .dep i{width:8px;height:8px;border-radius:50%}
 #panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;line-height:1;letter-spacing:.01em;text-transform:uppercase;margin:10px 0 8px}
 #panel p{color:#EFD3CF;font-size:14.5px;line-height:1.55}
+#panel .own{margin-top:10px;color:var(--ink)}#panel .own .mono{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}#panel .lore{margin-top:10px;font-style:italic;color:var(--mute);font-size:13px;line-height:1.5}
 #panel .now{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 #panel .now span{display:block;color:var(--gold);margin-bottom:4px}
 #panel .x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}
@@ -97,7 +98,7 @@ header>*{pointer-events:auto}
   <div class="acts"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Agent Store</a><button class="btn" id="tour" type="button">Tour</button><button class="btn" id="warroom" type="button">War room</button><a class="btn pri ops" id="ops" href="/hq/office/" aria-label="Go down to the ops floor: give the agents a job and watch them work">Ops floor ↓</a></div>
 </header>
 
-<nav id="dir" aria-label="Staff directory"><h2><span>Staff directory · 18 people, 17 AI</span></h2><ul id="dirl"></ul></nav>
+<nav id="dir" aria-label="Staff directory"><h2><span>Staff directory · 43 people, 42 AI</span></h2><ul id="dirl"></ul></nav>
 
 <aside id="panel" aria-live="polite" aria-label="Agent details"><button class="x" id="px" type="button" aria-label="Close">×</button><div id="pbody"></div></aside>
 <div id="hint" class="mono">Drag to look around · click a desk to meet the agent · Ops floor to watch them work</div>
@@ -114,34 +115,59 @@ const $ = s => document.querySelector(s);
 
 /* ---------- the company (public, plain English) ---------- */
 const DEPTS = {
-  lead:   { name: 'Leadership',          color: '#FFC857' },
-  strat:  { name: 'Strategy & Research', color: '#FF7A5C' },
-  data:   { name: 'Data & Models',       color: '#2EC4B6' },
-  prod:   { name: 'Product',             color: '#FF3D7F' },
-  part:   { name: 'Partnerships & Brand',color: '#F59ECF' },
-  ops:    { name: 'Finance & Legal',     color: '#B9A3FF' },
-  sec:    { name: 'Security & Red Team', color: '#8FE3A1' },
-  social: { name: 'Social Media',        color: '#7FD6FF' },
+  lead: { name: "Leadership", color: '#FFC857' },
+  lab: { name: "Model Lab", color: '#2EC4B6' },
+  data: { name: "Data & Knowledge", color: '#5FD1FF' },
+  proof: { name: "Proof & Quality", color: '#8FE3A1' },
+  factory: { name: "Agent Factory", color: '#FF3D7F' },
+  gtm: { name: "Go-to-Market", color: '#FF7A5C' },
+  social: { name: "Social Media", color: '#B9A3FF' },
+  ops: { name: "Operations", color: '#F59ECF' },
 };
 const AGENTS = [
-  { id:'hemi', name:'Hemi', role:'Founder', d:'lead', human:true, job:'Makes the calls the agents can\'t: cricket judgment, approvals, relationships. Professional cricketer, MS Business Analytics student.', now:'Checking whether the model\'s picks make cricket sense before any case study goes out.' },
-  { id:'tamil', name:'Tamil CEO', role:'Runs the agents', d:'lead', job:'Watches every agent and brings Hemi anything that needs a yes. Nothing leaves the company without his approval.', now:'Writing the weekly report: what each agent shipped, and what is waiting for a decision.' },
-  { id:'cos', name:'Chief of Staff', role:'Day-to-day operations', d:'strat', walker:true, job:'Plans the week, hands out work, tracks progress and keeps the approval queue.', now:'Moving the team from Phase 1 (first models) to Phase 2 (a demo people can try).' },
-  { id:'strategist', name:'Cricket Strategist', role:'The cricket truth', d:'strat', job:'Checks that every model output makes cricket sense: situations, match-ups, roles.', now:'Building a library of chase situations, from 20 off 6 to 60 off 36.' },
-  { id:'research', name:'Research Analyst', role:'Market & customers', d:'strat', job:'Maps leagues, franchises, broadcasters and competitors, and who would pay for a better decision.', now:'Market map: US and associate leagues first, then T20 franchises.' },
-  { id:'scout', name:'Strategy Scout', role:'New perspectives', d:'strat', job:'Brings fresh angles every week: customers, data, products and risks.', now:'Exploring how broadcasters could use "who should bat next?" on air.' },
-  { id:'data', name:'Data Engineer', role:'Pipelines', d:'data', job:'Turns free, public ball-by-ball data (Cricsheet) into clean tables the models can trust.', now:'6,743 men\'s T20 matches and 1.55 million deliveries cleaned and loaded.' },
-  { id:'model', name:'Modeling Scientist', role:'Win probability & next batter', d:'data', job:'Builds the models and tests them honestly on matches they have never seen.', now:'Win probability: AUC 0.915 on 2,451 chases from 2024 on (0.973 in the last 4 overs). Next: pace and spin match-ups.' },
-  { id:'design', name:'Product Designer', role:'Demo & apps', d:'prod', job:'Designs the product so a captain can read it in two seconds: decision first, numbers second.', now:'Designing the Next-Batter Engine demo. Also built this office.' },
-  { id:'partner', name:'Partnerships Lead', role:'Pilots', d:'part', job:'Drafts pilot proposals and outreach. Nothing is sent without Hemi\'s approval.', now:'Preparing a free pilot offer for the clubs Hemi plays with.' },
-  { id:'brand', name:'Brand & Content', role:'Case studies', d:'part', job:'Turns the work into case studies and posts that show the thinking.', now:'Three famous chases, re-played with the model, once a cricket expert agrees with the picks.' },
-  { id:'finance', name:'Finance & Legal Ops', role:'Costs & licences', d:'ops', job:'Pricing, costs and data licences. Flags when a real lawyer or accountant is needed.', now:'Keeping the licence register: open data, properly attributed. Running cost so far: $0 beyond one Claude plan.' },
-  { id:'security', name:'Security Officer', role:'Security desk', d:'sec', job:'Reviews every new tool, data source and connection before the company uses it.', now:'Reviewing tools before they join the company.' },
-  { id:'red', name:'Red Team', role:'Attacks every claim', d:'sec', walker:true, job:'Tries to break every number, model and pitch before it leaves the building.', now:'Flagged that the next-batter model sometimes picks tail-enders. A role guard now blocks weak picks.' },
-  { id:'social', name:'Social Lead', role:'The Tamil Instagram', d:'social', walker:true, job:'Runs the new Tamil Instagram account: brand, voice and a weekly plan. Every post goes to Hemi for a yes first.', now:'Planning "Building Cric Secrets", a weekly Reel series narrated by Tamil, the robot CEO.' },
-  { id:'trends', name:'Trend Scout', role:'What works on Reels', d:'social', job:'Studies what works in AI, startup and cricket Reels and turns it into patterns. Learns patterns, never copies content.', now:'Building the pattern library: founder story, show-don\'t-tell, list Reels.' },
-  { id:'reels', name:'Reel Producer', role:'Makes the Reels', d:'social', job:'Makes every Reel for free in code: real site captures, real model numbers, Tamil as narrator.', now:'Episodes 1 and 2 made; episode 3 renders automatically on Saturday.' },
-  { id:'socialdata', name:'Social Analyst', role:'Reel numbers', d:'social', job:'Measures what each Reel does (watch time, shares, saves, sign-ups) and says what to make more of.', now:'Waiting for the first posts to go live.' },
+  {"id": "hemi", "name": "Hemi", "role": "Founder", "d": "lead", "human": true, "job": "Makes the calls the agents can't: cricket judgment, approvals, relationships. Professional cricketer, MS Business Analytics student.", "owns": "Every approval: money, outreach, what goes public", "lore": "", "now": "Checking whether the models' picks make cricket sense before anything goes out."},
+  {"id": "tamil", "name": "Tamil", "role": "CEO", "d": "lead", "job": "Runs every department, creates new employees and brings Hemi anything that needs a yes.", "owns": "What gets built, shipped or put on the store shelf", "lore": "Named for the language itself: one of the world's oldest living classical languages, now learning sport.", "now": "Reorganising the company into 42 employees named for Tamil kings, poets and legends."},
+  {"id": "kundavai", "name": "Kundavai", "role": "Chief of Staff", "d": "lead", "walker": true, "job": "Plans the week, hands out work, tracks progress and keeps the approval queue.", "owns": "Who works on what this week", "lore": "The Chola princess and trusted adviser to her brother Rajaraja I.", "now": "Planning the new roster's first week."},
+  {"id": "rajaraja", "name": "Rajaraja Chola I", "role": "Head of the Model Lab", "d": "lab", "head": true, "job": "Decides which machine learning models get built, in what order and to what standard, across every sport.", "owns": "The model roadmap", "lore": "Built the great Brihadisvara temple at Thanjavur and had the lands of his kingdom surveyed and recorded.", "now": "Setting the build order: cricket first, then basketball and football."},
+  {"id": "ramanujan", "name": "Ramanujan", "role": "Chief Modelling Scientist", "d": "lab", "job": "The maths behind every model: features, methods, baselines and calibration, tested on data the model never saw.", "owns": "Which method a model uses", "lore": "The self-taught mathematician from Erode whose notebooks still inspire mathematicians today.", "now": "Win probability: AUC 0.915 on 2,451 held-out chases."},
+  {"id": "narasimha", "name": "Narasimhavarman I", "role": "Cricket Strategist", "d": "lab", "job": "Makes sure every model makes cricket sense: situations, match-ups, roles.", "owns": "Whether an output passes the cricket test", "lore": "The Pallava king called Mamallan, \"the great wrestler\", who gave his name to Mamallapuram.", "now": "Building a library of chase situations, from 20 off 6 to 60 off 36."},
+  {"id": "pari", "name": "Vel Pari", "role": "Batting & Chase Models", "d": "lab", "job": "Owns the cricket batting and chase models: win probability and who should bat next.", "owns": "When a batting model is ready for Proof", "lore": "The chief of Parambu who gave his chariot to a jasmine creeper, one of the seven great patrons of Sangam poetry.", "now": "Next-batter agent in beta: matched the team's real choice 60% of the time on 3,960 decisions."},
+  {"id": "nalli", "name": "Nalli", "role": "Bowling & Fielding Models", "d": "lab", "job": "Bowling plans, match-ups and field settings, starting with pace against spin at the death.", "owns": "The bowling and fielding model roadmap", "lore": "A Sangam patron praised for giving before anyone could ask.", "now": "Starting pace and spin match-ups from open ball-by-ball data."},
+  {"id": "meenakshi", "name": "Meenakshi", "role": "Computer Vision Lead", "d": "lab", "job": "Turns match and training video into data: batting and bowling technique, player tracking, deep learning on footage.", "owns": "Which video models are worth building", "lore": "The warrior queen of Madurai, revered as a goddess; her name means \"fish-eyed\", eyes that never close.", "now": "Building on Hemi's own batting computer vision project."},
+  {"id": "agathiyar", "name": "Agathiyar", "role": "Sports Science & Technique", "d": "lab", "job": "The science of technique: batting, bowling and fielding mechanics, and what coaches can measure.", "owns": "Which technique measures matter", "lore": "The sage honoured as the father of Tamil grammar and of the Siddha tradition of medicine.", "now": "Listing the technique measures coaches already trust."},
+  {"id": "athiyaman", "name": "Athiyaman", "role": "Athlete Load & Longevity", "d": "lab", "job": "Models workload and recovery to help athletes play longer. Never diagnoses; no personal health data without consent.", "owns": "The load model design", "lore": "The chief who gave the poet Avvaiyar a rare gooseberry said to grant long life.", "now": "Designing a workload model from public match minutes."},
+  {"id": "ori", "name": "Valvil Ori", "role": "Basketball & Shooting Models", "d": "lab", "job": "Basketball models: shot quality, line-ups, and turning game video into stats automatically.", "owns": "The basketball model roadmap", "lore": "The archer-chief famed for one arrow that passed through many targets.", "now": "Planning shot-quality models; the first data source must be agreed before any build."},
+  {"id": "kari", "name": "Malayaman Kari", "role": "Football Models", "d": "lab", "job": "Football (soccer) models: recruitment, chance quality and match plans.", "owns": "The football model roadmap", "lore": "A Sangam patron and fearless horseman, one of the seven great givers.", "now": "Starting from Hemi's soccer recruitment model (next-season goals plus assists)."},
+  {"id": "ay", "name": "Ay Andiran", "role": "US Leagues Models", "d": "lab", "job": "Models for the NBA, NFL, MLB and NHL, built only on their public data.", "owns": "Which US league problem to solve first", "lore": "The chief of the Podhigai hills, praised in Sangam poems for his generosity.", "now": "Choosing a first problem with public data."},
+  {"id": "pegan", "name": "Pegan", "role": "Sports Marketing & Fan Models", "d": "lab", "job": "Fan, sponsorship and marketing models: who buys, what content travels, what a sponsor gets back.", "owns": "The marketing model roadmap", "lore": "The chief who wrapped his own shawl round a shivering peacock.", "now": "Planning a sponsorship-value model from public data."},
+  {"id": "karikala", "name": "Karikala Chola", "role": "Data Engineering", "d": "data", "head": true, "job": "Brings open data in and channels it into clean tables the models can trust.", "owns": "Which data sources go into the pipeline", "lore": "Built the Kallanai, one of the world's oldest working dams, still channelling the Kaveri.", "now": "Cricsheet pipeline refreshed every Sunday: 9 competitions."},
+  {"id": "tholkappiyar", "name": "Tolkappiyar", "role": "Data Standards & Features", "d": "data", "job": "The grammar of our data: definitions, schemas, features and quality checks.", "owns": "How a stat is defined", "lore": "Author of the Tolkappiyam, the oldest surviving Tamil grammar.", "now": "Writing one dictionary of match situations that every model shares."},
+  {"id": "nachinarkiniyar", "name": "Nachinarkiniyar", "role": "Knowledge Librarian", "d": "data", "job": "Gathers open, licensed knowledge for each field (papers, open data, coaching guides) for the modellers. Only sources whose terms allow it.", "owns": "Whether a source may be used", "lore": "The medieval scholar whose commentaries made the Tamil classics readable.", "now": "Building a reading list for each sport, licences checked."},
+  {"id": "kannagi", "name": "Kannagi", "role": "Proof Lab", "d": "proof", "head": true, "job": "Tests every model on data it never saw and gives the Verified badge only when the evidence holds.", "owns": "A model's status: building, beta or verified", "lore": "The heroine of the Silappatikaram, who proved the truth by breaking open her anklet before the king.", "now": "Chase model verified; next-batter in beta."},
+  {"id": "nakkeerar", "name": "Nakkeerar", "role": "Red Team", "d": "proof", "walker": true, "job": "Attacks every number, model and pitch before it leaves the building.", "owns": "Whether a claim can go public", "lore": "The Sangam poet who told even Shiva that a fault is a fault, third eye or not.", "now": "Flagged that the next-batter model sometimes picked tail-enders. A role guard now blocks weak picks."},
+  {"id": "nedunjeliyan", "name": "Nedunjeliyan I", "role": "Model Monitor", "d": "proof", "job": "Re-tests live models every week on fresh data and raises the alarm when they drift.", "owns": "When a live model is pulled back", "lore": "The Pandya king of the Silappatikaram who owned his wrong verdict the moment he saw it.", "now": "Runs the Sunday re-test on fresh match data."},
+  {"id": "seethalai", "name": "Seethalai Sathanar", "role": "Agent Testing", "d": "proof", "job": "Tests every agent before it reaches the store: does it do the job, safely and well?", "owns": "Whether an agent passes testing", "lore": "The poet said to strike his own head whenever he heard a faulty verse.", "now": "Writing a test checklist for each agent family."},
+  {"id": "murugan", "name": "Murugan", "role": "Head of the Agent Factory", "d": "factory", "head": true, "job": "Commands the factory that turns tested models into agents for the Sports Agent Store.", "owns": "Which agents get built next", "lore": "The Tamil god of youth, wisdom and victory, commander of the celestial army, carrying the Vel.", "now": "80 agent definitions built; 2 verified, 3 in beta."},
+  {"id": "mayan", "name": "Mayan", "role": "Agent Builder", "d": "factory", "job": "Builds complete agents from the family templates: job, inputs, method, data and proof plan.", "owns": "An agent's design", "lore": "The master architect of Tamil tradition, credited with the Mayamatam treatise on building.", "now": "Filling the Wave 1 shelf, one sport at a time."},
+  {"id": "kaniyan", "name": "Kaniyan Poongundranar", "role": "Connectors & MCP", "d": "factory", "job": "Connects agents to the world: our MCP connector, websites and AI assistants.", "owns": "How an agent connects", "lore": "The poet of \"Yadhum oore yavarum kelir\": every town is our town, everyone our kin.", "now": "Runs the custom MCP connector at hemi5.vercel.app/api/mcp."},
+  {"id": "mangammal", "name": "Rani Mangammal", "role": "Store Curator", "d": "factory", "job": "Runs the store shelf: listings, collections and the export to the website.", "owns": "What is on the shelf and how it is described", "lore": "The Madurai regent remembered for her roads, rest houses and markets.", "now": "255 agents in 25 sport groups listed."},
+  {"id": "kumanan", "name": "Kumanan", "role": "Builder Success", "d": "factory", "job": "Looks after outside builders who sell on the store: guides, templates and reviews.", "owns": "Whether a builder's agent goes to Proof", "lore": "A patron so generous that poets made his name a byword for giving.", "now": "Writing the builder guide."},
+  {"id": "rajendra", "name": "Rajendra Chola I", "role": "Head of Go-to-Market", "d": "gtm", "head": true, "job": "Takes Cric Secrets to the world's leagues: who we sell to, what we say, and proof that they want it.", "owns": "Target markets and positioning", "lore": "The Chola emperor whose fleet sailed across the Bay of Bengal to Southeast Asia.", "now": "Preparing the 60-league interest test with Hemi."},
+  {"id": "avvaiyar", "name": "Avvaiyar", "role": "Customer Discovery", "d": "gtm", "job": "Writes the questions and listens: interview guides, surveys and insights.", "owns": "What we ask customers", "lore": "The poet who carried messages between kings and taught children in short verses.", "now": "Interview guide ready; waiting for the first calls."},
+  {"id": "manimekalai", "name": "Manimekalai", "role": "Demand Validation", "d": "gtm", "job": "Turns interest into evidence: pilot list, pilots, letters of intent.", "owns": "Whether a signal counts as demand", "lore": "The heroine of the Tamil epic whose bowl, Amudha Surabhi, never ran empty.", "now": "Evidence log open; pass marks for the interest test set in advance."},
+  {"id": "vandiyathevan", "name": "Vandiyathevan", "role": "Research Analyst", "d": "gtm", "job": "Maps leagues, competitors, prices and who would pay for a better decision.", "owns": "The market map", "lore": "The Chola-era warrior named in temple inscriptions, hero of Kalki's Ponniyin Selvan, riding the kingdom as a messenger.", "now": "Mapping 25 cricket leagues in 4 tiers."},
+  {"id": "senguttuvan", "name": "Cheran Senguttuvan", "role": "Partnerships", "d": "gtm", "job": "Drafts pilot proposals and partner outreach. Nothing is sent without Hemi's approval.", "owns": "Which partners we approach", "lore": "The Chera king who journeyed to the Himalayas for the stone of Kannagi's memorial.", "now": "Drafts ready for TNPL, Massachusetts and Charlotte contacts."},
+  {"id": "velu", "name": "Velu Nachiyar", "role": "India Growth", "d": "gtm", "job": "Grows Cric Secrets in India, cricket first: Tamil, Hindi and English, and Tamil Nadu pilots.", "owns": "The India market plan", "lore": "The Sivaganga queen who led her army back to win her kingdom.", "now": "Following Tamil Nadu's new sports programmes."},
+  {"id": "bharathiyar", "name": "Bharathiyar", "role": "Strategy Scout", "d": "gtm", "job": "Brings new angles every week: customers, data, products, risks and the road to LA 2028.", "owns": "Which new idea gets tested", "lore": "The poet whose verses imagined a bold, free and modern future.", "now": "Studying cricket's Olympic return at LA 2028."},
+  {"id": "valluvar", "name": "Thiruvalluvar", "role": "Skills Coach", "d": "gtm", "job": "Closes Hemi's and the company's skill gaps by coaching through real tasks.", "owns": "Which skill to build next", "lore": "Author of the Tirukkural: 1,330 couplets on virtue, wealth and love.", "now": "Preparing Hemi's first customer interview."},
+  {"id": "kapilar", "name": "Kapilar", "role": "Social Lead", "d": "social", "walker": true, "head": true, "job": "Runs the Tamil Instagram: brand, voice and a weekly plan. Hemi approves every post.", "owns": "What we post and when", "lore": "The Sangam poet and lifelong friend of Pari, who sang his patron's fame.", "now": "Planning the 50-Reel education series."},
+  {"id": "poonguzhali", "name": "Poonguzhali", "role": "Trend Scout", "d": "social", "job": "Studies what works in Reels and turns it into patterns. Learns patterns, never copies content.", "owns": "The pattern library", "lore": "The boatwoman of Ponniyin Selvan who reads the sea and its tides.", "now": "Patterns: founder story, show-don't-tell, explainers."},
+  {"id": "kambar", "name": "Kambar", "role": "Reel Producer", "d": "social", "job": "Makes every Reel in code, for free: real numbers, real footage, Tamil as narrator.", "owns": "How each Reel looks and sounds", "lore": "The poet whose Tamil Ramayanam made an epic feel close and alive.", "now": "EP03 renders Saturday; EP04 and EP05 queued."},
+  {"id": "kanakkayanar", "name": "Kanakkayanar", "role": "Social Analyst", "d": "social", "job": "Measures each Reel (watch time, shares, saves, follows) and says what to make more of.", "owns": "Which content gets doubled down on", "lore": "A Sangam poet whose name comes from kanakku, counting; remembered as Nakkeerar's father.", "now": "Waiting for the first posts to go live."},
+  {"id": "ilango", "name": "Ilango Adigal", "role": "Brand & Content", "d": "social", "job": "Case studies, posts and the founder story, each framed decision, data, recommendation.", "owns": "The brand story", "lore": "The prince who became a monk and wrote the Silappatikaram.", "now": "Drafting \"What we learned asking 60 leagues\"."},
+  {"id": "mariamman", "name": "Mariamman", "role": "Security", "d": "ops", "head": true, "job": "Protects the company: reviews every tool, connector and data source before it is used.", "owns": "What may connect to the company", "lore": "The mother goddess of Tamil villages, worshipped as a protector.", "now": "Reviewing new connectors and skills before they join."},
+  {"id": "manuneedhi", "name": "Manu Needhi Chola", "role": "Finance & Legal", "d": "ops", "job": "Pricing, costs, licences, the patent file and contract checklists. Flags when a real lawyer is needed.", "owns": "Costs, licences and legal readiness", "lore": "The legendary Chola king who hung a bell of justice that any subject could ring.", "now": "Patent file ready for the Suffolk law clinic. Running cost: $0 beyond one Claude plan."},
+  {"id": "perunthachan", "name": "Perunthachan", "role": "Product Designer", "d": "ops", "job": "Designs every screen so a captain gets it in two seconds. Also built this office.", "owns": "How the product looks and feels", "lore": "The title of the master architects who built the great Chola temples.", "now": "Redesigned this office for 43 people."},
 ];
 
 /* ---------- renderer ---------- */
@@ -248,13 +274,13 @@ const road = add(new THREE.Mesh(new THREE.PlaneGeometry(10.5, 6), new THREE.Mesh
 /* ---------- furniture ---------- */
 function monitorTex(color) { return canvasTex(256, 160, (x, w, h) => { x.fillStyle = '#140510'; x.fillRect(0, 0, w, h); x.fillStyle = color; x.fillRect(0, 0, w, 10);
   for (let i = 0; i < 9; i++) { x.globalAlpha = .35 + Math.random() * .5; x.fillRect(16, 24 + i * 14, 40 + Math.random() * 170, 6) } x.globalAlpha = 1 }) }
-function desk(x, z, rot, color) {
+function desk(x, z, rot, color, lit = true) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
   add(box(1.9, .08, .9, M.desk), 0, .76, 0, g);
   [[-.85, -.38], [.85, -.38], [-.85, .38], [.85, .38]].forEach(([a, b]) => add(box(.06, .76, .06, M.leg), a, .38, b, g));
   const tex = monitorTex(color); const mon = add(new THREE.Mesh(new THREE.PlaneGeometry(1.05, .62), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), 0, 1.25, -.3, g);
   add(box(1.1, .68, .04, M.screen), 0, 1.25, -.33, g); add(box(.06, .3, .06, M.leg), 0, .92, -.34, g);
-  const glow = add(new THREE.PointLight(color, 1.6, 3, 2), 0, 1.3, .1, g);
+  const glow = lit ? add(new THREE.PointLight(color, 1.6, 3, 2), 0, 1.3, .1, g) : null;
   // chair
   const ch = new THREE.Group(); add(ch, 0, 0, .75, g);
   add(box(.6, .08, .55, M.chair), 0, .5, 0, ch); add(box(.6, .65, .08, M.chair), 0, .86, .26, ch); add(box(.05, .45, .05, M.leg), 0, .25, 0, ch);
@@ -276,17 +302,53 @@ function person(color, human) {
 
 /* ---------- layout: pods around the war room ---------- */
 const POS = {
-  hemi: [14.5, -9.5, Math.PI], tamil: [11.5, -9.5, Math.PI],
-  cos: [-6, -8, Math.PI], strategist: [-9, -8, Math.PI], research: [-12, -8, Math.PI], scout: [-15, -8, Math.PI],
-  data: [-12, 6.5, 0], model: [-9, 6.5, 0],
-  design: [8, 6.5, 0],
-  partner: [12, 6.5, 0], brand: [15, 6.5, 0],
-  finance: [-4, 10, 0], security: [4, 10, 0], red: [7, 10, 0],
-  social: [-8, 10, 0], trends: [-11, 10, 0], reels: [-14, 10, 0], socialdata: [-17, 10, 0],
+  kundavai: [10, -9.5, Math.PI],
+  tamil: [13, -9.5, Math.PI],
+  hemi: [16, -9.5, Math.PI],
+  rajendra: [-18, -9.5, Math.PI],
+  avvaiyar: [-15, -9.5, Math.PI],
+  manimekalai: [-12, -9.5, Math.PI],
+  vandiyathevan: [-9, -9.5, Math.PI],
+  senguttuvan: [-6, -9.5, Math.PI],
+  velu: [-18, -6.5, Math.PI],
+  bharathiyar: [-15, -6.5, Math.PI],
+  valluvar: [-12, -6.5, Math.PI],
+  karikala: [-15, 1, 0],
+  tholkappiyar: [-12, 1, 0],
+  nachinarkiniyar: [-9, 1, 0],
+  kannagi: [6, 1, 0],
+  nakkeerar: [9, 1, 0],
+  nedunjeliyan: [12, 1, 0],
+  seethalai: [15, 1, 0],
+  rajaraja: [-18, 5.5, 0],
+  ramanujan: [-15, 5.5, 0],
+  narasimha: [-12, 5.5, 0],
+  pari: [-9, 5.5, 0],
+  nalli: [-6, 5.5, 0],
+  meenakshi: [-3, 5.5, 0],
+  agathiyar: [0, 5.5, 0],
+  athiyaman: [3, 5.5, 0],
+  ori: [6, 5.5, 0],
+  kari: [9, 5.5, 0],
+  ay: [12, 5.5, 0],
+  pegan: [15, 5.5, 0],
+  murugan: [-18, 9.5, 0],
+  mayan: [-15, 9.5, 0],
+  kaniyan: [-12, 9.5, 0],
+  mangammal: [-9, 9.5, 0],
+  kumanan: [-6, 9.5, 0],
+  mariamman: [-3, 9.5, 0],
+  manuneedhi: [0, 9.5, 0],
+  perunthachan: [3, 9.5, 0],
+  kapilar: [6, 9.5, 0],
+  poonguzhali: [9, 9.5, 0],
+  kambar: [12, 9.5, 0],
+  kanakkayanar: [15, 9.5, 0],
+  ilango: [18, 9.5, 0],
 };
 const ROSTER = [];
 AGENTS.forEach(a => {
-  const [x, z, r] = POS[a.id], col = DEPTS[a.d].color, dk = desk(x, z, r, col), p = person(col, a.human);
+  const [x, z, r] = POS[a.id], col = DEPTS[a.d].color, dk = desk(x, z, r, col, !!(a.head || a.d === 'lead')), p = person(col, a.human);
   p.position.copy(dk.seat); p.rotation.y = r; scene.add(p);
   p.traverse(o => { o.userData.agent = a.id });
   dk.g.traverse(o => { o.userData.agent = a.id });
@@ -325,7 +387,7 @@ const arc = add(box(.9, 2, .8, mat('#24091E', { metalness: .3 })), 18.5, 1, 1); 
 [[-18.5, -12], [18.5, -12], [-18.5, 12], [18.5, 12], [-7, -12.5], [7, -12.5], [0, 12.4]].forEach(([x, z]) => plant(x, z, 1.1));
 
 // department signs on the floor
-const DSIGN = { strat: [-10.5, -5.6], data: [-10.5, 4.2], prod: [8, 4.2], part: [13.5, 4.2], ops: [-4, 7.8], sec: [5.5, 7.8], lead: [13, -5.6], social: [-12.5, 12.6] };
+const DSIGN = { lead: [13, -5.4], gtm: [-15, -4.4], data: [-12, -1], proof: [10.5, -1], lab: [-1.5, 3.3], factory: [-12, 7.6], ops: [0, 7.6], social: [12, 7.6] };
 Object.entries(DSIGN).forEach(([k, [x, z]]) => { const el = document.createElement('div'); el.className = 'tag dept'; el.textContent = DEPTS[k].name; const o = new CSS2DObject(el); o.position.set(x, .1, z); scene.add(o) });
 
 /* ---------- walkers: errands to the war room ---------- */
@@ -344,7 +406,7 @@ function flyTo(pos, tgt, dur = 1.4) { fly = { p0: camera.position.clone(), t0: c
 function select(id) {
   const r = ROSTER.find(x => x.a.id === id); if (!r) return; selected = id; const a = r.a, dp = DEPTS[a.d];
   ROSTER.forEach(x => { x.el.classList.toggle('on', x.a.id === id); x.p.userData.ring.material.opacity = x.a.id === id ? .9 : 0 });
-  $('#pbody').innerHTML = `<div class="dep mono"><i style="background:${dp.color}"></i>${dp.name}</div><h3>${a.name}</h3><p><b>${a.role}.</b> ${a.job}</p><div class="now"><span class="mono">${a.human ? 'Working on' : 'Agent is working on'}</span>${a.now}</div>`;
+  $('#pbody').innerHTML = `<div class="dep mono"><i style="background:${dp.color}"></i>${dp.name}</div><h3>${a.name}</h3><p><b>${a.role}.</b> ${a.job}</p>${a.owns ? `<p class="own"><span class="mono">Decides</span>${a.owns}</p>` : ''}${a.lore ? `<p class="lore">Named after ${a.lore.charAt(0).toLowerCase() + a.lore.slice(1)}</p>` : ''}<div class="now"><span class="mono">${a.human ? 'Working on' : 'Agent is working on'}</span>${a.now}</div>`;
   $('#panel').classList.add('open'); document.querySelectorAll('#dir button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   const t = r.p.position.clone(); t.y = 1; const dir = new THREE.Vector3(-t.x * .35, 0, 2 - t.z).normalize(); const side = new THREE.Vector3(dir.z, 0, -dir.x);
   const pos = t.clone().addScaledVector(dir, SMALL ? 7 : 5.5).addScaledVector(side, 1.6).add(new THREE.Vector3(0, SMALL ? 4.6 : 3.4, 0)); flyTo(pos, t); $('#hint').style.opacity = 0; if (SMALL) $('#dir').classList.add('min');
