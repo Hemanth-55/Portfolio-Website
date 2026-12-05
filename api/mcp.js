@@ -23,14 +23,6 @@ const TOOLS = [
     description: 'All 43 people at Cric Secrets (1 human founder, 42 AI employees named for Tamil kings, poets and legends): name, role, department, the decision each owns and who they are named after.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {
       department: { type: 'string', description: 'Optional filter, e.g. "Model Lab", "Agent Factory", "Social Media".' } } } },
-  { name: 'reel_plan', title: 'Tamil Studio Reel plan',
-    description: 'The 50-Reel education series on data, AI and sport: number, arc, title, the one sourced fact, the visual and the employee it sets up.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: {
-      arc: { type: 'string', description: 'Optional filter by arc words, e.g. "Moneyball", "tracking", "agents", "LA 2028".' } } } },
-  { name: 'reel_script', title: 'Reel script',
-    description: 'The narration script for one Reel (lines to read, on-screen text, caption, sources) so a presenter or avatar can record it. Returns the plan entry when the full script is not written yet.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['n'], properties: {
-      n: { type: 'integer', minimum: 1, maximum: 50, description: 'Reel number, 1 to 50.' } } } },
   { name: 'store_overview', title: 'Store overview',
     description: 'Counts and structure of the Sports Agent Store: agents, sports, families, statuses, and how the store works.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
@@ -72,7 +64,7 @@ async function data(origin) {
     get('/store/data/catalog.json').then(r => r.json()),
     get('/store/data/agents.json').then(r => r.json()).catch(() => ({})),
     get('/store/data/wp-grid.txt').then(r => r.text()),
-    get('/store/data/studio.json').then(r => r.json()).catch(() => ({ reels: [], team: [] })),
+    get('/store/data/studio.json').then(r => r.json()).catch(() => ({ team: [] })),
   ]);
   cache = { t: Date.now(), cat, defs, studio, grid: Buffer.from(grid.trim(), 'base64') };
   return cache;
@@ -125,16 +117,6 @@ async function callTool(name, args, origin) {
       const q = (args.department || '').toLowerCase();
       const team = d.studio.team.filter(p => !q || p.department.toLowerCase().includes(q));
       return { count: team.length, team };
-    }
-    case 'reel_plan': {
-      const q = (args.arc || '').toLowerCase();
-      const reels = d.studio.reels.filter(r => !q || r.arc.toLowerCase().includes(q)).map(({ script, ...r }) => ({ ...r, scripted: !!script }));
-      return { series: d.studio.series, count: reels.length, reels, rules: 'One sourced fact per Reel; no film clips; Hemi posts.' };
-    }
-    case 'reel_script': {
-      const r = d.studio.reels.find(x => x.n === Number(args.n));
-      if (!r) throw new Error('No Reel with that number (1 to 50).');
-      return r.script ? r : { ...r, note: 'Full script not written yet; here is the plan entry.' };
     }
     case 'get_catalog': return args.definitions ? { catalog: d.cat, definitions: d.defs } : { catalog: d.cat };
     default: throw Object.assign(new Error(`Unknown tool: ${name}`), { code: -32602 });
