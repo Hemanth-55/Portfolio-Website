@@ -153,10 +153,10 @@ describe('Cric Secrets edition samples', () => {
     expect(job.steps.analyst.status).toBe('skipped')
     const rows = job.deliverable!.table!.rows
     const find = (w: string) => rows.find((r) => String(r[1]).toLowerCase().includes(w))!
-    expect(find('pilot offer').slice(2, 4)).toEqual(['Partnerships Lead', 'Not specified'])
-    expect(find('match-ups').slice(2, 4)).toEqual(['Modeling Scientist', 'Dec 5'])
+    expect(find('pilot offer').slice(2, 4)).toEqual(['Cheran Senguttuvan', 'Not specified'])
+    expect(find('match-ups').slice(2, 4)).toEqual(['Ramanujan', 'Dec 5'])
     expect(find('famous chases').slice(2, 4)).toEqual(['Unassigned', 'Not specified'])
-    expect(job.deliverable!.markdown).toContain('Red Team signs off')
+    expect(job.deliverable!.markdown).toContain('Nakkeerar (Red Team) signs off')
     expect(job.deliverable!.checks.every((c) => c.passed)).toBe(true)
   })
 

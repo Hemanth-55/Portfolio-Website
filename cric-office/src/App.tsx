@@ -70,7 +70,7 @@ export default function App() {
         </div>
       </header>
       )}
-      {EDITION.portfolio && <p className="intro">The working floor of <b>Cric Secrets</b>. Give the agents a job and watch it move desk to desk: Tamil CEO plans it, the specialists do the work, the Red Team checks every number. Sample data, built-in templates, nothing leaves your browser.</p>}
+      {EDITION.portfolio && <p className="intro">The working floor of <b>Cric Secrets</b>. Give the agents a job and watch it move desk to desk: Tamil plans it, Vandiyathevan, Ramanujan and Ilango Adigal do the work, and Nakkeerar (Red Team) checks every number. Five of the company's 43 people work this floor; meet everyone <a href="/hq/">upstairs in HQ</a>. Sample data, built-in templates, nothing leaves your browser.</p>}
 
       <main className={`main ${view ? 'with-drawer' : ''}`}>
         <section className="stage">
