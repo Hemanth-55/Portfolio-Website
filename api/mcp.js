@@ -13,12 +13,24 @@ const COMPANY = {
   what: 'A cricket decision-intelligence company run as a team of AI agents, founded by Hemanth Kumar Gopi (Hemi), a professional cricketer and MS Business Analytics student.',
   mission: 'Help as many athletes and coaches as possible make better calls, with honest, tested numbers.',
   stages: ['Cric Secrets: cricket decision agents, India first (Tamil Nadu)', 'Sports Agent Store: a marketplace where teams find tested sports AI agents and builders sell their own', 'Sports Agent OS: the operating layer that runs a team\'s agents together'],
-  howItWorks: 'Tamil CEO (an AI agent) runs the company and its departments: Agent Forge builds agents, Proof Lab tests them on held-out data, Store Curator runs the shelf, Builder Success supports outside builders, India Growth leads the India plan. Hemi approves money, contracts and outreach.',
+  howItWorks: 'Tamil (an AI CEO) runs 42 AI employees named for Tamil kings, poets and legends: the Model Lab (Rajaraja Chola I) builds and tests machine learning models, the Agent Factory (Murugan) turns them into store agents, Kannagi (Proof Lab) tests everything on held-out data, Nakkeerar (Red Team) attacks every claim. Hemi approves money, contracts, outreach and every post. Use team_roster for everyone.',
   honesty: 'Every accuracy claim comes from a held-out test against a simple baseline. Only agents that pass are marked Verified.',
   links: { website: 'https://hemi5.vercel.app', store: 'https://hemi5.vercel.app/store/', hq: 'https://hemi5.vercel.app/hq/' },
 };
 
 const TOOLS = [
+  { name: 'team_roster', title: 'Team roster',
+    description: 'All 43 people at Cric Secrets (1 human founder, 42 AI employees named for Tamil kings, poets and legends): name, role, department, the decision each owns and who they are named after.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      department: { type: 'string', description: 'Optional filter, e.g. "Model Lab", "Agent Factory", "Social Media".' } } } },
+  { name: 'reel_plan', title: 'Tamil Studio Reel plan',
+    description: 'The 50-Reel education series on data, AI and sport: number, arc, title, the one sourced fact, the visual and the employee it sets up.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {
+      arc: { type: 'string', description: 'Optional filter by arc words, e.g. "Moneyball", "tracking", "agents", "LA 2028".' } } } },
+  { name: 'reel_script', title: 'Reel script',
+    description: 'The narration script for one Reel (lines to read, on-screen text, caption, sources) so a presenter or avatar can record it. Returns the plan entry when the full script is not written yet.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['n'], properties: {
+      n: { type: 'integer', minimum: 1, maximum: 50, description: 'Reel number, 1 to 50.' } } } },
   { name: 'store_overview', title: 'Store overview',
     description: 'Counts and structure of the Sports Agent Store: agents, sports, families, statuses, and how the store works.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false } },
@@ -56,12 +68,13 @@ async function data(origin) {
   const fs = require('fs'), path = require('path');
   const local = p => { const f = path.join(process.cwd(), p); return fs.promises.readFile(f, 'utf8').then(t => ({ ok: true, json: async () => JSON.parse(t), text: async () => t })); };
   const get = p => local(p).catch(() => fetch(origin + p).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r; }));
-  const [cat, defs, grid] = await Promise.all([
+  const [cat, defs, grid, studio] = await Promise.all([
     get('/store/data/catalog.json').then(r => r.json()),
     get('/store/data/agents.json').then(r => r.json()).catch(() => ({})),
     get('/store/data/wp-grid.txt').then(r => r.text()),
+    get('/store/data/studio.json').then(r => r.json()).catch(() => ({ reels: [], team: [] })),
   ]);
-  cache = { t: Date.now(), cat, defs, grid: Buffer.from(grid.trim(), 'base64') };
+  cache = { t: Date.now(), cat, defs, studio, grid: Buffer.from(grid.trim(), 'base64') };
   return cache;
 }
 
@@ -108,6 +121,21 @@ async function callTool(name, args, origin) {
         limits: 'Scoreboard only (no players, pitch or venue). Capped at 120 runs and 60 balls. Not for betting.' };
     }
     case 'company_overview': return COMPANY;
+    case 'team_roster': {
+      const q = (args.department || '').toLowerCase();
+      const team = d.studio.team.filter(p => !q || p.department.toLowerCase().includes(q));
+      return { count: team.length, team };
+    }
+    case 'reel_plan': {
+      const q = (args.arc || '').toLowerCase();
+      const reels = d.studio.reels.filter(r => !q || r.arc.toLowerCase().includes(q)).map(({ script, ...r }) => ({ ...r, scripted: !!script }));
+      return { series: d.studio.series, count: reels.length, reels, rules: 'One sourced fact per Reel; no film clips; Hemi posts.' };
+    }
+    case 'reel_script': {
+      const r = d.studio.reels.find(x => x.n === Number(args.n));
+      if (!r) throw new Error('No Reel with that number (1 to 50).');
+      return r.script ? r : { ...r, note: 'Full script not written yet; here is the plan entry.' };
+    }
     case 'get_catalog': return args.definitions ? { catalog: d.cat, definitions: d.defs } : { catalog: d.cat };
     default: throw Object.assign(new Error(`Unknown tool: ${name}`), { code: -32602 });
   }
