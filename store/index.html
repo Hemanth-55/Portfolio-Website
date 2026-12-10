@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sports Agent Store · by Cric Secrets</title>
-<meta name="description" content="A preview of a store for sports AI agents: 250 planned across 25 sport groups, 13 on Cric Secrets' first shelf. Platform in development.">
+<title>Sports Data App · by Cric Secrets</title>
+<meta name="description" content="A preview of a marketplace to buy and sell trained sports machine learning models: 250 planned across 25 sport groups, 13 on Cric Secrets' first shelf. Platform in development.">
 <meta name="theme-color" content="#F5F5F7">
-<meta property="og:title" content="Sports Agent Store">
-<meta property="og:description" content="AI agents for sports decisions, with the test behind every result we claim. A preview by Cric Secrets.">
+<meta property="og:title" content="Sports Data App">
+<meta property="og:description" content="Trained machine learning models for sports decisions, with the test behind every result we claim. A preview by Cric Secrets.">
 <meta property="og:image" content="https://hemi5.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -302,15 +302,15 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
 <body>
 
 <!-- ENTRANCE -->
-<div id="gate" role="dialog" aria-label="Sports Agent Store entrance">
+<div id="gate" role="dialog" aria-label="Sports Data App entrance">
   <div class="stars"></div><div class="plaza"></div>
   <div class="scene" aria-hidden="true"><div class="cube"><div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div>
     <div class="logo3d"><svg class="mark" viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs>
       <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg)"/><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></svg></div></div></div>
   <div class="gate-copy">
     <div class="mono">Cric Secrets presents · concept demo</div>
-    <h1>Sports Agent Store</h1>
-    <p>The place to find tested AI agents that help coaches make better calls, and to sell the ones you build.</p>
+    <h1>Sports Data App</h1>
+    <p>A marketplace for trained sports machine learning models. Buy one that has been tested, or sell the one you trained.</p>
     <button class="enter" id="enter" type="button">Step inside <span aria-hidden="true">→</span></button>
     <button class="skipin" id="skipin" type="button">Skip the entrance</button>
   </div>
@@ -318,25 +318,25 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
 
 <div class="banner">A concept demo of what Hemi is building. <a href="/">← Hemi's portfolio</a></div>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Sports Agent Store home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Agent Store</a>
-  <nav aria-label="Store sections"><a href="#shelf">First shelf</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a><a href="#mcp" class="hide-s">Connector</a></nav>
+  <a class="brand" href="#top" aria-label="Sports Data App home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Data App</a>
+  <nav aria-label="App sections"><a href="#shelf">First shelf</a><a href="#why" class="hide-s">Why</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a><a href="#mcp" class="hide-s">Connector</a></nav>
   <button class="bagbtn" id="bagBtn" type="button" aria-label="Open your bag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN"></b></button>
 </div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="markSym" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg2)"/><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></symbol></svg>
 
 <main id="top">
   <section class="hero"><div class="wrap">
-    <h2>Welcome in.<br><span>Agents for the big call. The coach still makes it.</span></h2>
-    <p class="lede">Every agent is built to make one sports decision better. Each listing says how far it has been tested, from planned to verified. Built by Cric Secrets first, and later by builders like you.</p>
-    <ol class="steps" aria-label="How to use the store">
-      <li><b>1</b><span><strong>Pick your sport.</strong> Each agent does one job, like choosing the next batter or scouting an opponent.</span></li>
-      <li><b>2</b><span><strong>Check the proof.</strong> Every listing shows how far it has been tested, from planned to verified.</span></li>
-      <li><b>3</b><span><strong>Try it, or build your own.</strong> Run the real cricket model here, or design an agent and open your own store.</span></li>
+    <h2>Welcome in.<br><span>Trained models for the big call. The coach still makes it.</span></h2>
+    <p class="lede">Every listing is a trained machine learning model that answers one sports question with a probability. Each one shows how far it has been tested, from planned to verified. Cric Secrets trains the first models on free, open data; later, analysts, researchers and university labs sell their own.</p>
+    <ol class="steps" aria-label="How to use the app">
+      <li><b>1</b><span><strong>Pick your question.</strong> Each model answers one, like who should bat next or how a chase will end.</span></li>
+      <li><b>2</b><span><strong>Check the proof.</strong> Every listing shows its test on unseen data, the baseline it had to beat and its limits.</span></li>
+      <li><b>3</b><span><strong>Try it, buy it, or sell yours.</strong> Run the real cricket model here, or list a model you trained.</span></li>
     </ol>
     <a class="live" id="live" href="#mcp"><i></i><span>Connecting to Cric Secrets…</span></a>
     <div class="chips" id="chips" aria-live="polite"></div>
     <div class="search" role="search">
-      <label class="sr" for="q">Search agents</label><input id="q" type="search" placeholder="Search every agent: “scout”, “workload”, “cricket”…" autocomplete="off">
+      <label class="sr" for="q">Search models</label><input id="q" type="search" placeholder="Search every model: “win”, “workload”, “cricket”…" autocomplete="off">
       <label class="sr" for="fSport">Sport</label><select id="fSport"><option value="">All sports</option></select>
       <label class="sr" for="fStatus">Status</label><select id="fStatus"><option value="">Any status</option><option value="verified">Verified</option><option value="beta">Beta</option><option value="building">Building</option><option value="planned">Planned</option></select>
     </div>
@@ -348,23 +348,35 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
   </div></section>
 
   <section class="block" id="shelf"><div class="wrap">
-    <div class="shead"><h3>The first shelf. <span>Built by Cric Secrets.</span></h3><p>13 agents we build ourselves to stock the store, cricket first. Status and proof are shown as they really are.</p></div>
+    <div class="shead"><h3>The first shelf. <span>Trained by Cric Secrets.</span></h3><p>13 models we train ourselves to stock the app, cricket first. Status and proof are shown as they really are.</p></div>
     <div class="rail" id="shelfRail"></div>
+  </div></section>
+
+
+  <section class="block" id="why"><div class="wrap">
+    <div class="shead"><h3>Why a model marketplace. <span>Problem, fix, proof.</span></h3><p>The thinking behind the app, in four lines.</p></div>
+    <div class="fams">
+      <div class="fam"><span class="mono">The problem</span><b>Good models sit unused</b><p>Most teams can't afford an analytics department, and the best sports models live in notebooks, papers and one club's laptop.</p></div>
+      <div class="fam"><span class="mono">The fix</span><b>One shelf of trained models</b><p>Each model answers one sports question with a probability, ready for a team's analyst to use. Anyone who trains a good one can sell it.</p></div>
+      <div class="fam"><span class="mono">The proof</span><b>Evidence before you pay</b><p>Every listing shows its test on data it never saw, the simple baseline it had to beat, and what it can't do.</p></div>
+      <div class="fam"><span class="mono">What you get · planned</span><b>A model, not a promise</b><p>Access by API or through an AI assistant over MCP, the full model card, and every retrained version while you subscribe.</p></div>
+    </div>
   </div></section>
 
   <section class="block" id="cric"><div class="wrap">
     <div class="cs">
       <div class="row">
         <div>
-          <div class="mono" style="color:#FFB59A">Store in store · Cricket</div>
+          <div class="mono" style="color:#FFB59A">Shop in the app · Cricket</div>
           <h3>Cric Secrets.</h3>
-          <p>Our own shop inside the store, run separately for cricket by a team of AI agents led by Tamil CEO. Start with the hardest call in the game: chasing 20 off 6, who walks out next?</p>
+          <p>Our own cricket shop inside the app. Its models are trained on free, open data by a team of AI agents led by Tamil CEO, with Hemi approving what goes public. It starts with the hardest call in the game: chasing 20 off 6, who walks out next?</p>
           <div class="acts">
             <a class="pbtn light" href="/hq/office/" data-pixel aria-label="Enter the Cric Secrets cricket office (pixel ops floor)">Enter the cricket office →</a>
             <a class="pbtn ghost" href="/hq/">3D headquarters</a>
             <button class="pbtn ghost" type="button" data-open="cricket/chase-win-probability">Try the win model</button>
           </div>
-          <div class="mini">India first: replies in Tamil, Hindi and English are on the roadmap, with prices in rupees.</div>
+          <div class="mini"><b>In the lab now:</b> the Next-Batter Model is being rebuilt the Nate Silver way. It plays out the rest of the chase thousands of times, gives a probability instead of a pick, and is checked so that a 60% call wins about 60% of the time. Work in progress.</div>
+          <div class="mini">India first: answers in Tamil, Hindi and English are on the roadmap, with prices in rupees.</div>
         </div>
         <div><div class="cs-shelf" id="csShelf"></div></div>
       </div>
@@ -372,83 +384,83 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
   </div></section>
 
   <section class="block" id="avenue"><div class="wrap">
-    <div class="shead"><h3>Shop by sport. <span>25 tables.</span></h3><p>Shop by sport, plus one table for college athletic departments. Ten agents each, released in three waves, most-needed first. Open listings are waiting for builders.</p></div>
+    <div class="shead"><h3>Shop by sport. <span>25 tables.</span></h3><p>Shop by sport, plus one table for college athletic departments. Ten models each, released in three waves, most-needed first. Open listings are waiting for sellers to train them.</p></div>
     <div class="avenue" id="avenueGrid"></div>
   </div></section>
 
   <section class="block" id="families"><div class="wrap">
-    <div class="shead"><h3>Eight families. <span>Build once, adapt everywhere.</span></h3><p>Every agent belongs to a family. We build one strong template per family, adapt it to each sport, and builders fork it for every level.</p></div>
+    <div class="shead"><h3>Eight model families. <span>Train once, adapt everywhere.</span></h3><p>Every model belongs to a family. We train one strong base model per family, adapt it to each sport, and sellers fine-tune it for every level.</p></div>
     <div class="fams" id="famGrid"></div>
-    <p class="formula"><b>8</b> families × <b>25</b> sports × <b>5</b> levels = room for about <b>1,000</b> agents. <b>250</b> are planned today.</p>
+    <p class="formula"><b>8</b> families × <b>25</b> sports × <b>5</b> levels = room for about <b>1,000</b> models. <b>250</b> are planned today.</p>
   </div></section>
 
   <section class="block" id="today"><div class="wrap">
-    <div class="shead"><h3>Today at the Store.</h3><p>Short sessions that show how the store works.</p></div>
+    <div class="shead"><h3>Today in the app.</h3><p>Short sessions that show how it works.</p></div>
     <div class="today">
-      <button class="sess" type="button" data-open="cricket/next-batter" style="background:linear-gradient(150deg,#C21E56,#FF7A5C)"><div class="mono">Session · 2 min</div><div><b>The 20-off-6 problem</b><span>See how the Next-Batter Agent compares three batters in the last over (illustrative).</span></div></button>
-      <a class="sess" href="#sell" style="background:linear-gradient(150deg,#1D1D1F,#3A3A3C);text-decoration:none"><div class="mono">Session · 5 min</div><div><b>Open your own store</b><span>Pick a template, name your agent, see your shop and what you'd earn.</span></div></a>
+      <button class="sess" type="button" data-open="cricket/next-batter" style="background:linear-gradient(150deg,#C21E56,#FF7A5C)"><div class="mono">Session · 2 min</div><div><b>The 20-off-6 problem</b><span>See how the Next-Batter Model compares three batters in the last over (illustrative).</span></div></button>
+      <a class="sess" href="#sell" style="background:linear-gradient(150deg,#1D1D1F,#3A3A3C);text-decoration:none"><div class="mono">Session · 5 min</div><div><b>Sell your first model</b><span>Pick a family, name your model, see your listing and what you'd earn.</span></div></a>
       <a class="sess" href="#how" style="background:linear-gradient(150deg,#0E7C74,#13A89E);text-decoration:none"><div class="mono">Session · 3 min</div><div><b>How proof works</b><span>Why every listing shows its test, and what “Verified” really means.</span></div></a>
     </div>
   </div></section>
 
   <section class="block" id="sell"><div class="wrap">
-    <div class="shead"><h3>Sell your agent. <span>Planned: 85% to you.</span></h3><p>Builders open their own store inside ours. Start from a family template, adapt it to your sport and level, and list it. Planned terms: you keep 85% of net sales (after payment fees), the store keeps 15%.</p></div>
+    <div class="shead"><h3>Sell your model. <span>Planned: 85% to you.</span></h3><p>Sellers open their own shop inside the app. Bring a model you trained, write its model card, pass the proof check and list it. Planned terms: you keep 85% of net sales (after payment fees), the app keeps 15%.</p></div>
     <div class="studio">
-      <div class="panel" aria-label="Builder studio">
-        <div class="step"><label>1 · Template <span>(family)</span></label><div class="seg" id="bFam" role="group" aria-label="Family template"></div></div>
+      <div class="panel" aria-label="Seller studio">
+        <div class="step"><label>1 · Model family</label><div class="seg" id="bFam" role="group" aria-label="Model family"></div></div>
         <div class="step"><label for="bSport">2 · Sport</label><select class="field" id="bSport"></select></div>
         <div class="step"><label>3 · Level</label><div class="seg" id="bLevel" role="group" aria-label="Level"></div></div>
-        <div class="step"><label for="bName">4 · Your agent</label><input class="field" id="bName" maxlength="48" placeholder="e.g., Powerplay Field Setter"><textarea class="field" id="bJob" maxlength="160" style="margin-top:8px" placeholder="The decision it improves, in one sentence"></textarea></div>
-        <div class="step"><label for="bStore">5 · Your store</label><input class="field" id="bStore" maxlength="32" placeholder="e.g., Marina Cricket Lab"><div class="seg" id="bColor" role="group" aria-label="Store colour" style="margin-top:8px"></div></div>
-        <div class="step"><label for="bPrice">6 · Price per team, per month</label><div class="range"><input id="bPrice" type="range" min="5" max="199" value="29"><output id="bPriceO" for="bPrice">$29</output></div>
+        <div class="step"><label for="bName">4 · Your model</label><input class="field" id="bName" maxlength="48" placeholder="e.g., Powerplay Wicket Model"><textarea class="field" id="bJob" maxlength="160" style="margin-top:8px" placeholder="The question it answers, in one sentence"></textarea></div>
+        <div class="step"><label for="bStore">5 · Your shop</label><input class="field" id="bStore" maxlength="32" placeholder="e.g., Marina Cricket Lab"><div class="seg" id="bColor" role="group" aria-label="Shop colour" style="margin-top:8px"></div></div>
+        <div class="step"><label for="bPrice">6 · Licence price per team, per month</label><div class="range"><input id="bPrice" type="range" min="5" max="199" value="29"><output id="bPriceO" for="bPrice">$29</output></div>
           <label for="bTeams" style="margin-top:12px">Teams subscribed</label><div class="range"><input id="bTeams" type="range" min="1" max="500" value="40"><output id="bTeamsO" for="bTeams">40</output></div></div>
         <button class="pbtn dark" id="bSubmit" type="button">Submit for review</button>
-        <p class="note">Preview only: submissions open when the store opens. Every agent needs a proof plan before it can be listed, and a back-test before it can be Verified. Agents for under-18s need guardian consent and a data agreement before listing.</p>
+        <p class="note">Preview only: submissions open when the app opens. Every model needs a model card and a proof plan before it can be listed, and a test on unseen data before it can be Verified. Models trained on under-18s' data need guardian consent and a data agreement before listing.</p>
       </div>
       <div>
         <div class="shopfront" aria-live="polite">
-          <div class="sign" id="sfSign"><b id="sfName">Your store</b><span class="mono" style="opacity:.85">Store in store</span></div>
+          <div class="sign" id="sfSign"><b id="sfName">Your shop</b><span class="mono" style="opacity:.85">Shop in the app</span></div>
           <div class="floor"><div class="tile" id="sfTile" style="min-height:220px;box-shadow:none"></div><div class="tbl"></div></div>
         </div>
-        <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>You'd keep (85% of net, planned)</small><b id="eYou">$0</b></div><div><small>Store fee (15%, planned)</small><b id="eFee">$0</b></div></div>
+        <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>You'd keep (85% of net, planned)</small><b id="eYou">$0</b></div><div><small>App fee (15%, planned)</small><b id="eFee">$0</b></div></div>
         <p class="note" id="earnNote">Illustrative maths, not an earnings estimate. Payment fees are deducted before the split.</p>
-        <p class="note">Planned marketplace terms, subject to a final builder agreement. Payment processing fees not included.</p>
+        <p class="note">Planned marketplace terms, subject to a final seller agreement. Payment processing fees not included.</p>
       </div>
     </div>
   </div></section>
 
   <section class="block" id="mcp"><div class="wrap">
-    <div class="shead"><h3>Connected by MCP. <span>Built for this store.</span></h3><p>This page doesn't keep its own copy of the agents. It asks Cric Secrets through a custom <b>MCP connector</b> (Model Context Protocol, the open standard AI assistants use to talk to tools). The same connector works in Claude, so an assistant can search the store or run the win model for you.</p></div>
+    <div class="shead"><h3>Connected by MCP. <span>Built for this app.</span></h3><p>This page doesn't keep its own copy of the models. It asks Cric Secrets through a custom <b>MCP connector</b> (Model Context Protocol, the open standard AI assistants use to talk to tools). The same connector works in Claude, so an assistant can search the models or run the win model for you. It is also how bought models will reach a team's own tools.</p></div>
     <div class="mcpbox">
-      <div class="flow" aria-hidden="true"><span>This website</span><i></i><span class="hub">Cric Secrets MCP</span><i></i><span>Store catalogue · win model · company</span></div>
+      <div class="flow" aria-hidden="true"><span>This website</span><i></i><span class="hub">Cric Secrets MCP</span><i></i><span>Model catalogue · win model · company</span></div>
       <div class="mcpgrid">
         <div><div class="mono">Endpoint</div><code id="mcpUrl">https://hemi5.vercel.app/api/mcp</code>
           <button class="pbtn ghost" type="button" id="mcpCopy">Copy URL</button>
           <p class="note">Add it in Claude: Settings → Connectors → Add custom connector. Read-only, public data, no sign-in.</p></div>
-        <div><div class="mono">Tools it serves · <span id="mcpState">checking…</span></div><ul class="tools" id="mcpTools"><li>store_overview</li><li>search_agents</li><li>get_agent</li><li>chase_win_probability</li><li>company_overview</li><li>get_catalog</li></ul></div>
+        <div><div class="mono">Tools it serves · <span id="mcpState">checking…</span></div><ul class="tools" id="mcpTools"><li>app_overview</li><li>search_models</li><li>get_model</li><li>chase_win_probability</li><li>company_overview</li><li>get_catalog</li></ul></div>
       </div>
     </div>
   </div></section>
 
   <section class="block" id="how"><div class="wrap">
-    <div class="shead"><h3>How the store works.</h3></div>
+    <div class="shead"><h3>How a model earns its badge.</h3></div>
     <div class="fams">
-      <div class="fam"><span class="badge b-planned">Planned</span><b>In the catalogue</b><p>The job, the sport and the family are set. Anyone can claim it from the template.</p></div>
-      <div class="fam"><span class="badge b-building">Building</span><b>Definition written</b><p>Inputs, outputs, method, free and legal data, and a proof plan.</p></div>
-      <div class="fam"><span class="badge b-beta">Beta</span><b>Runs end to end</b><p>Works on real inputs. No accuracy claim yet.</p></div>
+      <div class="fam"><span class="badge b-planned">Planned</span><b>In the catalogue</b><p>The question, the sport and the family are set. Anyone can claim it and train it.</p></div>
+      <div class="fam"><span class="badge b-building">Building</span><b>Model card written</b><p>Inputs, outputs, method, free and legal data, and a proof plan.</p></div>
+      <div class="fam"><span class="badge b-beta">Beta</span><b>Trained, runs end to end</b><p>Works on real inputs. No accuracy claim yet.</p></div>
       <div class="fam"><span class="badge b-verified">Verified</span><b>Tested on unseen data</b><p>Back-tested on data it never saw, next to a simple baseline, with limits stated.</p></div>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <p><b>Sports Agent Store</b> is a preview of a platform in development by <b>Cric Secrets</b>, Hemi's cricket decision-intelligence company. The company is run by a team of AI agents led by Tamil CEO, with Hemi approving anything involving money, contracts or outreach.</p>
-  <p>Prices are planned list prices, not offers. No payments are taken. Marketplace terms (85% to builders) are a proposal pending a builder agreement reviewed by a lawyer. Results shown as “Verified” come from held-out tests; demo outputs are labelled. Ball-by-ball data from Cricsheet (cricsheet.org), used under ODC-By 1.0, processed and modelled by Cric Secrets.</p>
-  <p>Match-day use only where the competition's playing conditions allow it, on the team analyst's approved device; never sent to players or the dugout. Agents use public data only, never inside information, and are not for betting or fantasy use. Not affiliated with or endorsed by the NCAA, BCCI, ICC or any league or team named.</p>
+  <p><b>Sports Data App</b> is a preview of a platform in development by <b>Cric Secrets</b>, Hemi's cricket decision-intelligence company: a marketplace to buy and sell trained sports machine learning models. The company's models are trained by a team of AI agents led by Tamil CEO, with Hemi approving anything involving money, contracts or outreach.</p>
+  <p>Prices are planned list prices, not offers. No payments are taken. Marketplace terms (85% to sellers) are a proposal pending a seller agreement reviewed by a lawyer. Results shown as “Verified” come from held-out tests; demo outputs are labelled. Ball-by-ball data from Cricsheet (cricsheet.org), used under ODC-By 1.0, processed and modelled by Cric Secrets.</p>
+  <p>Match-day use only where the competition's playing conditions allow it, on the team analyst's approved device; never sent to players or the dugout. Models use public data only, never inside information, and are sold to teams for decisions, not for betting or fantasy use. Not affiliated with or endorsed by the NCAA, BCCI, ICC or any league or team named.</p>
   <p><a href="/">Hemi's portfolio</a> · <a href="/hq/">Cric Secrets HQ</a> · <a href="/hq/office/">Cricket office</a></p>
 </div></footer>
 
-<dialog id="sheetD" aria-label="Agent details"><div class="sheet" role="document"><div class="in"><button class="x" type="button" data-close aria-label="Close">×</button><div id="sheetBody"></div></div></div></dialog>
+<dialog id="sheetD" aria-label="Model details"><div class="sheet" role="document"><div class="in"><button class="x" type="button" data-close aria-label="Close">×</button><div id="sheetBody"></div></div></div></dialog>
 <dialog id="bagD" aria-label="Your bag"><div class="bag"><button class="x" type="button" data-close aria-label="Close">×</button><h3>Your bag</h3><ul id="bagList"></ul><div id="bagFoot"></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -488,7 +500,7 @@ const tileHTML = a => `<button class="tile" type="button" data-open="${esc(a.id)
 
 function render() {
   const s = CAT.summary;
-  $('#chips').innerHTML = [[s.agents, 'agents'], [s.groups, 'sport groups'], [Object.keys(CAT.families).length, 'families'], [s.firstShelf, "on Cric Secrets' first shelf"], [s.byStatus.verified, 'verified']].map(([n, l]) => `<span class="chip"><b>${n}</b>${l}</span>`).join('');
+  $('#chips').innerHTML = [[s.agents, 'models'], [s.groups, 'sport groups'], [Object.keys(CAT.families).length, 'families'], [s.firstShelf, "on Cric Secrets' first shelf"], [s.byStatus.verified, 'verified']].map(([n, l]) => `<span class="chip"><b>${n}</b>${l}</span>`).join('');
   const first = CAT.agents.filter(a => a.firstShelf).sort((a, b) => ['verified', 'beta', 'building'].indexOf(a.status) - ['verified', 'beta', 'building'].indexOf(b.status));
   $('#shelfRail').innerHTML = first.map(tileHTML).join('');
   const csBtn = a => `<button type="button" data-open="${esc(a.id)}"><i style="background:${a.status === 'verified' ? '#5BD49A' : a.status === 'beta' ? '#FFC857' : a.status === 'building' ? '#8FB3FF' : '#7A5A66'}"></i>${esc(a.name)}</button>`;
@@ -503,7 +515,7 @@ function render() {
   }).join('');
   $('#famGrid').innerHTML = Object.entries(CAT.families).map(([k, f]) => {
     const n = CAT.agents.filter(a => a.family === k).length;
-    return `<div class="fam"><div class="ic" style="background:${FAMC[k]};width:40px;height:40px;border-radius:11px;font-size:13px">${mono(f.name)}</div><b>${esc(f.name)}</b><p>${esc(f.job)}</p><small>${n} agents in the catalogue</small></div>`
+    return `<div class="fam"><div class="ic" style="background:${FAMC[k]};width:40px;height:40px;border-radius:11px;font-size:13px">${mono(f.name)}</div><b>${esc(f.name)}</b><p>${esc(f.job)}</p><small>${n} models in the catalogue</small></div>`
   }).join('');
   studio();
 }
@@ -513,8 +525,8 @@ function search() {
   const q = $('#q').value.trim().toLowerCase(), sp = $('#fSport').value, st = $('#fStatus').value;
   const on = q || sp || st; $('#results').hidden = !on; if (!on) return;
   const r = CAT.agents.filter(a => (!sp || a.group === sp) && (!st || a.status === st) && (!q || (a.name + ' ' + a.job + ' ' + a.groupName + ' ' + a.familyName).toLowerCase().includes(q)));
-  $('#resT').textContent = `${r.length} agent${r.length === 1 ? '' : 's'}`;
-  $('#resRail').innerHTML = r.length ? r.slice(0, 60).map(tileHTML).join('') : '<p class="empty">No agents match. Try another word, or open a table below.</p>';
+  $('#resT').textContent = `${r.length} model${r.length === 1 ? '' : 's'}`;
+  $('#resRail').innerHTML = r.length ? r.slice(0, 60).map(tileHTML).join('') : '<p class="empty">No models match. Try another word, or open a table below.</p>';
 }
 
 /* ---------- product sheet ---------- */
@@ -547,7 +559,7 @@ function tryNB(el) {
   el.innerHTML = `<div class="mono">Try it · last over, 20 needed</div>
     <div class="big" id="nbp">…</div><div style="color:#F0D6D2;font-size:13.5px">chance to win right now (real model, 5 wickets left)</div>
     <div class="opts" id="nbo"></div>
-    <p style="color:#E4B9BE;font-size:12px;margin-top:10px">Batter cards are <b>illustrative</b>, not model output. The live chance above is real. The agent is in beta: it does not yet model bowlers, pitch or form.</p>`;
+    <p style="color:#E4B9BE;font-size:12px;margin-top:10px">Batter cards are <b>illustrative</b>, not model output. The live chance above is real. The model is in beta: it does not yet account for bowlers, pitch or form.</p>`;
   grid().then(() => { $('#nbp').textContent = wp(20, 6, 5) + '%' }).catch(() => {});
   $('#nbo').innerHTML = [['Batter B', 'Finisher · scores fastest at the death', 12, 1], ['Batter A', 'Power hitter · more boundaries, more risk', 10], ['Batter C', 'Anchor · lower strike rate at the death', 6]]
     .map(([n, s, p, best]) => `<div class="opt${best ? ' best' : ''}"><span><b style="font-family:var(--sans);font-size:15px;grid-row:auto">${n}</b>${best ? ' · send next' : ''}</span><small>${s}</small><b>${p}%</b></div>`).join('');
@@ -556,7 +568,7 @@ function tryNB(el) {
 function openAgent(id) {
   const a = CAT.agents.find(x => x.id === id); if (!a) return; const d = DEFS[id];
   const proofCls = a.status === 'verified' ? 'v' : a.status === 'beta' ? 'b' : 'n';
-  const proofTxt = a.proof || (a.status === 'building' ? 'Definition written; proof plan set. No accuracy claim until it is back-tested.' : 'In the catalogue. Builders can claim it from the ' + a.familyName + ' template.');
+  const proofTxt = a.proof || (a.status === 'building' ? 'Definition written; proof plan set. No accuracy claim until it is back-tested.' : 'In the catalogue. Sellers can claim it and train it from the ' + a.familyName + ' base model.');
   const secs = d ? ['Inputs', 'Output', 'Method', 'Data (free and legal)', 'Proof plan', 'Limits'].filter(k => d[k]).map(k => `<details class="sec"><summary>${k}</summary><div class="body">${esc(d[k].replace(/\*\*/g, '').replace(/`/g, ''))}</div></details>`).join('') : '';
   $('#sheetBody').innerHTML = `
     <div style="display:flex;gap:12px;align-items:center"><div class="ic" style="background:${FAMC[a.family]}">${mono(a.name)}</div><span class="badge b-${a.status}">${STATUS[a.status]}</span>${a.firstShelf ? '<span class="badge b-planned" style="background:#FCE7EF;color:var(--accent)">First shelf</span>' : ''}</div>
@@ -565,11 +577,11 @@ function openAgent(id) {
     <div class="proof ${proofCls}"><b>${a.status === 'verified' ? 'Verified · ' : a.status === 'beta' ? 'Beta · ' : ''}</b>${esc(proofTxt.replace(/^(Verified|Beta)\b:?\s*/, ''))}</div>
     <div id="tryBox"></div>
     <div class="buy"><div class="price">${a.forSale === false ? 'Not for sale yet' : (a.priceINR ? '₹' + a.priceINR.toLocaleString('en-IN') : '$' + a.priceUSD) + '<small> / team / month · planned</small>'}</div>
-      ${a.status === 'planned' ? `<button class="pbtn dark" type="button" data-claim="${esc(a.id)}">Build this agent</button>` : a.forSale === false ? `<a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Pilot list: ' + a.name)}">Join the free pilot list</a>` : `<button class="pbtn dark" type="button" data-add="${esc(a.id)}">Add to bag</button>`}</div>${a.forSale === false ? `<p class="note">Not for sale yet: ${esc(a.notForSaleReason)}</p>` : ''}
-    <p class="note">Builder: ${esc(a.builder)}${d && d.buyers ? ' · For: ' + esc(d.buyers) : ''}</p>${secs}`;
+      ${a.status === 'planned' ? `<button class="pbtn dark" type="button" data-claim="${esc(a.id)}">Train this model</button>` : a.forSale === false ? `<a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Pilot list: ' + a.name)}">Join the free pilot list</a>` : `<button class="pbtn dark" type="button" data-add="${esc(a.id)}">Add to bag</button>`}</div>${a.forSale === false ? `<p class="note">Not for sale yet: ${esc(a.notForSaleReason)}</p>` : ''}
+    <p class="note">Trained by: ${esc(a.builder)}${d && d.buyers ? ' · For: ' + esc(d.buyers) : ''}</p>${secs}`;
   if (a.family === 'decide' && a.group.startsWith('cricket')) $('#tryBox').insertAdjacentHTML('beforebegin', '<p class="note">Match-day use only where the playing conditions allow it, on the team analyst\'s approved device. Never sent to players or the dugout. Not for betting or fantasy use.</p>');
   if (id === 'cricket/chase-win-probability' || id === 'cricket/next-batter') { const t = document.createElement('div'); t.className = 'try'; $('#tryBox').append(t); (id === 'cricket/next-batter' ? tryNB : tryWP)(t) }
-  $('#sheetD').showModal(); $('#sheetD .x').focus(); history.replaceState(null, '', '#agent=' + encodeURIComponent(id));
+  $('#sheetD').showModal(); $('#sheetD .x').focus(); history.replaceState(null, '', '#model=' + encodeURIComponent(id));
 }
 
 /* ---------- bag ---------- */
@@ -580,7 +592,7 @@ function bagUI() {
   $('#bagList').innerHTML = items.length ? items.map(a => `<li><span>${esc(a.name)}<br><small style="color:var(--mute)">${esc(a.groupName)}</small></span><span>${a.priceINR ? '₹' + a.priceINR : '$' + a.priceUSD}/mo · planned<br><button type="button" data-rm="${esc(a.id)}">Remove</button></span></li>`).join('') : '<li>Your bag is empty.</li>';
   const usd = items.filter(a => !a.priceINR).reduce((s, a) => s + a.priceUSD, 0), inr = items.filter(a => a.priceINR).reduce((s, a) => s + a.priceINR, 0);
   $('#bagFoot').innerHTML = items.length ? `<p style="margin:16px 0;font-weight:600">${[usd ? '$' + usd + '/mo' : '', inr ? '₹' + inr.toLocaleString('en-IN') + '/mo' : ''].filter(Boolean).join(' + ')}</p>
-    <a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Sports Agent Store: pilot interest')}&body=${encodeURIComponent('Hi Hemi, I would like to pilot: ' + items.map(a => a.name).join(', '))}">Join the free pilot list</a>
+    <a class="pbtn dark" href="mailto:hemanthkumargopi55@gmail.com?subject=${encodeURIComponent('Sports Data App: pilot interest')}&body=${encodeURIComponent('Hi Hemi, I would like to pilot: ' + items.map(a => a.name).join(', '))}">Join the free pilot list</a>
     <p class="note">Pilots are free. No payments are taken in this preview; this opens an email to Hemi.</p>` : '';
 }
 
@@ -595,10 +607,10 @@ function studio() {
 }
 function prev() {
   const f = CAT.families[B.fam], sp = CAT.groups[$('#bSport').value] || { name: 'Cricket' };
-  const name = $('#bName').value.trim() || `${B.level} ${f.name.split(' ')[0]} Agent`, job = $('#bJob').value.trim() || f.job;
+  const name = $('#bName').value.trim() || `${B.level} ${f.name.split(' ')[0]} Model`, job = $('#bJob').value.trim() || f.job;
   const price = +$('#bPrice').value, teams = +$('#bTeams').value, gross = price * teams;
   $('#bPriceO').textContent = '$' + price; $('#bTeamsO').textContent = teams;
-  $('#sfName').textContent = $('#bStore').value.trim() || 'Your store';
+  $('#sfName').textContent = $('#bStore').value.trim() || 'Your shop';
   $('#sfSign').style.background = B.color;
   $('#sfTile').innerHTML = `<div class="top"><div class="ic" style="background:${B.color}">${mono(name)}</div><span class="badge b-planned">In review</span></div><h4>${esc(name)}</h4><p>${esc(job)}</p><div class="meta"><span>${esc(sp.name)} · ${esc(B.level)} · ${esc(f.name)}</span><b>$${price}/mo</b></div>`;
   $('#eGross').textContent = '$' + gross.toLocaleString(); $('#eYou').textContent = '$' + Math.round(gross * .85).toLocaleString(); $('#eFee').textContent = '$' + Math.round(gross * .15).toLocaleString();
@@ -624,7 +636,7 @@ $('#bagBtn').addEventListener('click', () => { bagUI(); $('#bagD').showModal() }
 ['#q', '#fSport', '#fStatus'].forEach(s => $(s).addEventListener('input', search));
 $('#clearQ').addEventListener('click', () => { $('#q').value = ''; $('#fSport').value = ''; $('#fStatus').value = ''; search() });
 ['#bSport', '#bName', '#bJob', '#bStore', '#bPrice', '#bTeams'].forEach(s => $(s).addEventListener('input', prev));
-$('#bSubmit').addEventListener('click', () => toast('Preview only: builder submissions open when the store opens.'));
+$('#bSubmit').addEventListener('click', () => toast('Preview only: seller submissions open when the app opens.'));
 
 // ---- Cric Secrets MCP connector: the store loads through it; static files are the fallback ----
 const MCP_URL = '/api/mcp';
@@ -642,13 +654,13 @@ function liveUI(ok, tools) {
   if (tools && $('#mcpTools')) $('#mcpTools').innerHTML = tools.map(t => `<li title="${esc(t.description || '')}">${esc(t.name)}</li>`).join('');
 }
 $('#mcpCopy')?.addEventListener('click', () => { navigator.clipboard?.writeText($('#mcpUrl').textContent).then(() => toast('Connector URL copied'), () => toast($('#mcpUrl').textContent)); });
-const viaMCP = mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'hemi5-store', version: '1.0' } })
+const viaMCP = mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'hemi5-data-app', version: '1.1' } })
   .then(() => Promise.all([mcpTool('get_catalog', { definitions: true }), mcp('tools/list').catch(() => null)]))
   .then(([c, tl]) => { MCP_OK = true; liveUI(true, tl && tl.tools); return [c.catalog, c.definitions || {}] });
 const viaFiles = () => Promise.all([fetch('data/catalog.json').then(r => r.json()), fetch('data/agents.json').then(r => r.json()).catch(() => ({}))]);
 viaMCP.catch(e => { console.info('[store] MCP unavailable, using static copy:', e.message); liveUI(false); return viaFiles() }).then(([c, d]) => {
   CAT = c; DEFS = d; safe('render', render); bagUI();
-  const m = location.hash.match(/^#agent=(.+)$/); if (m) openAgent(decodeURIComponent(m[1]));
+  const m = location.hash.match(/^#(?:model|agent)=(.+)$/); if (m) openAgent(decodeURIComponent(m[1]));
 }).catch(e => { console.warn('[store] catalogue failed', e); $('#chips').innerHTML = '<span class="chip">The catalogue could not load. Please refresh.</span>' });
 })();
 </script>
