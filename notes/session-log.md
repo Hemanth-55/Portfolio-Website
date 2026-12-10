@@ -1,5 +1,11 @@
 # Build log (newest first)
 
+## 2026-12-10 (night): The story in three acts (branch feat/story-acts)
+- Ask: rewrite the whole site's narrative around what Hemi is building now (Cric Secrets), told like a Christopher Nolan film but professional, still opening on "athlete turned analyst", then the résumé (education, experience, projects, skills) connected to the story. Keep colours and entrance; remove background motion that doesn't fit the story.
+- Done: cold open (20 off 6, who walks out next?), Act I The Pledge, Act II The Turn, Act III The Prestige (model, agent factory, Sports Data App, tamil.datasport), back to the final over with v1 back-test numbers, then the record with act tags. Particle universe, interests and engine colophon removed; act light background. Founder · Cric Secrets added to experience; education now listed first; projects numbered P-01..P-12.
+- Verified: JS syntax check, headless DOM run with 0 errors, then the Vercel preview in a browser.
+- Next: Hemi reviews the preview; on his yes merge feat/story-acts into main. Docs: website-docs/10.
+
 ## 2026-11-28 (late): Sports Agent Store live + Cric Secrets MCP connector
 - **Live at the permanent link https://hemi5.vercel.app** (hemi.com and hemi.vercel.app are taken; hemi5 is ours and free). The store is at /store/, the MCP endpoint at /api/mcp. Canonical and share links moved to hemi5.
 - **Custom MCP connector** (`api/mcp.js`):

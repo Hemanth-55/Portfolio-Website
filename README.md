@@ -40,18 +40,17 @@ The site is more than a résumé. It has five parts:
 
 | | Feature | What it does |
 |---|---|---|
-| ✨ | **Particle engine** | A custom canvas engine animates thousands of particles (2,600 on desktop and 1,300 on mobile) with spring physics and 3D perspective. They re-form into a new shape for every scene: a stadium, a pitch with a bat, a globe, a court, an American football, a network and more. |
-| 🎬 | **Story chapters** | Five chapters: *The Athlete → The Question → The Transition → The Analyst → The Builder*, from Chennai to Boston. |
+| 🌅 | **Act light** | The background follows the story, not random motion: stadium floodlights for the final over, a Chennai sunset for Act I, night for Act II, dawn for Act III, and a calm light for the record. |
+| 🎬 | **A story in three acts** | Told like a film: a cold open on the question (*20 off 6, a wicket falls, who walks out next?*), then *Act I The Pledge* (the athlete), *Act II The Turn* (the analyst) and *Act III The Prestige* (Cric Secrets), which comes back to the question with the model's answer. Then the record: education, experience, projects and skills, each tagged with its act. |
 | 🎯 | **Two modes** | **Immersive** is the full cinematic experience. **Recruiter** is a clean summary you can read in 20 seconds. Both modes draw from the same content. |
 | 🪐 | **Project universe** | Every project opens a structured case study: problem, data, approach, technology, results, limitations and next steps. |
 | ⚽ | **Soccer recruitment scout** | Real output from my [soccer recruitment model](https://github.com/Hemanth-55/Soccer-Player-Recruitment-Model): explore the 2026–27 forecast by position and age, or check the model's accuracy on 189 held-out players. |
 | 🧪 | **Analytics playground** | Three more interactive demos: an NBA explorer, cricket ball physics and a prediction demo. Each one says clearly that it uses demonstration data. |
 | 🏏 | **Cricket ball physics** | The ball's flight is calculated live with real gravity (9.81 m/s²). It is not a pre-made animation. |
-| 🏏 | **The shot** | A scroll-driven interlude: the bat swings, the ball sails into the floodlights and explodes into particles that form the words "Every shot is data." |
+| 🏏 | **The shot** | A scroll-driven interlude in Act II: the bat swings, the ball sails into the floodlights and explodes into points that form the words "Every shot is data." |
 | 🎥 | **Film room** | A short glimpse of real match footage at the crease, playing when it scrolls into view. |
 | 📱 | **Phone edition** | A separate phone layout: the 3D scene sits at the top, content on glass cards below, plus an app-style bottom dock. |
 | ⌨️ | **Command menu** | Press `⌘K` / `Ctrl+K` to search sections, projects and demos, switch modes, toggle effects or copy my email. |
-| ⚙️ | **"How this site works"** | A behind-the-scenes section that shows how the site runs, including a live frames-per-second counter for your device. |
 
 ---
 
@@ -69,7 +68,6 @@ The site is more than a résumé. It has five parts:
 
 - **No frameworks and no libraries.** The whole site is one `index.html` file of hand-written HTML, CSS and JavaScript. The only outside resource is the typography, loaded from Google Fonts.
 - **No build step.** What you see in this repository is exactly what runs in the browser.
-- **Shapes generated from math.** Every particle shape is calculated in code; the scenes use no image files.
 - **Content kept apart from code.** All text lives in two config objects (`CONTENT` and `CASES`), so updating the site means editing words, not rewriting layout.
 - **Error isolation.** Each module runs inside its own error boundary, so if one part fails, the rest of the page keeps working.
 
@@ -80,7 +78,7 @@ The site is more than a résumé. It has five parts:
 - Respects **`prefers-reduced-motion`**: animations calm down for visitors who ask for less motion.
 - **Visual effects toggle** in the command menu. The site remembers the choice on that device.
 - Full **keyboard navigation**, visible focus states, ARIA labels on interactive parts, and dialogs that return focus correctly.
-- **Responsive** from small phones to large desktop screens. The particle count drops on mobile to keep the animation smooth.
+- **Responsive** from small phones to large desktop screens. Heavy visuals are lighter on mobile to keep scrolling smooth.
 - **Fast and lightweight:** one HTML file plus one share image, served from Vercel's global edge network.
 - **Privacy-friendly:** no analytics trackers, ads or cookies.
 
@@ -90,7 +88,7 @@ The site is more than a résumé. It has five parts:
 
 ```
 .
-├── index.html   # The entire website: markup, styles, particle engine and content
+├── index.html   # The entire website: markup, styles, scenes and content
 ├── og.png       # 1200×630 share card shown when the link is posted on LinkedIn and elsewhere
 ├── media/       # Match clips and their poster frames
 └── README.md    # You are here
@@ -131,7 +129,7 @@ All the site's text lives near the top of the script in `index.html`:
 
 | Object | Holds |
 |---|---|
-| `CONTENT` | Headline, pitch, story chapters, experience, skills, interests and contact links |
+| `CONTENT` | Headline, pitch, cold open, story acts, the Cric Secrets build, experience, skills and contact links |
 | `CASES` | The case study details for each project |
 
 Edit the text, commit, push, and the live site updates by itself.
