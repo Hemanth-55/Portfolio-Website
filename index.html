@@ -703,7 +703,7 @@ const CONTENT = {
       approach:"A ball-by-ball win-probability model for chases, trained on matches before 2024 and tested once on 2024 onward, then a next-batter recommender that compares the win chance of sending each available batter. The company itself runs on a team of AI agents (strategy, data, models, product, partnerships, security) that I supervise through Tamil CEO.",
       tools:"Python · pandas · scikit-learn (gradient boosting, logistic regression) · Cricsheet open data · AI agents · Three.js (the HQ)",
       outcome:"Win probability: AUC 0.915 on 2,451 chases it never saw (0.973 in the last 4 overs), and well calibrated. Next batter: teams already send its top pick 60% of the time; when they don't, its pick is worth +1.9 win-percentage points on average. A decision aid, not an oracle yet.",
-      links:[{label:"Walk into the HQ (3D office)",url:"/hq/"},{label:"Give the agents a job (ops floor)",url:"/hq/office/"}] },
+      links:[{label:"Walk into the HQ (3D office)",url:"/hq/"},{label:"Give the agents a job (ops floor)",url:"/hq/office/"},{label:"Sports Data App (concept demo)",url:"/store/"}] },
     { id:"tamil", cat:"ai", viz:"agents", title:"Tamil: an AI Agent Team", status:"AI agents · running daily",
       problem:"A front office runs on research, news and reporting that eat hours every week. Can one analyst run that work like a full team, at zero running cost, without losing control of what goes out?",
       approach:"A CEO agent routes every request to a specialist: a Portfolio agent (idea → tested notebook → repository → live demo), an AI News agent and a Job Hunter. The news agent runs on a free GitHub Actions schedule: it collects RSS feeds, groups stories several newsrooms report, keeps only verified ones and sends a briefing to WhatsApp.",
@@ -805,7 +805,7 @@ const CASES = {
     pipeline:["Cricsheet data","Clean tables","Chase states","Win probability (GBM)","Test once on 2024+","Next-batter options","Role guard","Back-test 3,960 decisions"],
     results:"Win probability on 2,451 test chases: AUC 0.915 (logistic baseline 0.914), 0.973 in the last 4 overs, Brier 0.120. Calibrated: when it says 45%, chasers won 50%. Next-batter back-test: the model's top option was already the team's choice 60% of the time; otherwise its pick averaged +1.9 win-% points (median 1.0).",
     limitations:"The batter model is only 0.29% better than a league-average batter, so the recommender leans on the win-probability model. No bowler-type match-ups yet, and no fitness or form on the day. Open data only.",
-    next:"Pace and spin match-ups, batter roles, recent-form weighting; then three famous chases re-played with the model, once a cricket expert agrees with the picks.", repo:false },
+    next:"Rebuild the next-batter model the Nate Silver way: simulate the rest of the chase, add pace and spin match-ups, batter roles and recent form, and check that its probabilities are calibrated. Then re-play three famous chases once a cricket expert agrees with the picks, and list each tested model on the Sports Data App.", repo:false },
   tamil:{ data:"Free RSS feeds from official AI company blogs and established newsrooms, the Hacker News front page and Hugging Face trending models. Nothing is paid for.",
     pipeline:["Schedule (GitHub Actions)","Collect feeds","Group same story","Verify: official or 2+ newsrooms","Rank","Front page","WhatsApp"],
     results:"Runs every day on its own. Duplicate coverage of one event is merged, unverified stories are dropped, and a delivery record is kept so the same briefing is never sent twice.",
@@ -974,11 +974,11 @@ scene('lab','Analytics playground',`<div class="wide">
 scene('hq','Cric Secrets HQ',`<div class="wide">
   <div class="mono kick rv">World · Cric Secrets HQ</div>
   <h2 class="rv">Walk into the company I'm building</h2>
-  <p class="rv">Cric Secrets is a cricket decision-intelligence company in the making. Its first question: chasing 20 off 6, who should walk out next? It runs on a team of AI agents led by Tamil CEO, and me. It's also the first shelf of the Sports Agent Store, the platform I'm building where teams find, and builders sell, sports AI agents. Step inside the office and meet every agent. Then go down to the ops floor, hand the team a job and watch it move desk to desk until a finished document lands on your desk.</p>
+  <p class="rv">Cric Secrets is a cricket decision-intelligence company in the making. Its first question: chasing 20 off 6, who should walk out next? It runs on a team of AI agents led by Tamil CEO, and me. The agents train machine learning models on free, open data, and those models are the first shelf of the Sports Data App, the platform I'm building where teams buy, and analysts sell, trained sports models. Step inside the office and meet every agent. Then go down to the ops floor, hand the team a job and watch it move desk to desk until a finished document lands on your desk.</p>
   <a class="portal rv" href="/hq/" aria-label="Enter Cric Secrets HQ, a 3D office"><img src="media/hq.webp" alt="3D office of Cric Secrets at sunset: agents at their desks around a war-room table" loading="lazy"><span class="pglow"></span><span class="pcta"><b>Enter the HQ</b><small class="mono">3D · drag to look around · tap a desk</small></span></a>
   <a class="hqops rv" href="/hq/office/" data-hq-go aria-label="Go straight to the ops floor: give the agents a job"><span class="mono">Ops floor</span><b>Give the agents a job →</b><small>Pixel-art office · runs in your browser</small></a>
-  <a class="hqops rv" href="/store/" aria-label="Visit the Sports Agent Store, a concept demo of the platform Cric Secrets is building"><span class="mono">Next · the platform</span><b>Sports Agent Store →</b><small data-mcp-count>250 agents · 25 sports · concept demo</small></a>
-  <a class="hqops rv" href="/store/#mcp" aria-label="How this site connects to Cric Secrets: a custom MCP connector"><span class="mono">Custom MCP connector</span><b>Cric Secrets MCP →</b><small data-mcp-status>Connects this site, the store and Claude</small></a>
+  <a class="hqops rv" href="/store/" aria-label="Visit the Sports Data App, a concept demo of the model marketplace Cric Secrets is building"><span class="mono">Next · the platform</span><b>Sports Data App →</b><small data-mcp-count>250 models · 25 sports · concept demo</small></a>
+  <a class="hqops rv" href="/store/#mcp" aria-label="How this site connects to Cric Secrets: a custom MCP connector"><span class="mono">Custom MCP connector</span><b>Cric Secrets MCP →</b><small data-mcp-status>Connects this site, the data app and Claude</small></a>
   <div class="hqstats rv"><div><b>13</b><span>AI agents, one human founder</span></div><div><b>0.915</b><span>AUC of the win-probability model on unseen chases</span></div><div><b>1 / 6</b><span>Roadmap phase: first models done, demo next</span></div></div>
 </div>`,{shape:'network',ox:0,s:1.3,tilt:.3,a:.25,nav:'HQ'});
 
@@ -1611,10 +1611,10 @@ requestAnimationFrame(loop);
   try {
     var call = function (id, method, params) { return fetch('/api/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: id, method: method, params: params }) }).then(function (r) { return r.json() }) };
     var go = function () {
-      call(1, 'tools/call', { name: 'store_overview', arguments: {} }).then(function (j) {
+      call(1, 'tools/call', { name: 'app_overview', arguments: {} }).then(function (j) {
         var o = j && j.result && j.result.structuredContent; if (!o) return;
-        document.querySelectorAll('[data-mcp-count]').forEach(function (e) { e.textContent = o.agents + ' agents · ' + o.sportGroups + ' sports · concept demo' });
-        document.querySelectorAll('[data-mcp-status]').forEach(function (e) { e.textContent = '● Live · ' + (o.byStatus.verified + o.byStatus.beta + o.byStatus.building) + ' agents in work, served over MCP' });
+        document.querySelectorAll('[data-mcp-count]').forEach(function (e) { e.textContent = (o.models || o.agents) + ' models · ' + o.sportGroups + ' sports · concept demo' });
+        document.querySelectorAll('[data-mcp-status]').forEach(function (e) { e.textContent = '● Live · ' + (o.byStatus.verified + o.byStatus.beta + o.byStatus.building) + ' models in work, served over MCP' });
       }).catch(function () {});
     };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);

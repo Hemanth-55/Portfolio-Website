@@ -13,6 +13,7 @@ This folder is the build notebook for **hemanthkumargopi.vercel.app**. It record
 | [03-rebuild-the-ops-floor.md](03-rebuild-the-ops-floor.md) | Exact commands to change, test and rebuild the ops floor |
 | [04-transitions.md](04-transitions.md) | How the three entrance transitions work and how to tune them |
 | [05-skills-tools-playbook.md](05-skills-tools-playbook.md) | Every skill, tool and connector used, and a reusable recipe for building something like this again |
+| [09-session-2026-12-10-sports-data-app.md](09-session-2026-12-10-sports-data-app.md) | The pivot from Sports Agent Store to Sports Data App, a marketplace for trained sports ML models |
 | [prompts/](prompts/) | The original prompts, word for word (the Agent Office spec, the first master prompt, the launch kit) |
 
 ## How to keep this folder up to date
