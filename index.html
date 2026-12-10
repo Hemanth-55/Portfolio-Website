@@ -469,7 +469,7 @@ body[data-tone="open"] #sky .t-open,body[data-tone="dusk"] #sky .t-dusk,body[dat
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:520px}
 .board div{background:rgba(24,8,20,.86);padding:14px 16px;min-width:0}
 .board small{display:block;font-size:10px;margin-bottom:6px}
-.board b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(32px,4.6vw,54px);line-height:1;color:var(--ice);font-variant-numeric:tabular-nums;white-space:nowrap}
+.board b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(28px,3.8vw,46px);line-height:1;color:var(--ice);font-variant-numeric:tabular-nums;white-space:nowrap}
 .board div:first-child b{color:var(--gold)}
 .board.small{max-width:400px}.board.small b{font-size:clamp(24px,3vw,34px)}
 .rewind{color:var(--gold);letter-spacing:.24em}
@@ -488,6 +488,7 @@ body[data-tone="open"] #sky .t-open,body[data-tone="dusk"] #sky .t-dusk,body[dat
 .decision .dnote{margin:0;font-size:11px;line-height:1.7;letter-spacing:.06em;text-transform:none}
 .actref{display:block;margin-top:2px;color:var(--gold);font-size:10.5px}
 .sc.short{min-height:72vh;min-height:72svh}
+#build h2{font-size:clamp(26px,3.4vw,44px)}
 @media (max-width:980px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))}.layers li::after{display:none}}
 @media (max-width:560px){.layers{grid-template-columns:1fr}.board div{padding:12px}.decision .hqstats{grid-template-columns:1fr}}
 </style>
@@ -719,7 +720,7 @@ const CONTENT = {
   answer: { kick:"Act III · Back to the final over", place:"The same chase",
     h:"20 off 6. A wicket falls. This time the call comes with evidence.",
     stats:[["0.915","AUC of the win-probability model on 2,451 chases it never saw (0.973 in the last 4 overs)"],["60%","of the time, teams already send the engine's top pick"],["+1.9","win-percentage points, on average, when its pick differs from the team's"]],
-    note:"Next-batter engine · v1 back-test. Trained on matches before 2024 and tested once on 2024 onward, using Cricsheet open data. A decision aid, not an oracle." },
+    note:"Trained on matches before 2024 and tested once on 2024 onward, using Cricsheet open data. A decision aid, not an oracle." },
   experience: [
     { act:"II", grp:"Education", tag:"now", tagText:"Current", when:"Expected May 2027", title:"MS in Business Analytics", org:"Suffolk University · Sawyer Business School, Boston",
       p:"Graduate training in the analytical toolkit behind modern decision-making.",
