@@ -16,4 +16,4 @@
 - One codebase, two editions, switched by `VITE_EDITION` in `cric-office/src/edition.ts` (2026-11-27)
 - Transitions hand off through sessionStorage flags (`hq-portal`, `px-in`); reduced motion = plain links (2026-11-27)
 - Every session is also written up in `website-docs/` so Hemi can explain and recreate the work (2026-11-27)
-
+- The Sports Agent Store is now the **Sports Data App**: a marketplace to buy and sell trained sports ML models (Hemi's call). Same URL /store/; listing ids unchanged; MCP tools renamed with old names kept as aliases; HQ Agent Factory → Model Factory (2026-12-10)
