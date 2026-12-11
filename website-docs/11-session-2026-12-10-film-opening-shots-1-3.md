@@ -27,3 +27,12 @@ Hemi reviews the preview. Then Shot 04 (Vertigo at the nets) to Shot 06.
 - Added a 2D canvas renderer that uses the same camera and shot plan when a browser can't create a WebGL context, so the film still plays there.
 - Moved the opening title to the left so it doesn't overlap the first fact; title and facts no longer share screen time.
 - Verified by scrolling through all three shots in a real browser at 1440×900 and 500×900.
+
+## Rebuild · hero entrance loop (same night, 10:40 PM)
+Hemi's notes: the head looked like it was turning; he wants a drone camera that flies around a statue of him, one continuous loop with no stops, smooth for every visitor, and a "mass hero entrance" feel (his reference file, now in Cric Secrets `company/hoyte/references/`).
+- **Real 3D statue:** visual hull carved from the six silhouettes (2 px voxels, closing/opening on masks to remove fins, Gaussian 2.0, marching cubes, 70k triangles, Taubin smoothing), quantized to `film/statue.bin` (945 KB) + `statue.json` (bounds, landmarks: ear, eyes, jaw). No paid tools.
+- **Texturing:** the six photos are projected in the shader. Weights are view-dependent (the photo taken nearest to the drone's bearing wins) times per-vertex visibility (z-buffer per view), so the face is clean from the front and seams stay short. Photo edges were colour-bled so grey halo pixels never show.
+- **Drone loop (36 s, `LOOP`):** one closed path with periodic monotone cubic timing (Fritsch–Carlson), so the camera never stops and never reverses. Beats: cold tease behind the statue → macro passes over the ear and jaw with accelerating hits → slow drift before the drop → whip into the eyes at 16.25 s with flash, gold/electric-blue grade, ember burst, smoke ring, camera recoil and the HEMI title slam → low-angle hero hold → wide orbit with four facts → rise back into the tease.
+- **Smoothness:** adaptive pixel ratio from measured frame time, GPU-driven particles, no post-processing passes, rendering pauses when the tab is hidden. Static assets only, served by Vercel's CDN, so visitor count doesn't change frame rate.
+- **Sound:** off until "Sound on"; synthesised score locked to the same clock as the picture.
+- **Fallbacks:** reduced motion runs the loop at 35% speed with no flash or shake; no WebGL shows `film/poster.jpg`.
