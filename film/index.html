@@ -32,9 +32,9 @@ a,button{pointer-events:auto}
 #prog i{display:block;width:clamp(36px,6vw,70px);height:2px;background:var(--line);position:relative;overflow:hidden;border-radius:2px}
 #prog i u{position:absolute;inset:0;background:linear-gradient(90deg,var(--coral),var(--gold));transform-origin:left;transform:scaleX(0)}
 /* title */
-#title{left:0;right:0;bottom:16vh;text-align:center;padding:0 6vw}
+#title{left:clamp(18px,6vw,96px);top:50%;transform:translateY(-50%);max-width:44vw;text-align:left}
 #title .l{display:block;opacity:0;transform:translateY(14px);will-change:opacity,transform}
-#title .l1{font-family:var(--title);font-size:clamp(46px,8.4vw,128px);letter-spacing:.01em;line-height:1;text-transform:uppercase}
+#title .l1{font-family:var(--title);font-size:clamp(46px,7vw,116px);letter-spacing:.01em;line-height:1;text-transform:uppercase}
 #title .l2{font-family:var(--disp);font-weight:500;font-size:clamp(15px,1.9vw,26px);margin-top:14px;color:var(--ice)}
 #title .l3{font-family:var(--mono);font-size:clamp(11px,1.05vw,14px);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-top:14px}
 /* facts */
@@ -67,7 +67,7 @@ a,button{pointer-events:auto}
   .fact,.fact.r{left:20px;right:20px;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;max-width:none;text-align:left}
   .fact.r .n{justify-content:flex-start}.fact.r .n:before{order:0}
   .fact h2{font-size:clamp(30px,9vw,44px)}
-  #title{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #title{left:0;right:0;top:auto;transform:none;max-width:none;text-align:center;padding:0 6vw;bottom:calc(84px + env(safe-area-inset-bottom))}
   #slate{font-size:10px}
   #top .chip{padding:8px 11px;font-size:10px}
 }
@@ -105,7 +105,7 @@ body.nogl #fallback{display:block;max-width:760px;margin:0 auto;padding:10vh 24p
 
 <div class="ui fact r" id="f0" aria-hidden="true"><div class="n">000°</div><h2>Hemanth Kumar Gopi</h2><p>Everyone calls me Hemi. Right-handed opening batter, jersey number 5.</p></div>
 <div class="ui fact" id="f1" aria-hidden="true"><div class="n">090°</div><h2>7+ years of pro cricket</h2><p>Tamil Nadu Cricket Association and the TNPL with Dindigul Dragons. Still playing, now in the Massachusetts State Cricket League.</p></div>
-<div class="ui fact r" id="f2" aria-hidden="true"><div class="n">180°</div><h2>Chennai → Boston</h2><p>13.08° N to 42.36° N. MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</p></div>
+<div class="ui fact r" id="f2" aria-hidden="true"><div class="n">180°</div><h2>Chennai to Boston</h2><p>13.08° N to 42.36° N. MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</p></div>
 <div class="ui fact r" id="f3" aria-hidden="true"><div class="n">270°</div><h2>Founder, Cric Secrets</h2><p>Building AI for sport: models that help athletes and teams make better decisions.</p></div>
 
 <div class="ui" id="hint">Scroll to fly</div>
@@ -127,7 +127,7 @@ body.nogl #fallback{display:block;max-width:760px;margin:0 auto;padding:10vh 24p
   <ul>
     <li><b>Hemanth Kumar Gopi</b><span>Everyone calls me Hemi. Right-handed opening batter, jersey number 5.</span></li>
     <li><b>7+ years of pro cricket</b><span>Tamil Nadu Cricket Association and the TNPL with Dindigul Dragons. Still playing, now in the Massachusetts State Cricket League.</span></li>
-    <li><b>Chennai → Boston</b><span>MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</span></li>
+    <li><b>Chennai to Boston</b><span>MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</span></li>
     <li><b>Founder, Cric Secrets</b><span>Building AI for sport: models that help athletes and teams make better decisions.</span></li>
   </ul>
   <p class="note">This browser can't show the 3D film, so here is the short version.</p>
@@ -294,7 +294,7 @@ addEventListener('resize',resize);resize();
    SHOT 02 the 360    0.24–0.72   orbit 0→270, 50 mm, stops at 0/90/180/270 for one fact each
    SHOT 03 ear dive   0.72–1.00   push into the ear, 35→24 mm, one FPV roll, fall to black   */
 const EAR=new THREE.Vector3((240/520-.5)*BW,(.5-297/932)*BH,0); // in bust-plane local space
-const HOLDS=[[.24,.30,0],[.38,.44,90],[.52,.58,180],[.66,.72,270]];
+const HOLDS=[[.285,.32,0],[.38,.44,90],[.52,.58,180],[.66,.72,270]];
 function thetaAt(p){
   if(p<=HOLDS[0][1]) return 0;
   for(let i=0;i<HOLDS.length-1;i++){
@@ -385,7 +385,7 @@ function readScroll(){const max=document.documentElement.scrollHeight-innerHeigh
 addEventListener('scroll',readScroll,{passive:true});readScroll();
 $('replay').addEventListener('click',()=>scrollTo({top:0,behavior:RM?'auto':'smooth'}));
 // keyboard: arrows/space already scroll; add N/P to jump between beats
-const BEATS=[0,.22,.27,.41,.55,.69,.985];
+const BEATS=[0,.23,.30,.41,.55,.69,.985];
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('a,button'))return;
   const max=document.documentElement.scrollHeight-innerHeight;
@@ -405,7 +405,7 @@ function ui(p,po){
   $('deg').textContent=String(Math.round(po.theta)).padStart(3,'0')+'°';
   // title: three lines land in order near the end of shot 1
   const tIn=[.135,.165,.195];
-  lines.forEach((l,i)=>{const a=ss(tIn[i],tIn[i]+.035,p)*(1-ss(.245,.275,p));l.style.opacity=a;l.style.transform=`translateY(${(1-a)*14}px)`;});
+  lines.forEach((l,i)=>{const a=ss(tIn[i],tIn[i]+.035,p)*(1-ss(.25,.27,p));l.style.opacity=a;l.style.transform=`translateY(${(1-a)*14}px)`;});
   // facts at each hold
   HOLDS.forEach(([s,e],i)=>{const a=ss(s-.015,s+.02,p)*(1-ss(e-.015,e+.02,p));facts[i].style.opacity=a;const dx=(1-a)*(facts[i].classList.contains('r')?18:-18);facts[i].style.transform=(innerWidth<760||aspect<.8)?`translateY(${(1-a)*12}px)`:`translateY(-50%) translateX(${dx}px)`;});
   $('hint').style.opacity=1-ss(.01,.05,p);
@@ -444,7 +444,9 @@ function draw2d(p,po,va,vb,m,sw,fade,rimA,fill){
     const bot=proj(0,0,0),top=proj(0,BH,0),hpx=Math.abs(bot[1]-top[1]),wpx=hpx*BW/BH,x=bot[0]-wpx/2,y=top[1];
     const exp=Math.max(.02,fill*1.05);
     g.save();
-    if(rimA>.01){g.shadowColor=`rgba(255,170,90,${.85*rimA})`;g.shadowBlur=Math.min(60,hpx*.035);}
+    if(rimA>.01){ // rim light: draw only the glow (image off screen, its shadow on screen)
+      g.shadowColor=`rgba(255,170,90,${.9*rimA})`;g.shadowBlur=Math.min(60,hpx*.035);g.shadowOffsetX=20000;
+      g.drawImage(tex[va].image,x-20000,y,wpx,hpx);g.shadowBlur=0;g.shadowOffsetX=0;}
     g.filter=`brightness(${exp})`;
     g.globalAlpha=1-m;g.drawImage(tex[va].image,x,y,wpx,hpx);
     if(m>.001){g.globalAlpha=m;g.drawImage(tex[vb].image,x,y,wpx,hpx);}
