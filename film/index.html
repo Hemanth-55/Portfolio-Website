@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hemi · The Orbit (shots 1–3, preview)</title>
+<meta name="description" content="Hemi, athlete turned analyst, building AI for sport. A cinematic opening: shots 1 to 3 of the drone sequence.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0309">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#12060F;--ink:#0b0309;--mag:#FF3D7F;--coral:#FF7A5C;--gold:#FFC857;--teal:#2EC4B6;--ice:#F6EFF3;--mute:rgba(246,239,243,.62);--line:rgba(246,239,243,.14);
+--mono:"JetBrains Mono",ui-monospace,monospace;--disp:"Unbounded",system-ui,sans-serif;--title:"Anton",Impact,sans-serif;--body:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+body{font-family:var(--body);color:var(--ice);background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#track{height:760vh;position:relative;z-index:1;pointer-events:none}
+.ui{position:fixed;z-index:5;pointer-events:none}
+a,button{pointer-events:auto}
+/* slate */
+#slate{top:clamp(14px,2.4vw,28px);left:clamp(14px,2.4vw,32px);font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);line-height:1.7}
+#slate b{color:var(--ice);font-weight:500}
+#slate .deg{color:var(--gold)}
+#top{top:clamp(10px,2vw,24px);right:clamp(12px,2.4vw,32px);display:flex;gap:8px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ice);background:rgba(18,6,15,.55);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:36px;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:inline-flex;align-items:center;gap:8px}
+.chip:hover{border-color:rgba(255,200,87,.6)}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* progress */
+#prog{left:50%;bottom:clamp(14px,2.6vw,26px);transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute)}
+#prog i{display:block;width:clamp(36px,6vw,70px);height:2px;background:var(--line);position:relative;overflow:hidden;border-radius:2px}
+#prog i u{position:absolute;inset:0;background:linear-gradient(90deg,var(--coral),var(--gold));transform-origin:left;transform:scaleX(0)}
+/* title */
+#title{left:0;right:0;bottom:16vh;text-align:center;padding:0 6vw}
+#title .l{display:block;opacity:0;transform:translateY(14px);will-change:opacity,transform}
+#title .l1{font-family:var(--title);font-size:clamp(46px,8.4vw,128px);letter-spacing:.01em;line-height:1;text-transform:uppercase}
+#title .l2{font-family:var(--disp);font-weight:500;font-size:clamp(15px,1.9vw,26px);margin-top:14px;color:var(--ice)}
+#title .l3{font-family:var(--mono);font-size:clamp(11px,1.05vw,14px);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-top:14px}
+/* facts */
+.fact{left:clamp(18px,6vw,96px);top:50%;transform:translateY(-50%);max-width:min(420px,40vw);opacity:0;will-change:opacity,transform}
+.fact .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--gold);display:flex;align-items:center;gap:10px}
+.fact .n:before{content:"";width:28px;height:1px;background:var(--gold)}
+.fact h2{font-family:var(--title);font-weight:400;text-transform:uppercase;font-size:clamp(34px,4.6vw,68px);line-height:1;margin:12px 0 12px}
+.fact p{font-size:clamp(14px,1.15vw,17px);line-height:1.55;color:var(--mute)}
+.fact.r{left:auto;right:clamp(18px,6vw,96px);text-align:right}
+.fact.r .n{justify-content:flex-end}
+.fact.r .n:before{order:2}
+/* hint */
+#hint{left:50%;bottom:calc(clamp(14px,2.6vw,26px) + 34px);transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity .6s}
+#hint:after{content:"";display:block;width:1px;height:28px;margin:10px auto 0;background:linear-gradient(var(--gold),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* black + end */
+#black{inset:0;background:#000;opacity:0;z-index:4}
+#vig{inset:0;z-index:3;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%);opacity:.9}
+#end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;opacity:0;z-index:6;padding:0 8vw}
+#end .card{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+#end h3{font-family:var(--title);font-weight:400;text-transform:uppercase;font-size:clamp(30px,5vw,64px);line-height:1.05}
+#end p{color:var(--mute);max-width:520px;line-height:1.55;font-size:15px}
+#end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#beat{width:14px;height:14px;border-radius:50%;background:var(--mag);box-shadow:0 0 0 0 rgba(255,61,127,.6);animation:beat 1.1s infinite}
+@keyframes beat{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,61,127,.55)}12%{transform:scale(1.35)}24%{transform:scale(1)}36%{transform:scale(1.25)}60%{box-shadow:0 0 0 22px rgba(255,61,127,0)}100%{transform:scale(1)}}
+#load{inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:clamp(40px,8vw,96px);letter-spacing:.08em;color:rgba(246,239,243,.08);z-index:7;background:var(--ink);transition:opacity .8s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-index:9;background:var(--plum);padding:10px 14px;border-radius:8px;color:var(--ice)}
+@media (max-width:760px),(max-aspect-ratio:4/5){
+  .fact,.fact.r{left:20px;right:20px;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;max-width:none;text-align:left}
+  .fact.r .n{justify-content:flex-start}.fact.r .n:before{order:0}
+  .fact h2{font-size:clamp(30px,9vw,44px)}
+  #title{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #slate{font-size:10px}
+  #top .chip{padding:8px 11px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){#hint:after,#beat{animation:none}}
+</style>
+</head>
+<body>
+<a class="sr skip" href="/">Skip to the full site</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="ui" id="vig"></div>
+<div class="ui" id="black"></div>
+
+<div class="ui" id="slate"><div><b id="shotNo">SHOT 01</b> · <span id="shotName">Rise from the dark</span></div><div><span id="lens">85 mm</span> · <span class="deg" id="deg">000°</span></div></div>
+<div class="ui" id="top">
+  <button class="chip" id="snd" aria-pressed="false" type="button">Sound off</button>
+  <a class="chip" href="/">Skip to record →</a>
+</div>
+
+<div class="ui" id="title" aria-hidden="true">
+  <span class="l l1">I'm Hemi.</span>
+  <span class="l l2">Athlete turned analyst.</span>
+  <span class="l l3">Building AI for sport</span>
+</div>
+
+<div class="ui fact r" id="f0" aria-hidden="true"><div class="n">000°</div><h2>Hemanth Kumar Gopi</h2><p>Everyone calls me Hemi. Right-handed opening batter, jersey number 5.</p></div>
+<div class="ui fact" id="f1" aria-hidden="true"><div class="n">090°</div><h2>7+ years of pro cricket</h2><p>Tamil Nadu Cricket Association and the TNPL with Dindigul Dragons. Still playing, now in the Massachusetts State Cricket League.</p></div>
+<div class="ui fact r" id="f2" aria-hidden="true"><div class="n">180°</div><h2>Chennai → Boston</h2><p>13.08° N to 42.36° N. MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</p></div>
+<div class="ui fact r" id="f3" aria-hidden="true"><div class="n">270°</div><h2>Founder, Cric Secrets</h2><p>Building AI for sport: models that help athletes and teams make better decisions.</p></div>
+
+<div class="ui" id="hint">Scroll to fly</div>
+<div class="ui" id="prog" aria-hidden="true"><span>01</span><i><u id="p1"></u></i><span>02</span><i><u id="p2"></u></i><span>03</span><i><u id="p3"></u></i></div>
+
+<div class="ui" id="end" aria-hidden="true">
+  <div id="beat"></div>
+  <div class="card">Chennai · the nets</div>
+  <h3>Shot 04 · Vertigo is next</h3>
+  <p>This preview ends at the ear dive. Next, the drone comes out under the floodlights at the nets, where the data changed my game.</p>
+  <div class="row"><button class="chip" id="replay" type="button">Replay</button><a class="chip" href="/">Enter the full site →</a></div>
+</div>
+<div class="ui" id="load">HEMI</div>
+
+<main class="sr">
+  <h1>Hemi: athlete turned analyst, building AI for sport</h1>
+  <p>Hemanth Kumar Gopi, known as Hemi. 7+ years of professional cricket with the Tamil Nadu Cricket Association and the TNPL (Dindigul Dragons), still playing in the Massachusetts State Cricket League. Moved from Chennai to Boston for an MS in Business Analytics at Suffolk University. Founder of Cric Secrets, building AI for sport.</p>
+  <p><a href="/">Go to the full site and record</a></p>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const fovFor=mm=>2*Math.atan(12/mm)*180/Math.PI;  // full-frame vertical FOV
+
+/* ---------- renderer ---------- */
+const canvas=$('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setClearColor(0x0b0309,1);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x0b0309,0.06);
+const camera=new THREE.PerspectiveCamera(16,1,0.005,80);
+
+/* ---------- bust: six views, image-based turntable ---------- */
+const VIEWS=[0,45,90,180,270,315];
+const BH=2.0, BW=BH*520/932;           // bust plane size in metres-ish
+const loader=new THREE.TextureLoader();
+const tex={};
+const loads=VIEWS.map(v=>new Promise(res=>{
+  const n=String(v).padStart(3,'0');
+  loader.load(`views/v${n}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.generateMipmaps=true;tex[v]=t;res();},undefined,()=>res());
+}));
+const bustMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:true,
+  uniforms:{uA:{value:null},uB:{value:null},uMix:{value:0},uExp:{value:0},uRim:{value:0},uRimDir:{value:new THREE.Vector2(-1,0.35)},uTexel:{value:new THREE.Vector2(1/520,1/932)},uGold:{value:new THREE.Color(0xFFC857)},uCoral:{value:new THREE.Color(0xFF7A5C)}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`
+  uniform sampler2D uA,uB;uniform float uMix,uExp,uRim;uniform vec2 uRimDir,uTexel;uniform vec3 uGold,uCoral;varying vec2 vUv;
+  vec4 S(vec2 p){return mix(texture2D(uA,p),texture2D(uB,p),uMix);}
+  void main(){
+    vec4 c=S(vUv);
+    if(c.a<0.02) discard;
+    vec2 o=normalize(uRimDir)*uTexel*7.;
+    float a1=S(vUv+o).a, a2=S(vUv+o*2.2).a;
+    float rim=clamp(c.a-(a1*.55+a2*.45),0.,1.);
+    float top=smoothstep(.15,.95,vUv.y);
+    vec3 col=c.rgb*uExp*(.62+.5*top);
+    col+=mix(uCoral,uGold,top)*rim*uRim*1.6;
+    gl_FragColor=vec4(col,c.a);
+    #include <colorspace_fragment>
+  }`
+});
+const bust=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),bustMat);
+bust.position.y=BH/2;
+scene.add(bust);
+
+function viewsFor(theta){ // theta in degrees, 0..360
+  theta=((theta%360)+360)%360;
+  const k=[0,45,90,180,270,315,360];
+  for(let i=0;i<k.length-1;i++){
+    const a=k[i],b=k[i+1];
+    if(theta>=a&&theta<=b){
+      const span=b-a, t=(theta-a)/span;
+      const band=span>45?.4:.6;          // wide gaps blend in a narrower band
+      const m=ss(.5-band/2,.5+band/2,t);
+      return [a%360,b%360,m];
+    }
+  }
+  return [0,0,0];
+}
+
+/* ---------- gold swirl ---------- */
+const swirlPts=[];
+const TURNS=2.35, SW_N=220;
+for(let i=0;i<=SW_N;i++){
+  const t=i/SW_N, ang=t*TURNS*Math.PI*2+Math.PI*.15;
+  const r=.78+.1*Math.sin(t*9.0)+.06*t;
+  swirlPts.push(new THREE.Vector3(Math.sin(ang)*r,.12+t*2.05+.05*Math.sin(t*14.0),Math.cos(ang)*r));
+}
+const swirlCurve=new THREE.CatmullRomCurve3(swirlPts);
+const SEG=600;
+const swirlGeo=new THREE.TubeGeometry(swirlCurve,SEG,.0065,6,false);
+const glowGeo=new THREE.TubeGeometry(swirlCurve,SEG,.03,6,false);
+const swirl=new THREE.Mesh(swirlGeo,new THREE.MeshBasicMaterial({color:0xFFD27A,fog:false}));
+const glow=new THREE.Mesh(glowGeo,new THREE.MeshBasicMaterial({color:0xFF9A4D,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+scene.add(swirl,glow);
+const idxPerSeg=6*6; // radial segments * 6 indices
+function drawSwirl(f){const n=Math.floor(SEG*clamp(f))*idxPerSeg;swirlGeo.setDrawRange(0,n);glowGeo.setDrawRange(0,n);}
+// spark at the drawing tip
+const sparkTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.25,'rgba(255,200,87,.7)');r.addColorStop(1,'rgba(255,122,92,0)');g.fillStyle=r;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));
+spark.scale.setScalar(.22);scene.add(spark);
+
+/* ---------- floor dial (the plinth's degree ring, scaled up on the floor) ---------- */
+function dialTexture(){
+  const S=1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);
+  g.strokeStyle='rgba(255,200,87,.55)';g.lineWidth=2;g.beginPath();g.arc(0,0,S*.46,0,Math.PI*2);g.stroke();
+  g.strokeStyle='rgba(255,200,87,.25)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,S*.36,0,Math.PI*2);g.stroke();
+  for(let d=0;d<360;d+=5){const a=-d*Math.PI/180,maj=d%45===0,len=maj?36:(d%15===0?20:11);
+    g.strokeStyle=maj?'rgba(255,200,87,.9)':'rgba(255,200,87,.45)';g.lineWidth=maj?3:1.5;
+    g.beginPath();g.moveTo(Math.sin(a)*S*.46,-Math.cos(a)*S*.46);g.lineTo(Math.sin(a)*(S*.46-len),-Math.cos(a)*(S*.46-len));g.stroke();
+    if(maj){g.save();g.rotate(a);g.fillStyle='rgba(255,220,150,.85)';g.font='500 26px "JetBrains Mono",monospace';g.textAlign='center';g.fillText(String(d).padStart(3,'0')+'°',0,-S*.46+70);g.restore();}
+  }
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+const dial=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:dialTexture(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+dial.rotation.x=-Math.PI/2;dial.position.y=.004;
+// dial texture's 0° is at -z of texture "up"; rotate so 0° faces the front camera (+z)
+dial.rotation.z=Math.PI;
+scene.add(dial);
+// needle: a small gold mark that sits under the camera's bearing
+const needle=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,3),new THREE.MeshBasicMaterial({color:0xFFC857,transparent:true,opacity:0,fog:false}));
+needle.rotation.x=Math.PI/2;scene.add(needle);
+
+/* ---------- light pool + beam + dust ---------- */
+const pool=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,122,92,.55)');r.addColorStop(.35,'rgba(255,61,127,.16)');r.addColorStop(1,'rgba(18,6,15,0)');g.fillStyle=r;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:pool,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+floor.rotation.x=-Math.PI/2;floor.position.y=.001;scene.add(floor);
+
+const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+  uniforms:{uO:{value:0}},
+  vertexShader:`varying float vY;varying vec3 vN,vV;void main(){vY=uv.y;vec4 w=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-w.xyz);gl_Position=projectionMatrix*w;}`,
+  fragmentShader:`uniform float uO;varying float vY;varying vec3 vN,vV;void main(){float f=pow(abs(dot(vN,vV)),2.);gl_FragColor=vec4(vec3(1.,.78,.5)*f*uO*(1.-vY)*.22,1.);}`});
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.25,1.15,6,48,1,true),beamMat);
+beam.position.y=3;scene.add(beam);
+
+const DUST=RM?0:420;
+const dustGeo=new THREE.BufferGeometry();
+const dp=new Float32Array(DUST*3),ds=new Float32Array(DUST);
+for(let i=0;i<DUST;i++){const r=Math.sqrt(Math.random())*1.4,a=Math.random()*Math.PI*2;dp[i*3]=Math.cos(a)*r;dp[i*3+1]=Math.random()*3.2;dp[i*3+2]=Math.sin(a)*r;ds[i]=Math.random();}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dp,3));dustGeo.setAttribute('seed',new THREE.BufferAttribute(ds,1));
+const dustMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  uniforms:{uT:{value:0},uO:{value:0},uPx:{value:1}},
+  vertexShader:`attribute float seed;uniform float uT,uPx;varying float vA;void main(){vec3 p=position;p.y=mod(p.y+uT*.035*(.4+seed),3.2);p.x+=sin(uT*.3+seed*20.)*.05;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=uPx*(1.2+seed*2.2)*(3./-m.z);vA=.35+.65*seed;}`,
+  fragmentShader:`uniform float uO;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,0.,length(d));gl_FragColor=vec4(1.,.85,.6,a*vA*uO*.55);}`});
+const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
+
+/* ---------- layout ---------- */
+let W=1,H=1,aspect=1,phone=false;
+function resize(){
+  W=innerWidth;H=innerHeight;aspect=W/H;phone=aspect<0.8||W<760;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));
+  renderer.setSize(W,H,false);camera.aspect=aspect;camera.updateProjectionMatrix();
+  dustMat.uniforms.uPx.value=renderer.getPixelRatio()*(phone?1.4:1.8);
+}
+addEventListener('resize',resize);resize();
+
+/* ---------- the shot plan (Hoyte) ----------
+   p is scroll progress 0..1
+   SHOT 01 rise       0.00–0.24   pedestal up, 85 mm, rim light first, swirl draws, title
+   SHOT 02 the 360    0.24–0.72   orbit 0→270, 50 mm, stops at 0/90/180/270 for one fact each
+   SHOT 03 ear dive   0.72–1.00   push into the ear, 35→24 mm, one FPV roll, fall to black   */
+const EAR=new THREE.Vector3((240/520-.5)*BW,(1-297/932)*BH,0); // in bust-plane local space
+const HOLDS=[[.24,.30,0],[.38,.44,90],[.52,.58,180],[.66,.72,270]];
+function thetaAt(p){
+  if(p<=HOLDS[0][1]) return 0;
+  for(let i=0;i<HOLDS.length-1;i++){
+    const [,e,a]=HOLDS[i],[s,,b]=HOLDS[i+1];
+    if(p<=e) return a;
+    if(p<s) return lerp(a,b,ease((p-e)/(s-e)));
+  }
+  return 270;
+}
+// distance needed so a frame height `fh` fits the vertical FOV
+const distFor=(fh,fov)=>(fh/2)/Math.tan(fov*Math.PI/360);
+
+const tmp=new THREE.Vector3(),tgt=new THREE.Vector3(),earW=new THREE.Vector3();
+function pose(p,time){
+  const out={};
+  // lens
+  let mm;
+  if(p<.22) mm=85; else if(p<.30) mm=lerp(85,50,ease((p-.22)/.08)); else if(p<.74) mm=50; else mm=lerp(50,24,ease(clamp((p-.74)/.22)));
+  // phones: a slightly wider lens and taller frame (9:16 reframe)
+  const fov=fovFor(mm)*(phone?1.18:1);
+  const theta=p<.72?thetaAt(p):270;
+  const th=theta*Math.PI/180;
+  // frame height: bust + air; phones need more width, so frame taller
+  let fh=phone?Math.max(2.5, BW*1.9/aspect):2.45;
+  let R=distFor(fh,fov);
+  let camY, tgtY;
+  if(p<.24){ // SHOT 01 rise from below the plinth
+    const t=ease(clamp(p/.22));
+    camY=lerp(-.35,1.32,t); tgtY=lerp(1.55,1.12,t);
+    R*=lerp(1.08,1,t);
+  } else { camY=1.32; tgtY=1.12; }
+  if(phone) tgtY-=0.18; // put the face higher in a tall frame
+  let cam=new THREE.Vector3(Math.sin(th)*R,camY,Math.cos(th)*R);
+  tgt.set(0,tgtY,0);
+  let roll=0;
+  if(p>=.72){ // SHOT 03 ear dive
+    const t=clamp((p-.72)/.24);
+    const k=ease(t);
+    // ear position in world: bust plane faces the camera direction
+    bust.updateMatrixWorld();
+    earW.copy(EAR).applyMatrix4(bust.matrixWorld);
+    const dir=new THREE.Vector3(Math.sin(th),0,Math.cos(th));
+    const endCam=earW.clone().addScaledVector(dir,0.012);
+    const startCam=cam.clone();
+    cam=startCam.lerp(endCam,Math.pow(k,1.35));
+    tgt.lerpVectors(new THREE.Vector3(0,tgtY,0),earW,ss(0,.55,t));
+    roll=Math.sin(Math.PI*ss(.25,.85,t))*6*Math.PI/180; // one FPV beat
+  }
+  out.cam=cam;out.fov=fov;out.roll=roll;out.theta=theta;out.mm=Math.round(mm);
+  return out;
+}
+
+/* ---------- sound (off by default, synthesised: no files) ---------- */
+let AC=null,master,drone,beatGain,crowd,soundOn=false;
+function initAudio(){
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+  // low drone
+  drone=AC.createGain();drone.gain.value=0;drone.connect(master);
+  [55,82.4,110].forEach((f,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;const g=AC.createGain();g.gain.value=[.5,.22,.12][i];o.connect(g);g.connect(drone);o.start();});
+  // crowd: filtered noise
+  const buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;
+  crowd=AC.createGain();crowd.gain.value=0;src.connect(bp);bp.connect(crowd);crowd.connect(master);src.start();
+  beatGain=AC.createGain();beatGain.gain.value=0;beatGain.connect(master);
+}
+let nextBeat=0;
+function thump(at,amp){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(70,at);o.frequency.exponentialRampToValueAtTime(38,at+.18);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(amp,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+.28);o.connect(g);g.connect(beatGain);o.start(at);o.stop(at+.3);}
+$('snd').addEventListener('click',()=>{
+  if(!AC) initAudio();
+  soundOn=!soundOn;AC.resume();
+  master.gain.setTargetAtTime(soundOn?.6:0,AC.currentTime,.25);
+  $('snd').textContent=soundOn?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',soundOn);
+});
+function audioTick(p){
+  if(!AC||!soundOn) return;
+  const now=AC.currentTime;
+  drone.gain.setTargetAtTime(.18*ss(.0,.2,p)*(1-ss(.86,.95,p)),now,.3);
+  const hb=ss(.84,.95,p);
+  beatGain.gain.setTargetAtTime(hb*.9,now,.1);
+  crowd.gain.setTargetAtTime(.05*ss(.95,1,p),now,.6);
+  if(hb>.02&&now>nextBeat){thump(now+.02,.9);thump(now+.30,.6);nextBeat=now+1.05;}
+}
+
+/* ---------- scroll ---------- */
+let target=0,cur=0;
+function readScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?clamp(scrollY/max):0;}
+addEventListener('scroll',readScroll,{passive:true});readScroll();
+$('replay').addEventListener('click',()=>scrollTo({top:0,behavior:RM?'auto':'smooth'}));
+// keyboard: arrows/space already scroll; add N/P to jump between beats
+const BEATS=[0,.22,.27,.41,.55,.69,.985];
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('a,button'))return;
+  const max=document.documentElement.scrollHeight-innerHeight;
+  if(e.key==='n'||e.key==='N'){const nb=BEATS.find(b=>b>target+.01);if(nb!==undefined)scrollTo({top:nb*max,behavior:RM?'auto':'smooth'});}
+  if(e.key==='p'||e.key==='P'){const pb=[...BEATS].reverse().find(b=>b<target-.01);if(pb!==undefined)scrollTo({top:pb*max,behavior:RM?'auto':'smooth'});}
+});
+
+/* ---------- UI per frame ---------- */
+const SHOTS=[['SHOT 01','Rise from the dark'],['SHOT 02','The 360'],['SHOT 03','The ear dive']];
+const facts=[0,1,2,3].map(i=>$('f'+i));
+const lines=[...document.querySelectorAll('#title .l')];
+let lastShot=-1;
+function ui(p,po){
+  const shot=p<.24?0:p<.72?1:2;
+  if(shot!==lastShot){$('shotNo').textContent=SHOTS[shot][0];$('shotName').textContent=SHOTS[shot][1];lastShot=shot;}
+  $('lens').textContent=po.mm+' mm';
+  $('deg').textContent=String(Math.round(po.theta)).padStart(3,'0')+'°';
+  // title: three lines land in order near the end of shot 1
+  const tIn=[.135,.165,.195];
+  lines.forEach((l,i)=>{const a=ss(tIn[i],tIn[i]+.035,p)*(1-ss(.245,.275,p));l.style.opacity=a;l.style.transform=`translateY(${(1-a)*14}px)`;});
+  // facts at each hold
+  HOLDS.forEach(([s,e],i)=>{const a=ss(s-.015,s+.02,p)*(1-ss(e-.015,e+.02,p));facts[i].style.opacity=a;const dx=(1-a)*(facts[i].classList.contains('r')?18:-18);facts[i].style.transform=(innerWidth<760||aspect<.8)?`translateY(${(1-a)*12}px)`:`translateY(-50%) translateX(${dx}px)`;});
+  $('hint').style.opacity=1-ss(.01,.05,p);
+  $('p1').style.transform=`scaleX(${clamp(p/.24)})`;$('p2').style.transform=`scaleX(${clamp((p-.24)/.48)})`;$('p3').style.transform=`scaleX(${clamp((p-.72)/.28)})`;
+  $('black').style.opacity=ss(.885,.95,p);
+  const e=ss(.95,.985,p);$('end').style.opacity=e;$('end').style.pointerEvents=e>.5?'auto':'none';$('end').setAttribute('aria-hidden',e>.5?'false':'true');
+  $('vig').style.opacity=.75+.25*ss(.8,.9,p);
+}
+
+/* ---------- frame ---------- */
+let last=performance.now(),running=true,rmShown=-1;
+document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running){last=performance.now();requestAnimationFrame(frame);}});
+function frame(now){
+  if(!running)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  // scroll is the throttle: critically damped follow
+  if(RM){ // reduced motion: hold the nearest beat, no camera travel
+    const nb=BEATS.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a,BEATS[0]);
+    cur=nb;
+  } else cur+= (target-cur)*(1-Math.exp(-dt*7));
+  const p=cur;
+  const po=pose(p,now/1000);
+  camera.position.copy(po.cam);camera.fov=po.fov;camera.updateProjectionMatrix();
+  camera.up.set(0,1,0);camera.lookAt(tgt);camera.rotateZ(po.roll);
+  // bust faces the camera around Y (cylindrical billboard)
+  bust.rotation.y=Math.atan2(camera.position.x,camera.position.z);
+  const [va,vb,m]=viewsFor(po.theta);
+  if(tex[va]&&tex[vb]){bustMat.uniforms.uA.value=tex[va];bustMat.uniforms.uB.value=tex[vb];bustMat.uniforms.uMix.value=m;}
+  // light: rim first, then the fill comes up (shot 1); dims into the ear
+  const fill=ss(.06,.2,p)*(1-.85*ss(.86,.93,p));
+  bustMat.uniforms.uExp.value=fill*1.08;
+  const rimA=ss(.0,.06,p)*(1-ss(.8,.9,p));
+  bustMat.uniforms.uRim.value=rimA*(.55+.45*(1-fill));
+  // key light is fixed in the world (back-left); its screen side changes as we orbit
+  const phiL=(200-po.theta)*Math.PI/180;
+  bustMat.uniforms.uRimDir.value.set(Math.sin(phiL)<0?-1:1,.45);
+  // swirl draws itself in shot 1
+  const sw=ss(.04,.2,p);drawSwirl(sw);
+  const tip=swirlCurve.getPointAt(Math.max(.001,sw));spark.position.copy(tip);spark.material.opacity=sw>0&&sw<.999?1:0;
+  swirl.material.color.setRGB(1,.82+.06*Math.sin(now/600),.48);
+  const fade=1-ss(.8,.88,p);
+  swirl.visible=glow.visible=fade>0.01;glow.material.opacity=.16*fade;
+  dial.material.opacity=ss(.18,.3,p)*.8*fade;floor.material.opacity=ss(.05,.2,p)*fade;
+  beamMat.uniforms.uO.value=ss(.02,.15,p)*fade;
+  dustMat.uniforms.uT.value=now/1000;dustMat.uniforms.uO.value=ss(.03,.15,p)*fade;
+  // needle on the dial under the camera bearing
+  const th=po.theta*Math.PI/180;needle.position.set(Math.sin(th)*1.38,.02,Math.cos(th)*1.38);needle.rotation.z=-th;needle.material.opacity=ss(.24,.3,p)*fade;
+  ui(p,po);audioTick(p);
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+Promise.all(loads).then(()=>{
+  $('load').style.opacity=0;setTimeout(()=>$('load').remove(),900);
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
