@@ -87,6 +87,7 @@ body.nogl #fallback{display:block;max-width:760px;margin:0 auto;padding:10vh 24p
 <body>
 <a class="sr skip" href="/">Skip to the full site</a>
 <canvas id="stage" aria-hidden="true"></canvas>
+<div id="track" aria-hidden="true"></div>
 <div class="ui" id="vig"></div>
 <div class="ui" id="black"></div>
 
@@ -120,7 +121,7 @@ body.nogl #fallback{display:block;max-width:760px;margin:0 auto;padding:10vh 24p
 <div class="ui" id="load">HEMI</div>
 
 <section id="fallback">
-  <img src="views/v000.webp" alt="Hemi, a bust in a leather jacket and scarf" width="520" height="932">
+  <img src="/film/views/v000.webp" alt="Hemi, a bust in a leather jacket and scarf" width="520" height="932">
   <h1>I'm Hemi.</h1>
   <p class="sub">Athlete turned analyst. Building AI for sport.</p>
   <ul>
@@ -153,11 +154,11 @@ const fovFor=mm=>2*Math.atan(12/mm)*180/Math.PI;  // full-frame vertical FOV
 
 /* ---------- renderer ---------- */
 const canvas=$('stage');
-let renderer;
+let renderer=null,ctx2d=null;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}
-catch(err){document.body.classList.add('nogl');const l=document.getElementById('load');if(l)l.remove();throw err;}
-renderer.setClearColor(0x0b0309,1);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+catch(err){renderer=null;}
+if(renderer){renderer.setClearColor(0x0b0309,1);renderer.outputColorSpace=THREE.SRGBColorSpace;}
+else{ctx2d=canvas.getContext('2d');if(!ctx2d){document.body.classList.add('nogl');const l=document.getElementById('load');if(l)l.remove();throw new Error('no canvas');}}
 const scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x0b0309,0.06);
 const camera=new THREE.PerspectiveCamera(16,1,0.005,80);
@@ -169,7 +170,7 @@ const loader=new THREE.TextureLoader();
 const tex={};
 const loads=VIEWS.map(v=>new Promise(res=>{
   const n=String(v).padStart(3,'0');
-  loader.load(`views/v${n}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;}tex[v]=t;res();},undefined,()=>res());
+  loader.load(`/film/views/v${n}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(renderer&&!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;}tex[v]=t;res();},undefined,()=>res());
 }));
 const bustMat=new THREE.ShaderMaterial({
   transparent:true,depthWrite:true,
@@ -280,9 +281,10 @@ const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
 let W=1,H=1,aspect=1,phone=false;
 function resize(){
   W=innerWidth;H=innerHeight;aspect=W/H;phone=aspect<0.8||W<760;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,phone?1.5:2));
-  renderer.setSize(W,H,false);camera.aspect=aspect;camera.updateProjectionMatrix();
-  dustMat.uniforms.uPx.value=renderer.getPixelRatio()*(phone?1.4:1.8);
+  const dpr=Math.min(devicePixelRatio,phone?1.5:2);
+  if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);dustMat.uniforms.uPx.value=dpr*(phone?1.4:1.8);}
+  else{canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx2d.setTransform(dpr,0,0,dpr,0,0);}
+  camera.aspect=aspect;camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);resize();
 
@@ -413,6 +415,45 @@ function ui(p,po){
   $('vig').style.opacity=.75+.25*ss(.8,.9,p);
 }
 
+/* ---------- 2D renderer (for browsers without WebGL): same camera, same shots ---------- */
+const P=new THREE.Vector3();
+function proj(x,y,z){P.set(x,y,z).project(camera);return P.z>1?null:[(P.x*.5+.5)*W,(1-(P.y*.5+.5))*H,P.z];}
+function draw2d(p,po,va,vb,m,sw,fade,rimA,fill){
+  const g=ctx2d;camera.updateMatrixWorld();
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.shadowBlur=0;
+  g.fillStyle='#0b0309';g.fillRect(0,0,W,H);
+  // light pool on the floor and the beam
+  const b0=proj(0,0,0),b2=proj(0,BH,0);
+  if(b0&&b2){
+    const hpx=Math.abs(b0[1]-b2[1]),cx=b0[0];
+    const pool=g.createRadialGradient(cx,b0[1],0,cx,b0[1],hpx*1.1);
+    pool.addColorStop(0,`rgba(255,122,92,${.35*ss(.05,.2,p)*fade})`);pool.addColorStop(1,'rgba(255,61,127,0)');
+    g.fillStyle=pool;g.fillRect(0,0,W,H);
+    const beam=g.createLinearGradient(0,0,0,b0[1]);beam.addColorStop(0,'rgba(255,200,130,0)');beam.addColorStop(1,`rgba(255,200,130,${.10*ss(.02,.15,p)*fade})`);
+    g.fillStyle=beam;g.beginPath();g.moveTo(cx-hpx*.12,0);g.lineTo(cx+hpx*.12,0);g.lineTo(cx+hpx*.55,b0[1]);g.lineTo(cx-hpx*.55,b0[1]);g.closePath();g.fill();
+  }
+  // swirl: split into the half behind the bust and the half in front
+  const dirX=Math.sin(po.theta*Math.PI/180),dirZ=Math.cos(po.theta*Math.PI/180);
+  const N=Math.floor(SW_N*2*sw);
+  const pts=[];for(let i=0;i<=N;i++){const q=swirlCurve.getPointAt(i/(SW_N*2));const s2=proj(q.x,q.y,q.z);pts.push(s2?[s2[0],s2[1],(q.x*dirX+q.z*dirZ)>=0]:null);}
+  const drawSwirl2=front=>{if(fade<.01)return;g.lineCap='round';g.strokeStyle=`rgba(255,210,122,${fade})`;g.shadowColor='rgba(255,154,77,.9)';g.shadowBlur=10;g.lineWidth=Math.max(1.2,H*.0018);
+    g.beginPath();let on=false;for(const q of pts){if(!q||q[2]!==front){on=false;continue;}if(!on){g.moveTo(q[0],q[1]);on=true;}else g.lineTo(q[0],q[1]);}g.stroke();g.shadowBlur=0;};
+  drawSwirl2(false);
+  // the bust: a billboard, so its screen size comes from projecting its height
+  if(b0&&b2&&tex[va]&&tex[vb]){
+    const bot=proj(0,0,0),top=proj(0,BH,0),hpx=Math.abs(bot[1]-top[1]),wpx=hpx*BW/BH,x=bot[0]-wpx/2,y=top[1];
+    const exp=Math.max(.02,fill*1.05);
+    g.save();
+    if(rimA>.01){g.shadowColor=`rgba(255,170,90,${.85*rimA})`;g.shadowBlur=Math.min(60,hpx*.035);}
+    g.filter=`brightness(${exp})`;
+    g.globalAlpha=1-m;g.drawImage(tex[va].image,x,y,wpx,hpx);
+    if(m>.001){g.globalAlpha=m;g.drawImage(tex[vb].image,x,y,wpx,hpx);}
+    g.restore();
+  }
+  drawSwirl2(true);
+  if(sw>0&&sw<.999){const t=swirlCurve.getPointAt(Math.max(.001,sw)),s3=proj(t.x,t.y,t.z);if(s3){const r=g.createRadialGradient(s3[0],s3[1],0,s3[0],s3[1],18);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(1,'rgba(255,122,92,0)');g.fillStyle=r;g.fillRect(s3[0]-18,s3[1]-18,36,36);}}
+}
+
 /* ---------- frame ---------- */
 let last=performance.now(),running=true,rmShown=-1;
 document.addEventListener('visibilitychange',()=>{running=!document.hidden;if(running){last=performance.now();requestAnimationFrame(frame);}});
@@ -452,7 +493,7 @@ function frame(now){
   // needle on the dial under the camera bearing
   const th=po.theta*Math.PI/180;needle.position.set(Math.sin(th)*1.38,.02,Math.cos(th)*1.38);needle.rotation.z=-th;needle.material.opacity=ss(.24,.3,p)*fade;
   ui(p,po);audioTick(p);
-  renderer.render(scene,camera);
+  if(renderer) renderer.render(scene,camera); else draw2d(p,po,va,vb,m,sw,fade,rimA,fill);
   requestAnimationFrame(frame);
 }
 Promise.all(loads).then(()=>{
