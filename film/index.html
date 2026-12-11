@@ -41,9 +41,10 @@ a,button{pointer-events:auto}
 #load{inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--title);font-size:clamp(40px,8vw,96px);letter-spacing:.1em;color:rgba(246,239,243,.06);background:var(--ink);z-index:9;transition:opacity 1s}
 #fallback{display:none}
 body.nogl #stage,body.nogl .ui:not(#top){display:none!important}
-body.nogl #fallback{display:flex;position:fixed;inset:0;align-items:flex-end;justify-content:center;background:#050307 url(/film/poster.jpg) center/cover no-repeat;animation:kb 30s ease-in-out infinite alternate;padding-bottom:12vh;text-align:center}
+body.nogl #fallback{display:flex;position:fixed;inset:0;align-items:flex-end;justify-content:flex-start;background:#050307 url(/film/poster.jpg) 60% center/cover no-repeat;animation:kb 30s ease-in-out infinite alternate;padding:0 6vw 10vh;text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+@media (max-aspect-ratio:4/5){body.nogl #fallback{justify-content:center;text-align:center;background-position:52% 30%}}
 @keyframes kb{from{background-size:110%}to{background-size:122%}}
-#fallback h1{font-family:var(--title);font-weight:400;font-size:clamp(44px,9vw,110px);text-transform:uppercase;line-height:1}
+#fallback h1{font-family:var(--title);font-weight:400;font-size:clamp(40px,6vw,84px);text-transform:uppercase;line-height:1}
 #fallback p{font-family:var(--disp);margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:760px),(max-aspect-ratio:4/5){
