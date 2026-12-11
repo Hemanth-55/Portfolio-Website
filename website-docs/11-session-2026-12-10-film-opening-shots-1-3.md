@@ -20,3 +20,10 @@ His 3D bust from his six-view turnaround sheet, a gold swirl line around it, a d
 
 ## Next
 Hemi reviews the preview. Then Shot 04 (Vertigo at the nets) to Shot 06.
+
+## Fix · same night
+- Hemi reported that nothing happened on scroll. Cause: the tall `#track` element that gives the page its scroll length was styled but never added to the HTML, so the page had nothing to scroll. Added it.
+- Asset paths made absolute (`/film/views/...`) so `/film` without a trailing slash also loads the views.
+- Added a 2D canvas renderer that uses the same camera and shot plan when a browser can't create a WebGL context, so the film still plays there.
+- Moved the opening title to the left so it doesn't overlap the first fact; title and facts no longer share screen time.
+- Verified by scrolling through all three shots in a real browser at 1440×900 and 500×900.
