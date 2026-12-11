@@ -115,6 +115,7 @@ a,button{pointer-events:auto}
   <p><a href="/">Go to the full site and record</a></p>
 </main>
 
+<script>addEventListener('error',e=>{if(location.search.includes('debug')){const l=document.getElementById('load');if(l){l.style.fontSize='14px';l.style.fontFamily='monospace';l.style.color='#FF7A5C';l.textContent='ERR '+(e.message||e.target&&e.target.src);}}},true);</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
