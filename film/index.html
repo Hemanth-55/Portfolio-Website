@@ -71,6 +71,16 @@ a,button{pointer-events:auto}
   #slate{font-size:10px}
   #top .chip{padding:8px 11px;font-size:10px}
 }
+#fallback{display:none}
+body.nogl #stage,body.nogl .ui,body.nogl #track{display:none!important}
+body.nogl #fallback{display:block;max-width:760px;margin:0 auto;padding:10vh 24px 80px;text-align:center}
+#fallback img{width:min(320px,70vw);height:auto;filter:drop-shadow(0 30px 60px rgba(255,122,92,.25))}
+#fallback h1{font-family:var(--title);font-weight:400;text-transform:uppercase;font-size:clamp(44px,9vw,96px);line-height:1;margin-top:18px}
+#fallback .sub{font-family:var(--disp);margin-top:10px}
+#fallback ul{list-style:none;text-align:left;margin:40px auto 30px;display:grid;gap:22px;max-width:520px}
+#fallback li b{display:block;font-family:var(--title);font-weight:400;text-transform:uppercase;font-size:28px}
+#fallback li span{color:var(--mute);line-height:1.5}
+#fallback .note{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-bottom:18px}
 @media (prefers-reduced-motion:reduce){#hint:after,#beat{animation:none}}
 </style>
 </head>
@@ -109,6 +119,19 @@ a,button{pointer-events:auto}
 </div>
 <div class="ui" id="load">HEMI</div>
 
+<section id="fallback">
+  <img src="views/v000.webp" alt="Hemi, a bust in a leather jacket and scarf" width="520" height="932">
+  <h1>I'm Hemi.</h1>
+  <p class="sub">Athlete turned analyst. Building AI for sport.</p>
+  <ul>
+    <li><b>Hemanth Kumar Gopi</b><span>Everyone calls me Hemi. Right-handed opening batter, jersey number 5.</span></li>
+    <li><b>7+ years of pro cricket</b><span>Tamil Nadu Cricket Association and the TNPL with Dindigul Dragons. Still playing, now in the Massachusetts State Cricket League.</span></li>
+    <li><b>Chennai → Boston</b><span>MS in Business Analytics at Suffolk University, to bring data to the game I grew up in.</span></li>
+    <li><b>Founder, Cric Secrets</b><span>Building AI for sport: models that help athletes and teams make better decisions.</span></li>
+  </ul>
+  <p class="note">This browser can't show the 3D film, so here is the short version.</p>
+  <a class="chip" href="/">Enter the full site →</a>
+</section>
 <main class="sr">
   <h1>Hemi: athlete turned analyst, building AI for sport</h1>
   <p>Hemanth Kumar Gopi, known as Hemi. 7+ years of professional cricket with the Tamil Nadu Cricket Association and the TNPL (Dindigul Dragons), still playing in the Massachusetts State Cricket League. Moved from Chennai to Boston for an MS in Business Analytics at Suffolk University. Founder of Cric Secrets, building AI for sport.</p>
@@ -130,7 +153,9 @@ const fovFor=mm=>2*Math.atan(12/mm)*180/Math.PI;  // full-frame vertical FOV
 
 /* ---------- renderer ---------- */
 const canvas=$('stage');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}
+catch(err){document.body.classList.add('nogl');const l=document.getElementById('load');if(l)l.remove();throw err;}
 renderer.setClearColor(0x0b0309,1);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
@@ -144,7 +169,7 @@ const loader=new THREE.TextureLoader();
 const tex={};
 const loads=VIEWS.map(v=>new Promise(res=>{
   const n=String(v).padStart(3,'0');
-  loader.load(`views/v${n}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.generateMipmaps=true;tex[v]=t;res();},undefined,()=>res());
+  loader.load(`views/v${n}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(!renderer.capabilities.isWebGL2){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;}tex[v]=t;res();},undefined,()=>res());
 }));
 const bustMat=new THREE.ShaderMaterial({
   transparent:true,depthWrite:true,
@@ -177,7 +202,7 @@ function viewsFor(theta){ // theta in degrees, 0..360
     const a=k[i],b=k[i+1];
     if(theta>=a&&theta<=b){
       const span=b-a, t=(theta-a)/span;
-      const band=span>45?.4:.6;          // wide gaps blend in a narrower band
+      const band=span>45?.22:.5;          // wide gaps blend in a narrower band
       const m=ss(.5-band/2,.5+band/2,t);
       return [a%360,b%360,m];
     }
@@ -190,7 +215,7 @@ const swirlPts=[];
 const TURNS=2.35, SW_N=220;
 for(let i=0;i<=SW_N;i++){
   const t=i/SW_N, ang=t*TURNS*Math.PI*2+Math.PI*.15;
-  const r=.78+.1*Math.sin(t*9.0)+.06*t;
+  const r=.92+.08*Math.sin(t*9.0)+.05*t;
   swirlPts.push(new THREE.Vector3(Math.sin(ang)*r,.12+t*2.05+.05*Math.sin(t*14.0),Math.cos(ang)*r));
 }
 const swirlCurve=new THREE.CatmullRomCurve3(swirlPts);
@@ -236,7 +261,7 @@ floor.rotation.x=-Math.PI/2;floor.position.y=.001;scene.add(floor);
 const beamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
   uniforms:{uO:{value:0}},
   vertexShader:`varying float vY;varying vec3 vN,vV;void main(){vY=uv.y;vec4 w=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-w.xyz);gl_Position=projectionMatrix*w;}`,
-  fragmentShader:`uniform float uO;varying float vY;varying vec3 vN,vV;void main(){float f=pow(abs(dot(vN,vV)),2.);gl_FragColor=vec4(vec3(1.,.78,.5)*f*uO*(1.-vY)*.22,1.);}`});
+  fragmentShader:`uniform float uO;varying float vY;varying vec3 vN,vV;void main(){float f=pow(abs(dot(vN,vV)),2.);gl_FragColor=vec4(vec3(1.,.78,.5)*f*uO*(1.-vY)*.14,1.);}`});
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.25,1.15,6,48,1,true),beamMat);
 beam.position.y=3;scene.add(beam);
 
@@ -266,7 +291,7 @@ addEventListener('resize',resize);resize();
    SHOT 01 rise       0.00–0.24   pedestal up, 85 mm, rim light first, swirl draws, title
    SHOT 02 the 360    0.24–0.72   orbit 0→270, 50 mm, stops at 0/90/180/270 for one fact each
    SHOT 03 ear dive   0.72–1.00   push into the ear, 35→24 mm, one FPV roll, fall to black   */
-const EAR=new THREE.Vector3((240/520-.5)*BW,(1-297/932)*BH,0); // in bust-plane local space
+const EAR=new THREE.Vector3((240/520-.5)*BW,(.5-297/932)*BH,0); // in bust-plane local space
 const HOLDS=[[.24,.30,0],[.38,.44,90],[.52,.58,180],[.66,.72,270]];
 function thetaAt(p){
   if(p<=HOLDS[0][1]) return 0;
