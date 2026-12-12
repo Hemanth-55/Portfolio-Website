@@ -230,6 +230,9 @@ const sun = new THREE.DirectionalLight('#FFB070', 2.2); sun.position.set(0, 18, 
 sun.castShadow = !SMALL; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 24, bottom: -24, near: 1, far: 80 }); sun.shadow.bias = -.0004;
 scene.add(sun);
 const fill = new THREE.PointLight('#FFB37A', 30, 30, 2); fill.position.set(0, 7, 4); scene.add(fill);
+// warm lamps for the evening: the office glows from inside after dark
+const fill2 = new THREE.PointLight('#FFB37A', 0, 26, 2); fill2.position.set(-12, 6.6, -2); scene.add(fill2);
+const fill3 = new THREE.PointLight('#FFB37A', 0, 26, 2); fill3.position.set(26, 6.6, 0); scene.add(fill3);
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .05, ...o });
 const glow = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
@@ -301,38 +304,72 @@ const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: fals
   vec3 col=mix(hor,mid,smoothstep(.0,.2,y));col=mix(col,top,smoothstep(.2,.6,y));
   col+=vec3(1.,.78,.42)*pow(sd,7.)*.6+vec3(1.,.88,.62)*smoothstep(.9966,.9986,sd);
   float cl=sin(d.x*14.+t*.02)*.5+.5;col=mix(col,mid*.7,smoothstep(.08,.12,y)*smoothstep(.17,.12,y)*cl*.35);
-  vec3 n=mix(vec3(.06,.07,.15),vec3(.01,.015,.045),smoothstep(0.,.5,y));n+=step(.9978,hash(floor(d*380.)))*smoothstep(.03,.25,y)*.9;
+  vec3 n=mix(vec3(.12,.1,.19),vec3(.03,.055,.13),smoothstep(0.,.12,y));n=mix(n,vec3(.006,.012,.036),smoothstep(.12,.75,y));
+  n+=vec3(.42,.24,.14)*exp(-max(y,0.)*20.)*.45;float sh=hash(floor(d*420.));n+=step(.9966,sh)*smoothstep(.06,.35,y)*(.55+.45*sin(t*1.7+sh*90.))*.85;
+  vec3 md=normalize(vec3(-.55,.42,-.72));float mm=dot(d,md);n+=vec3(.97,.95,.88)*smoothstep(.99955,.9998,mm)+vec3(.35,.42,.6)*pow(max(mm,0.),90.)*.3;
   col=mix(col,n,night);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.9,.86,.95),cloud*.65);
   col=mix(col,mix(vec3(.12,.05,.1),vec3(.02,.02,.05),night),smoothstep(.0,-.12,y));
   gl_FragColor=vec4(col,1.);}` });
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(5200, 48, 24), skyMat); skyDome.renderOrder = -1; scene.add(skyDome);
 
 /* ---------- New York below: a procedural Manhattan grid (free, no map data), our tower in Midtown West ---------- */
-const bMat = mat('#ffffff', { roughness: .55, metalness: .35 });
-bMat.onBeforeCompile = sh => {
-  sh.uniforms.uNight = SKY.night;
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;varying vec3 vLN;').replace('#include <begin_vertex>', `#include <begin_vertex>
-  #ifdef USE_INSTANCING
-  vLP=(instanceMatrix*vec4(transformed,1.)).xyz;
-  #else
-  vLP=transformed;
-  #endif
-  vLN=normal;`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;varying vec3 vLP;varying vec3 vLN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  if(abs(vLN.y)<.5){float u=abs(vLN.x)>.5?vLP.z:vLP.x;vec2 g=vec2(u/3.1,vLP.y/3.7);vec2 f=fract(g);vec2 id=floor(g);
-  float w=step(.16,f.x)*step(f.x,.84)*step(.22,f.y)*step(f.y,.78);
-  float h=fract(sin(dot(id+floor(vLP.xz*.013),vec2(12.9898,78.233)))*43758.5453);
-  float lit=step(.66-.3*uNight,h);vec3 wc=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.86,h));
-  totalEmissiveRadiance+=wc*w*lit*(.3+1.2*uNight);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.06,.07,.1),w*.8);}`);
-};
-// the tower we sit on, with a brass crown at the roof line
+// Sembiyan's night palette: brick, brownstone, limestone, dark glass; warm 2700-3200K windows, cool office floors, sodium streets
+const FAC = { brick: ['#6E3B2C', '#7B4433', '#5C3328', '#8A5038', '#4E2E25', '#5A3E30'], lime: ['#A08F76', '#8E8170', '#B3A48B', '#7D7468', '#9A8C7C'],
+  glass: ['#2A3644', '#1F2A36', '#34404E', '#243240'], dark: ['#3A3C42', '#2C2E34', '#4A4A50', '#33302E'] };
+function facadeMat(color, kind, seed = 0, top = 0) {
+  const m = mat(color, { roughness: .62, metalness: .18 }); m.extensions = { derivatives: true };
+  const U = { uKind: { value: kind }, uSeed: { value: seed }, uTop: { value: top }, uGround: { value: CITY_Y }, uNight: SKY.night };
+  m.customProgramCacheKey = () => 'facade';
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+    #ifdef USE_INSTANCING
+    attribute float aKind;attribute float aSeed;
+    #endif
+    uniform float uKind,uSeed,uTop,uGround;varying vec3 vLP;varying vec3 vLN;varying float vKind,vSeed,vH;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+    vLP=(instanceMatrix*vec4(transformed,1.)).xyz;vKind=aKind;vSeed=aSeed;vH=instanceMatrix[1][1];
+    #else
+    vLP=vec3(transformed.x,(modelMatrix*vec4(transformed,1.)).y-uGround,transformed.z);vKind=uKind;vSeed=uSeed;vH=uTop;
+    #endif
+    vLN=normal;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    uniform float uNight;varying vec3 vLP;varying vec3 vLN;varying float vKind,vSeed,vH;
+    float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    {float kd=vKind;vec3 base=diffuseColor.rgb;float N=uNight;
+    float office=step(1.5,kd)*step(kd,3.5),ours=step(4.5,kd),land=step(3.5,kd)*step(kd,4.5);
+    if(abs(vLN.y)<.5){
+      float u=abs(vLN.x)>.5?vLP.z:vLP.x;
+      float bw=kd<.5?2.7:kd<1.5?3.:kd<2.5?1.7:kd<3.5?2.2:kd<4.5?2.4:2.9;
+      vec2 g=vec2(u/bw,vLP.y/3.6),id=floor(g),f=fract(g);
+      vec4 wr=office>.5?(kd<2.5?vec4(.05,.95,.1,.93):vec4(.06,.94,.24,.76)):vec4(.27,.73,.22,.8);
+      vec2 fw=fwidth(g);float px=max(fw.x,fw.y);vec2 e=fw*.7+.002;
+      float w=smoothstep(wr.x-e.x,wr.x+e.x,f.x)*(1.-smoothstep(wr.y-e.x,wr.y+e.x,f.x))*smoothstep(wr.z-e.y,wr.z+e.y,f.y)*(1.-smoothstep(wr.w-e.y,wr.w+e.y,f.y));
+      float far=smoothstep(.12,.42,px);w=mix(w,(wr.y-wr.x)*(wr.w-wr.z),far);
+      float h=hs(id+vSeed*137.),fl=hs(vec2(id.y,vSeed*91.)),pOn=mix(.15,.58+.2*ours,N);
+      float on=max(step(1.-pOn,h)*(1.-office*.5),step(.6,fl)*office*N*step(.2,h));
+      on=mix(on,pOn*(.75+.15*office)*.42,far);
+      vec3 wc=mix(vec3(1.,.6,.27),vec3(1.,.75,.44),hs(id+3.1));
+      wc=mix(wc,vec3(.66,.76,.9),office*step(.35,fl));wc=mix(wc,vec3(.5,.66,1.),step(.96,h)*(1.-office));
+      wc=mix(wc,vec3(1.,.68,.38),far);
+      totalEmissiveRadiance+=wc*w*on*(.55+.45*hs(id+7.7))*(.15+1.05*N);
+      diffuseColor.rgb=mix(base,mix(vec3(.22,.26,.32),vec3(.02,.025,.045),N),w*(1.-on*.6));
+      float streetGlow=exp(-vLP.y/22.)*.4+ours*.14,crown=max((1.-smoothstep(0.,9.,vH-vLP.y))*step(.8,fract(vSeed*7.31))*step(110.,vH),land*smoothstep(vH*.62,vH,vLP.y));
+      totalEmissiveRadiance+=base*vec3(1.,.72,.45)*streetGlow*N+(base*.5+.5)*vec3(1.,.93,.8)*crown*(.7+.5*land)*N*(1.-w*.5);
+    } else diffuseColor.rgb*=.62;}`);
+  };
+  return m;
+}
+// the tower we sit on: lit limestone, with a brass crown at the roof line
 const TOWER_H = -CITY_Y - .4;
-add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), bMat), CX, CITY_Y + TOWER_H / 2, 0).material = bMat;
+add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), facadeMat('#B6A384', 5, .37, TOWER_H)), CX, CITY_Y + TOWER_H / 2, 0);
 add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
+const SPIRE = mat('#D8CDB4', { roughness: .3, metalness: .6, emissive: '#F4E7C8', emissiveIntensity: .2 });
+const CITYFX = [];
 (function buildCity() {
   const city = new THREE.Group(); city.position.set(CX, CITY_Y, 0); city.rotation.y = -1.064; scene.add(city);
   const gGeo = new THREE.PlaneGeometry(14000, 14000); gGeo.rotateX(-Math.PI / 2);
-  const ground = new THREE.Mesh(gGeo, new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { night: { value: 0 } }]),
+  const ground = new THREE.Mesh(gGeo, new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { night: { value: 0 }, t: { value: 0 } }]),
     vertexShader: `#include <common>
     #include <fog_pars_vertex>
     varying vec3 vP;void main(){vP=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
@@ -340,39 +377,99 @@ add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
     }`,
     fragmentShader: `#include <common>
     #include <fog_pars_fragment>
-    varying vec3 vP;uniform float night;
+    varying vec3 vP;uniform float night,t;
+    float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     float road(float v,float per,float w){float f=abs(fract(v/per+.5)-.5)*per;return 1.-smoothstep(w*.5-1.,w*.5,f);}
-    void main(){vec3 c=vec3(.08,.065,.09);float land=step(-650.,vP.x)*step(vP.x,1550.),nj=step(vP.x,-1500.);
+    void main(){vec3 c=mix(vec3(.09,.075,.09),vec3(.035,.035,.045),night);float land=step(-650.,vP.x)*step(vP.x,1550.),nj=step(vP.x,-1500.),bk=step(1950.,vP.x);
     float park=step(-300.,vP.x)*step(vP.x,500.)*step(-3300.,vP.z)*step(vP.z,-2100.);
-    float av=road(vP.x+650.,260.,30.),r=max(av,road(vP.z,80.,18.))*(1.-park);
-    vec3 lc=c+vec3(1.,.62,.3)*(.18+.8*night)*r+step(.8,fract(vP.z*.05+floor((vP.x+650.)/260.)*.37))*av*vec3(1.,.9,.7)*(.25+.6*night)*(1.-park);
-    lc=mix(lc,vec3(.05,.11,.06)*(1.-.5*night),park);
-    vec3 wa=mix(vec3(.16,.07,.13),vec3(.03,.04,.08),night)+vec3(.55,.25,.15)*(1.-night)*smoothstep(.6,1.,sin(vP.x*.07+vP.z*.013)*.5+.5)*.14;
-    vec3 col=mix(wa,lc,max(land,nj));gl_FragColor=vec4(col,1.);
+    float av=road(vP.x+650.,260.,30.),st=road(vP.z,80.,18.),r=max(av,st)*(1.-park);
+    float lamp=pow(.5+.5*cos(vP.z*.21),6.)*av+pow(.5+.5*cos(vP.x*.21),6.)*st*(1.-av);
+    vec3 lc=c+vec3(1.,.55,.22)*(.08+.22*night)*r+vec3(1.,.7,.38)*lamp*(.12+.5*night)*(1.-park);
+    lc=mix(lc,mix(vec3(.05,.11,.06),vec3(.012,.025,.02)+vec3(1.,.7,.4)*step(.97,hs(floor(vP.xz/30.)))*.35,night),park);
+    float shore=min(min(abs(vP.x+650.),abs(vP.x-1550.)),min(abs(vP.x+1500.),abs(vP.x-1950.)));
+    vec3 wa=mix(mix(vec3(.16,.07,.13),vec3(.012,.025,.055),night)+vec3(.55,.25,.15)*(1.-night)*smoothstep(.6,1.,sin(vP.x*.07+vP.z*.013)*.5+.5)*.14,vec3(0.),0.);
+    float gl=step(.93,hs(floor(vec2(vP.x*.12,vP.z*.9+t*.35))))*(.25+.75*exp(-shore/160.));
+    wa+=vec3(1.,.72,.42)*gl*.55*night+vec3(1.,.66,.38)*exp(-shore/70.)*.12*night;
+    vec3 col=mix(wa,lc,max(max(land,nj),bk));gl_FragColor=vec4(col,1.);
     #include <fog_fragment>
     }` }));
-  ground.material.uniforms.night = SKY.night; city.add(ground);
-  const L = [], R = SMALL ? 2300 : 3300;
-  const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75) return; const mid = pz < -450 && pz > -2000, down = pz > 2100;
+  ground.material.uniforms.night = SKY.night; ground.material.uniforms.t = SKY.t; city.add(ground);
+  const L = [], R = SMALL ? 2300 : 3300, BB = [-87, -48];
+  const pick = a => a[(rnd() * a.length) | 0];
+  const kindFor = (h, d) => { const r = rnd(); if (h > 200) return r < .35 ? 2 : r < .6 ? 3 : 1; if (h > 100) return r < .25 ? 2 : r < .45 ? 3 : r < .75 ? 1 : 0; return r < .62 ? 0 : r < .87 ? 1 : 3 };
+  const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75 || Math.hypot(px - BB[0], pz - BB[1]) < 42) return; const mid = pz < -450 && pz > -2000, down = pz > 2100;
     let h = dist < 280 ? 30 + rnd() * 120 : (mid || down ? 70 + Math.pow(rnd(), 2.2) * 330 : 28 + Math.pow(rnd(), 2.6) * 210);
-    if (dist > 420 && rnd() < .025) h += 160; h = Math.min(h, 40 + Math.hypot(px, pz) * .36); L.push([px, pz, w, d, h]) };
-  for (let ax = -650; ax < 1550; ax += 260) for (let sz = -R; sz < R; sz += 80) {
+    if (dist > 420 && rnd() < .025) h += 160; h = Math.min(h, 40 + Math.hypot(px, pz) * .36); L.push([px, pz, w, d, h, kindFor(h)]) };
+  for (let ax = -650; ax < 1550; ax += 260) for (let sz = -Math.ceil(R / 80) * 80; sz < R; sz += 80) {
     const x0 = ax + 15, x1 = ax + 245, z0 = sz + 9, z1 = sz + 71, cz = (z0 + z1) / 2, dist = Math.hypot((x0 + x1) / 2, cz);
     if (dist > R || (ax > -400 && ax < 500 && cz > -3300 && cz < -2100)) continue;
     for (let x = x0; x < x1 - 12;) { const w = Math.min(x1 - x, 26 + rnd() * 70); lot(x + w / 2, cz, w - 2, z1 - z0 - (rnd() < .3 ? rnd() * 22 : 0), dist); x += w }
   }
-  for (let i = 0; i < (SMALL ? 260 : 520); i++) { const px = -1560 - rnd() * 1800, pz = (rnd() * 2 - 1) * R; L.push([px, pz, 20 + rnd() * 40, 20 + rnd() * 40, (px > -2000 && rnd() < .2 ? 80 : 0) + 12 + Math.pow(rnd(), 2) * 80]) }
+  // New Jersey across the Hudson, Brooklyn and Queens across the East River: low brick and a few towers
+  const low = (px, pz) => { const h = (rnd() < .12 ? 60 + rnd() * 90 : 0) + 12 + Math.pow(rnd(), 2) * 70; L.push([px, pz, 20 + rnd() * 40, 20 + rnd() * 40, h, h > 70 ? (rnd() < .5 ? 2 : 1) : (rnd() < .75 ? 0 : 1)]) };
+  for (let i = 0; i < (SMALL ? 260 : 520); i++) low(-1560 - rnd() * 1800, (rnd() * 2 - 1) * R);
+  for (let i = 0; i < (SMALL ? 220 : 460); i++) low(2010 + rnd() * 1700, (rnd() * 2 - 1) * R);
   const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
-  const inst = new THREE.InstancedMesh(geo, bMat, L.length); inst.frustumCulled = false;
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), PAL = ['#3A3744', '#4B4652', '#5E4E44', '#6E5B4A', '#2E3340', '#44404A', '#7A6A58', '#35303A'];
-  L.forEach(([x, z, w, d, h], i) => { m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d)); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(PAL[(rnd() * PAL.length) | 0])) });
+  const aK = new Float32Array(L.length), aS = new Float32Array(L.length);
+  geo.setAttribute('aKind', new THREE.InstancedBufferAttribute(aK, 1)); geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(aS, 1));
+  const inst = new THREE.InstancedMesh(geo, facadeMat('#ffffff', 0), L.length); inst.frustumCulled = false;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), KP = [FAC.brick, FAC.lime, FAC.glass, FAC.dark];
+  const WT = [], BEA = [];
+  L.forEach(([x, z, w, d, h, k], i) => { m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d)); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(pick(KP[k])));
+    aK[i] = k; aS[i] = rnd();
+    const dd = Math.hypot(x, z); if (k < 2 && h < 140 && dd > 90 && dd < 1500 && rnd() < .3) WT.push([x + (rnd() - .5) * w * .5, h, z + (rnd() - .5) * d * .5]);
+    if (h > 175) BEA.push([x, h + 1.5, z]) });
   city.add(inst);
-  // a few landmark-height towers (generic shapes): an Art Deco spire, a downtown supertall, a pencil tower
-  const tower = (x, z, tiers, spire) => { let y = 0; tiers.forEach(([w, d, h]) => { add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat), x, y + h / 2, z, city); y += h }); if (spire) add(new THREE.Mesh(new THREE.ConeGeometry(spire[0], spire[1], 8), M.brass), x, y + spire[1] / 2, z, city) };
-  tower(520, -900, [[60, 60, 250], [46, 46, 45], [34, 34, 32], [24, 24, 26], [14, 14, 18]], [4, 62]);
-  tower(130, 2900, [[56, 56, 470], [40, 40, 50]], [1.5, 60]);
-  tower(320, -1750, [[22, 22, 430]], [1, 8]);
-  tower(-140, 640, [[44, 38, 290], [30, 26, 40]], null);
+  // wooden water tanks on the old brick roofs
+  const nWT = Math.min(WT.length, SMALL ? 260 : 800), wtM = mat('#4A3426', { roughness: .9 });
+  const tankG = new THREE.CylinderGeometry(2.2, 2.2, 4.4, 10); tankG.translate(0, 3.7, 0); const capG = new THREE.ConeGeometry(2.5, 1.6, 10); capG.translate(0, 6.7, 0);
+  [tankG, capG].forEach(g => { const im = new THREE.InstancedMesh(g, wtM, nWT); for (let i = 0; i < nWT; i++) { m4.makeTranslation(WT[i][0], WT[i][1], WT[i][2]); im.setMatrixAt(i, m4) } im.frustumCulled = false; city.add(im) });
+  // landmark towers (generic shapes), floodlit crowns: an Art Deco spire, a downtown supertall, a pencil tower, a slab
+  const tower = (x, z, tiers, spire, color, seed) => { const top = tiers.reduce((s, t) => s + t[2], 0), m = facadeMat(color, 4, seed, top); let y = 0;
+    tiers.forEach(([w, d, h]) => { add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y + h / 2, z, city); y += h });
+    if (spire) { add(new THREE.Mesh(new THREE.ConeGeometry(spire[0], spire[1], 8), SPIRE), x, y + spire[1] / 2, z, city); y += spire[1] } BEA.push([x, y + 1, z]) };
+  tower(520, -900, [[60, 60, 250], [46, 46, 45], [34, 34, 32], [24, 24, 26], [14, 14, 18]], [4, 62], '#A89C88', .11);
+  tower(130, 2900, [[56, 56, 470], [40, 40, 50]], [1.5, 60], '#33404F', .52);
+  tower(320, -1750, [[22, 22, 430]], [1, 8], '#9B9286', .73);
+  tower(-140, 640, [[44, 38, 290], [30, 26, 40]], null, '#3B3F46', .29);
+  // a neighbour with our billboard on its roof, facing the office
+  const bbTop = -CITY_Y - 16; add(new THREE.Mesh(new THREE.BoxGeometry(38, bbTop, 34), facadeMat('#6E3B2C', 0, .44, bbTop)), BB[0], bbTop / 2, BB[1], city);
+  const bbTex = canvasTex(1024, 320, (x, w, h) => { x.fillStyle = '#120A10'; x.fillRect(0, 0, w, h); x.fillStyle = '#FFC857'; x.font = '500 22px "JetBrains Mono",monospace'; x.fillText('CRIC SECRETS · MODEL 01 · WIN PROBABILITY', 44, 56);
+    x.fillStyle = '#FFF3EA'; x.font = '400 84px Anton,Impact,sans-serif'; x.fillText('CHASING 20 OFF 6.', 44, 168); x.fillStyle = '#FF7A5C'; x.fillText('WHO WALKS OUT NEXT?', 44, 284) });
+  const bb = new THREE.Group(); bb.position.set(BB[0], bbTop, BB[1]); bb.rotation.y = Math.atan2(-BB[0], -BB[1]); city.add(bb);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(30, 9.4), new THREE.MeshBasicMaterial({ map: bbTex, color: '#E8E0D8', toneMapped: false })), 0, 8.5, 0, bb);
+  add(box(31, 10.2, .4, M.steel), 0, 8.5, -.25, bb); [-11, 0, 11].forEach(x => add(box(.4, 4, .4, M.steel), x, 2, -.6, bb));
+  // suspension bridges over the East River, cables strung with lights
+  const BL = [], stone = mat('#5F574D', { roughness: .8, emissive: '#FFD7A0', emissiveIntensity: .0 }); CITYFX.stone = stone;
+  [2450, 1850, -900].forEach(bz => {
+    add(box(560, 3, 26, M.steel), 1750, 40, bz, city).castShadow = false;
+    [1640, 1860].forEach(tx => [-12, 12].forEach(o => add(box(8, 100, 7, stone), tx, 50, bz + o, city).castShadow = false));
+    const cy = x => x < 1640 ? 45 + (x - 1500) / 140 * 55 : x > 1860 ? 45 + (2000 - x) / 140 * 55 : 47 + 53 * Math.pow((x - 1750) / 110, 2);
+    for (let x = 1500; x <= 2000; x += 5) [-12, 12].forEach(o => { BL.push(x, cy(x), bz + o); if (x % 15 === 0) BL.push(x, 43, bz + o * 1.05) });
+  });
+  const blG = new THREE.BufferGeometry(); blG.setAttribute('position', new THREE.Float32BufferAttribute(BL, 3));
+  const dotMat = (color, size) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: SKY.night, t: SKY.t, c: { value: new THREE.Color(color) }, s: { value: size } },
+    vertexShader: `attribute float ph;uniform float night,t,s;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+      float b=ph>0.?pow(.5+.5*sin(t*2.4+ph*6.28),10.):1.;vA=(.15+.85*night)*b;gl_PointSize=clamp(s*900./-mv.z,1.,8.);}`,
+    fragmentShader: `uniform vec3 c;varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c*vA*smoothstep(.5,.1,d),1.);}` });
+  city.add(new THREE.Points(blG, dotMat('#FFE2A8', 1.6)));
+  // red aircraft beacons on the tall roofs, blinking
+  const bG = new THREE.BufferGeometry(); bG.setAttribute('position', new THREE.Float32BufferAttribute(BEA.flat(), 3)); bG.setAttribute('ph', new THREE.Float32BufferAttribute(BEA.map(() => .05 + rnd()), 1));
+  city.add(new THREE.Points(bG, dotMat('#FF2A2A', 2.4)));
+  // traffic: headlights, tail lights and yellow cabs along the avenues and streets
+  const NC = SMALL ? 900 : 2400, cA = new Float32Array(NC * 4), cC = new Float32Array(NC * 3), cP = new Float32Array(NC * 3);
+  for (let i = 0; i < NC; i++) { const ave = rnd() < .55, dir = rnd() < .5 ? 1 : -1, sp = (7 + rnd() * 9) * dir;
+    const lane = ave ? -650 + 260 * ((rnd() * 9) | 0) + dir * 5 : 80 * Math.round((rnd() * 2 - 1) * 2400 / 80) + dir * 3.5;
+    cA.set([ave ? 0 : 1, lane, rnd() * 5000, sp], i * 4);
+    const ty = rnd(); cC.set(ty < .22 ? [1, .78, .12] : (dir > 0) === (ty < .6) ? [1, .9, .72] : [1, .12, .08], i * 3) }
+  const tG = new THREE.BufferGeometry(); tG.setAttribute('position', new THREE.BufferAttribute(cP, 3)); tG.setAttribute('aL', new THREE.BufferAttribute(cA, 4)); tG.setAttribute('aC', new THREE.BufferAttribute(cC, 3));
+  const traffic = new THREE.Points(tG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: SKY.night, t: SKY.t },
+    vertexShader: `attribute vec4 aL;attribute vec3 aC;uniform float night,t;varying vec3 vC;void main(){float s=aL.z+aL.w*t;vec3 p;
+      if(aL.x<.5)p=vec3(aL.y,1.4,mod(s,4800.)-2400.);else p=vec3(mod(s,2200.)-650.,1.4,aL.y);
+      float hide=step(-300.,p.x)*step(p.x,500.)*step(-3300.,p.z)*step(p.z,-2100.);
+      vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vC=aC*(.25+.95*night);gl_PointSize=(1.-hide)*clamp(1700./-mv.z,1.,7.);}`,
+    fragmentShader: `varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC*smoothstep(.5,.08,d),1.);}` }));
+  traffic.frustumCulled = false; city.add(traffic);
 })();
 
 /* ---------- a glass roof that opens and closes with New York's weather (spring-damped, by Raman) ---------- */
@@ -404,6 +501,14 @@ function precip(dt, t) {
 
 /* ---------- New York's weather, live (Open-Meteo, free, no key) ---------- */
 const WX = { override: null, auto: 1, reason: '', text: 'New York' };
+const SKYQ = new URLSearchParams(location.search).get('sky');
+function nyNight() {
+  if (SKYQ === 'night') return 1; if (SKYQ === 'sunset') return 0;
+  try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(o => [o.type, o.value]));
+    const mo = +p.month - 1, h = +p.hour + p.minute / 60, rise = [7.2, 6.9, 7, 6.6, 5.8, 5.4, 5.5, 6.1, 6.6, 7.1, 6.6, 7][mo], set = [16.9, 17.5, 19, 19.5, 20, 20.4, 20.3, 19.8, 19.1, 18.3, 16.6, 16.4][mo];
+    return Math.min(1, Math.max(0, (h - set) / .75, (rise - h) / .75)) } catch (e) { return 0 }
+}
+SKYT.night = SKY.night.value = nyNight(); setInterval(() => { SKYT.night = nyNight() }, 60000);
 const wmo = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
 function applyRoof() {
   ROOF.target = WX.override == null ? WX.auto : WX.override;
@@ -419,7 +524,7 @@ async function weather() {
     WX.reason = snow ? 'for the snow' : wet ? 'for the rain' : windy ? 'for the wind' : cold ? 'for the cold' : '';
     WX.auto = WX.reason ? 0 : 1; WX.text = `New York · ${Math.round(c.temperature_2m)}°F · ${wmo(code)}`;
     PRE.kind = snow ? 'snow' : wet ? 'rain' : null; PRE.wind = c.wind_speed_10m * .447 * .4; pre.visible = !!PRE.kind;
-    SKYT.night = c.is_day ? 0 : 1; SKYT.cloud = Math.min(1, Math.max(0, (c.cloud_cover - 45) / 55));
+    SKYT.night = nyNight(); SKYT.cloud = Math.min(1, Math.max(0, (c.cloud_cover - 45) / 55));
   } catch (e) { WX.text = 'New York'; WX.auto = 1 }
   applyRoof();
 }
@@ -1015,7 +1120,9 @@ function loop() {
   }
   SKY.t.value = t; skyDome.position.copy(camera.position);
   SKY.night.value += (SKYT.night - SKY.night.value) * Math.min(1, dt * .8); SKY.cloud.value += (SKYT.cloud - SKY.cloud.value) * Math.min(1, dt * .8);
-  { const n = SKY.night.value; hemi.intensity = .75 - .42 * n; sun.intensity = 2.2 - 1.8 * n; sun.color.setRGB(1, .69 - .1 * n, .44 + .4 * n); scene.fog.color.setRGB(.165 - .13 * n, .063 - .03 * n, .133 - .05 * n);
+  { const n = SKY.night.value; hemi.intensity = .75 - .52 * n; hemi.color.setRGB(1 - .45 * n, .71 - .1 * n, .6 + .2 * n); hemi.groundColor.setRGB(.165 - .08 * n, .06 + .01 * n, .14 - .01 * n);
+    sun.intensity = 2.2 - 1.97 * n; sun.color.setRGB(1 - .35 * n, .69 + .05 * n, .44 + .56 * n); scene.fog.color.setRGB(.165 - .12 * n, .063 - .003 * n, .133 - .003 * n);
+    fill.intensity = 30 + 45 * n; fill2.intensity = fill3.intensity = 38 * n; SPIRE.emissiveIntensity = .15 + 1.6 * n; CITYFX.stone.emissiveIntensity = .55 * n;
     mood += ((tour ? 1 : 0) - mood) * Math.min(1, dt * 1.5); LAMP.emissiveIntensity = .3 + .5 * n + .5 * mood; renderer.toneMappingExposure = 1.05 - .12 * mood }
   // the roof: a critically damped spring toward open or shut
   if (RM) ROOF.x = ROOF.target; else { const k = 7, c = 2 * Math.sqrt(k); ROOF.v += (k * (ROOF.target - ROOF.x) - c * ROOF.v) * dt; ROOF.x += ROOF.v * dt }
