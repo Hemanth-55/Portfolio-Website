@@ -452,6 +452,8 @@ details.cs .csb{display:flex;flex-direction:column;gap:14px;padding-bottom:16px}
 
 /* ===== the story in three acts (Dec 2026) ===== */
 #sky{position:fixed;inset:0;z-index:0;background:var(--void);pointer-events:none}
+#universe{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;pointer-events:none}
+.nofx #universe,body.rec #universe{display:none}
 #sky i{position:absolute;inset:0;opacity:0;transition:opacity 1.6s var(--eo)}
 #sky .t-open{background:radial-gradient(38vmax 30vmax at 6% -6%,rgba(255,232,220,.16),transparent 60%),radial-gradient(38vmax 30vmax at 94% -6%,rgba(255,232,220,.13),transparent 60%),radial-gradient(70vmax 40vmax at 50% 120%,rgba(46,196,182,.07),transparent 70%)}
 #sky .t-dusk{background:radial-gradient(90vmax 46vmax at 50% 118%,rgba(255,61,127,.30),transparent 62%),radial-gradient(60vmax 30vmax at 20% 110%,rgba(255,122,92,.22),transparent 60%)}
@@ -625,6 +627,7 @@ body.flying .herocopy>*:nth-child(4){transition-delay:1.12s}body.flying .herocop
 <body>
 
 <div id="sky" aria-hidden="true"><i class="t-open"></i><i class="t-dusk"></i><i class="t-night"></i><i class="t-dawn"></i><i class="t-record"></i></div>
+<canvas id="universe" aria-hidden="true"></canvas>
 <div id="aura" aria-hidden="true"></div>
 <div class="cur" id="cur" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><radialGradient id="cb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FF6B6B"/><stop offset=".45" stop-color="#D3203D"/><stop offset="1" stop-color="#6E0A1C"/></radialGradient></defs>
 <ellipse cx="21" cy="24" rx="15" ry="14" fill="#000" opacity=".28"/><g id="curball"><circle cx="20" cy="20" r="17" fill="url(#cb)"/><path d="M14 4.5C9.5 12 9.5 28 14 35.5M26 4.5C30.5 12 30.5 28 26 35.5" fill="none" stroke="#FFE8DC" stroke-width="1.1" opacity=".9"/>
@@ -926,7 +929,7 @@ let seed=42;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/21474836
 /* ===================== build the page from CONTENT ===================== */
 const main=$('#main');
 const scenes=[]; // {id,label,nav}
-function scene(id,label,html,attrs){const s=h(`<section class="sc ${attrs.cls||''}" id="${id}" data-tone="${attrs.tone||'record'}" data-act="${attrs.act||''}" data-place="${esc(attrs.place||'')}" aria-label="${esc(label)}">${html}</section>`);main.appendChild(s);scenes.push({id,label,nav:attrs.nav,act:attrs.act||'',el:s});return s}
+function scene(id,label,html,attrs){const s=h(`<section class="sc ${attrs.cls||''}" id="${id}" data-tone="${attrs.tone||'record'}" data-act="${attrs.act||''}" data-place="${esc(attrs.place||'')}" data-shape="${attrs.shape||'stars'}" data-ox="${attrs.ox??0}" data-s="${attrs.s??1}" data-tilt="${attrs.tilt??.3}" data-a="${attrs.a??.3}" aria-label="${esc(label)}">${html}</section>`);main.appendChild(s);scenes.push({id,label,nav:attrs.nav,act:attrs.act||'',el:s});return s}
 const ACTS={open:'Cold open',I:'The Pledge',II:'The Turn',III:'The Prestige'};
 const actCard=(a)=>`<div class="actcard rv"><span class="mono an">Act ${a}</span><span class="at">${ACTS[a]}</span></div>`;
 const actTag=(a)=>a?`<span class="actref mono">Act ${a} · ${ACTS[a]}</span>`:'';
@@ -950,7 +953,7 @@ scene('top','Hero',`<div class="avstage" id="avstage" aria-hidden="true">
   <p class="rv" style="font-size:19px">Professional cricketer and MS Business Analytics student at Suffolk University. Now building Cric Secrets: AI infrastructure for sport, starting with one decision cricket teams still make on instinct.</p>
   <div class="row rv"><a class="btn mag" href="#story">Watch the story</a><a class="btn ghost mag" href="#record">Skip to the record</a></div>
   <div class="hud rv"><div><small>Location</small>Boston, MA / Chennai, India</div><div><small>Domain</small>Sports × Data × AI</div><div><small>Building</small>Cric Secrets</div></div>
-</div>`,{cls:'hero',tone:'dusk'});
+</div>`,{cls:'hero',tone:'dusk',shape:'hemi',ox:.27,s:.8,tilt:.12,a:.22});
 
 /* cold open: the question first, the story after */
 const O=CONTENT.open;
@@ -960,7 +963,7 @@ scene('story','Cold open: the final over',`<div class="col opening">
   <h2 class="rv">${esc(O.h)}</h2>
   <p class="rv" style="font-size:19px">${esc(O.p)}</p>
   <div class="mono rewind rv"><span aria-hidden="true">↺</span> Rewind · Chennai, years earlier</div>
-</div>`,{cls:'open',tone:'open',act:'open',place:O.place,nav:'Story'});
+</div>`,{cls:'open',tone:'open',act:'open',place:O.place,nav:'Story',shape:'stadium',ox:.28,s:.9,tilt:.42,a:.42});
 
 function chapter(c,first){scene(c.id,'Act '+c.act+': '+c.key,`<div class="col">
   ${first?actCard(c.act):''}
@@ -968,7 +971,8 @@ function chapter(c,first){scene(c.id,'Act '+c.act+': '+c.key,`<div class="col">
   <h2 class="rv">${esc(c.h)}</h2>
   ${c.p.map(x=>`<p class="rv">${esc(x)}</p>`).join('')}
   ${c.q?`<div class="quote rv">${esc(c.q)}</div>`:''}
-</div>`,{cls:c.side==='r'?'r':'',tone:c.tone,act:c.act,place:c.place})}
+</div>`,{cls:c.side==='r'?'r':'',tone:c.tone,act:c.act,place:c.place,...(CHSHAPE[c.id]||{}),ox:(c.side==='r'?-.28:.28)})}
+const CHSHAPE={act1:{shape:'nets',s:.95,tilt:.32,a:.62},act2:{shape:'wagon',s:.95,tilt:.7,a:.55},move:{shape:'globe',s:.9,tilt:.25,a:.6}};
 
 const ST=CONTENT.story;
 chapter(ST[0],true);
@@ -986,11 +990,11 @@ scene('film','Film room',`<div class="wide">
       </div>
     </div>
     <div class="mono credit rv">Broadcast footage: FanCode</div>
-  </div>`,{cls:'film',tone:'dusk',act:'I',place:ST[0].place});
+  </div>`,{cls:'film',tone:'dusk',act:'I',place:ST[0].place,shape:'nets',ox:0,s:1.15,tilt:.32,a:.18});
 chapter(ST[1],true);
 scene('shot','The shot',`<div class="shotstick"><canvas id="shotcv" aria-hidden="true"></canvas>
     <div class="shotui"><div class="mono kick">Act II · The turn, in one delivery</div><div class="shotcap" id="shotcap" aria-live="polite">One delivery.</div>
-    <div class="mono shotside">Opening bat · Right-handed</div><div class="mono shothint" id="shothint">Keep scrolling to face it ↓</div></div></div>`,{cls:'shot',tone:'night',act:'II',place:ST[1].place});
+    <div class="mono shotside">Opening bat · Right-handed</div><div class="mono shothint" id="shothint">Keep scrolling to face it ↓</div></div></div>`,{cls:'shot',tone:'night',act:'II',place:ST[1].place,shape:'wagon',ox:0,s:1.1,tilt:.75,a:.12});
 chapter(ST[2],false);
 scene('cine','From the crease',`<div class="cstick" id="cstick">
     <div class="cframe" id="cframe"><video id="cv" muted playsinline loop preload="none" poster="media/six2.jpg" aria-label="Hemi batting under the lights"><source src="media/six2.mp4" type="video/mp4"></video><div class="cduo"></div><div class="cshade"></div></div>
@@ -1000,7 +1004,7 @@ scene('cine','From the crease',`<div class="cstick" id="cstick">
         <div><span class="mono">Act I · Athlete</span><b>Professional cricketer</b><span>TNCA · TNPL (Dindigul Dragons) · Massachusetts State Cricket League · Charlotte Premier League</span></div>
         <div><span class="mono">Act II · Analyst</span><b>MS Business Analytics</b><span>Suffolk University, Boston · Mentee, MIT Sloan Sports Analytics Conference 2026</span></div>
         <div><span class="mono">Act III · Builder</span><b>Cric Secrets</b><span>A sports AI company, starting with cricket: models, AI agents and a marketplace for trained sports models</span></div></div></div>
-  </div>`,{cls:'cine',tone:'night',act:'II',place:ST[2].place});
+  </div>`,{cls:'cine',tone:'night',act:'II',place:ST[2].place,shape:'globe',ox:0,s:1.1,tilt:.25,a:.18});
 
 /* Act III: the build, then back to the question from the cold open */
 const B=CONTENT.build,ext=u=>/^https?:/.test(u);
@@ -1013,7 +1017,7 @@ scene('build','Act III: The Prestige',`<div class="wide">
     <b>${l.url?`<a href="${esc(l.url)}"${ext(l.url)?' target="_blank" rel="noopener"':''}>${esc(l.t)} ${ext(l.url)?'↗':'→'}</a>`:esc(l.t)}</b>
     <p>${esc(l.p)}</p><span class="tagp ${/back-test|started/i.test(l.s)?'now':'next'}">${esc(l.s)}</span></li>`).join('')}</ol>
   <div class="quote rv" style="max-width:62ch">${esc(B.long)}</div>
-</div>`,{tone:'dawn',act:'III',place:B.place,nav:'Cric Secrets'});
+</div>`,{tone:'dawn',act:'III',place:B.place,nav:'Cric Secrets',shape:'network',ox:.3,s:1,tilt:.3,a:.5});
 
 const A=CONTENT.answer;
 scene('answer','Back to the final over',`<div class="wide" style="max-width:980px">
@@ -1024,7 +1028,7 @@ scene('answer','Back to the final over',`<div class="wide" style="max-width:980p
     <div class="hqstats">${A.stats.map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
     <p class="mono dnote">${esc(A.note)}</p></div>
   <div class="row rv"><button class="btn ghost" type="button" id="toCs">Read the full case study</button></div>
-</div>`,{tone:'dawn',act:'III',place:A.place});
+</div>`,{tone:'dawn',act:'III',place:A.place,shape:'wagon',ox:.3,s:.95,tilt:.7,a:.45});
 
 scene('hq','Cric Secrets HQ',`<div class="wide">
   <div class="mono kick rv">Act III · Inside the company</div>
@@ -1035,7 +1039,7 @@ scene('hq','Cric Secrets HQ',`<div class="wide">
   <a class="hqops rv" href="/store/" aria-label="Visit the Sports Data App, a concept demo of the model marketplace Cric Secrets is building"><span class="mono">The market</span><b>Sports Data App →</b><small data-mcp-count>250 models · 25 sports · concept demo</small></a>
   <a class="hqops rv" href="/store/#mcp" aria-label="How this site connects to Cric Secrets: a custom MCP connector"><span class="mono">Custom MCP connector</span><b>Cric Secrets MCP →</b><small data-mcp-status>Connects this site, the data app and Claude</small></a>
   <div class="hqstats rv"><div><b>13</b><span>AI agents, one human founder</span></div><div><b>0.915</b><span>Win-probability AUC on unseen chases (v1 back-test)</span></div><div><b>1 / 6</b><span>Roadmap phase: first models done, demo next</span></div></div>
-</div>`,{tone:'dawn',act:'III',place:B.place});
+</div>`,{tone:'dawn',act:'III',place:B.place,shape:'network',ox:0,s:1.45,tilt:.3,a:.28});
 
 /* the record: résumé after the story, each entry tagged with its act */
 scene('record','The record',`<div class="col" style="max-width:760px">
@@ -1043,13 +1047,13 @@ scene('record','The record',`<div class="col" style="max-width:760px">
   <h2 class="rv">That's the story. Here's the record.</h2>
   <p class="rv" style="font-size:19px">Education, experience, projects and skills, each one tagged with the act of the story it comes from.</p>
   <div class="row rv">${[['education','Education'],['experience','Experience'],['work','Projects'],['skills','Skills']].map(([i,l])=>`<a class="chipb" href="#${i}">${l}</a>`).join('')}</div>
-</div>`,{cls:'short',tone:'record'});
+</div>`,{cls:'short',tone:'record',shape:'grid',ox:0,s:1.4,tilt:.9,a:.22});
 
 function spineScene(id,label,kick,title,grps,nav){scene(id,label,`<div class="wide" style="max-width:760px">
   <div class="mono kick rv">The record · ${kick}</div>
   <h2 class="rv">${title}</h2>
   <div class="spine" id="sp-${id}"></div>
-</div>`,{tone:'record',nav});
+</div>`,{tone:'record',nav,shape:'grid',ox:0,s:1.4,tilt:.9,a:.22});
   let lastG='';CONTENT.experience.filter(x=>grps.includes(x.grp)).forEach(x=>{const sp=$('#sp-'+id);if(grps.length>1&&x.grp!==lastG){lastG=x.grp;sp.appendChild(h(`<div class="xgrp mono rv">${esc(x.grp)}</div>`))}sp.appendChild(h(`<button class="xp panel rv" type="button" aria-expanded="false">
   <span class="hd"><span class="mono">${esc(x.when)}</span><span class="tagp ${x.tag}">${esc(x.tagText)}</span></span>
   <h3>${esc(x.title)}</h3><span class="org">${esc(x.org)}</span><p>${esc(x.p)}</p>${actTag(x.act)}
@@ -1066,7 +1070,7 @@ scene('work','Projects',`<div class="wide">
     <button class="chipb" data-f="ai" aria-pressed="false" type="button">AI agents</button><button class="chipb" data-f="ml" aria-pressed="false" type="button">Machine learning</button><button class="chipb" data-f="edu" aria-pressed="false" type="button">Education</button></div>
   <div class="mgrid rv"><ol class="plist" id="plist" role="tablist" aria-label="Projects"></ol>
     <article class="pview panel"><div class="holo"><canvas id="pv" role="img" aria-label="Animated project preview"></canvas><span class="mono lab" id="pvlab"></span></div><div class="pbody" id="pbody" aria-live="polite"></div></article></div>
-</div>`,{tone:'record',nav:'Projects'});
+</div>`,{tone:'record',nav:'Projects',shape:'orbits',ox:0,s:1.5,tilt:.5,a:.32});
 
 scene('lab','Analytics lab',`<div class="wide">
   <div class="mono kick rv">The record · Working demos</div>
@@ -1079,7 +1083,7 @@ scene('lab','Analytics lab',`<div class="wide">
     <button class="chipb" role="tab" data-t="c" aria-selected="false" type="button">D · Cricket physics</button>
     <button class="chipb" role="tab" data-t="b" aria-selected="false" type="button">E · Prediction</button></div>
   <div class="panel labgrid rv"><canvas id="labcv" role="img" aria-label="Interactive visualization"></canvas><div class="labside" id="labside"></div></div>
-</div>`,{tone:'record'});
+</div>`,{tone:'record',shape:'grid',ox:0,s:1.4,tilt:.9,a:.22});
 
 scene('skills','Skills and technologies',`<div class="wide">
   <div class="mono kick rv">The record · Skills</div>
@@ -1087,7 +1091,7 @@ scene('skills','Skills and technologies',`<div class="wide">
   <div class="legend mono rv"><span>Demonstrated</span><span class="x">Currently exploring</span></div>
   <div class="panel skmap rv" id="skmap"><svg aria-hidden="true"></svg><div class="skcol" id="skc"></div><div class="skcol" id="pjc"></div></div>
   <div class="panel rv" style="padding:16px 18px" id="skinfo" aria-live="polite"></div>
-</div>`,{tone:'record',nav:'Skills'});
+</div>`,{tone:'record',nav:'Skills',shape:'stars',ox:0,s:1.2,tilt:.2,a:.35});
 
 const ct=CONTENT.contact;
 scene('contact','Contact',`<div class="col" style="max-width:720px">
@@ -1101,7 +1105,7 @@ scene('contact','Contact',`<div class="col" style="max-width:720px">
     ${ct.resumeUrl?`<a class="lk" href="${esc(ct.resumeUrl)}" target="_blank" rel="noopener">Résumé ↗</a>`:''}
   </div>
   ${ct.resumeUrl?'':'<p class="mono rv">Résumé available on request</p>'}
-</div>`,{tone:'open',nav:'Contact'});
+</div>`,{tone:'open',nav:'Contact',shape:'hemi',ox:.27,s:.85,tilt:.12,a:.55});
 $('#toCs').onclick=()=>{csOpen=true;selectProject('cricsecrets')};
 
 /* nav, rail, act navigator */
@@ -1131,7 +1135,7 @@ if('IntersectionObserver' in window&&!RM){const io=new IntersectionObserver(es=>
 /* No random motion behind the text. Each scene names a tone: open (stadium floodlights for the final over),
    dusk (Chennai sunset, Act I), night (Act II, the turn), dawn (Act III, the build) and record (calm, for the résumé).
    The sky cross-fades between them as you scroll, so the light itself says where you are in the story. */
-const secs=scenes.map(s=>({el:s.el}));
+const secs=scenes.map(s=>({el:s.el,shape:s.el.dataset.shape,ox:+s.el.dataset.ox,s:+s.el.dataset.s,tilt:+s.el.dataset.tilt,a:+s.el.dataset.a}));
 let u=0,us=0,active=0,fx=true,toneNow='';
 function resize(){SMALL=window.innerWidth<900}
 window.addEventListener('resize',resize);resize();
@@ -1143,6 +1147,114 @@ function measure(){const y=window.scrollY+innerHeight*.35,tops=secs.map(s=>s.el.
 window.addEventListener('scroll',measure,{passive:true});measure();
 
 const intro={on:!RM,phase:0,t0:performance.now(),exit:0};
+/* ===================== particle universe (back, with a story job per act) ===================== */
+/* ===================== particle universe ===================== */
+const cv=$('#universe'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,mx=0,my=0,cmx=0,cmy=0,hudShape='';
+const N=SMALL?1300:2600;
+const PAL=[C.cyan,C.ice,C.silver,C.uv,C.amber];
+function build(pts){const pos=new Float32Array(N*3),col=new Uint8Array(N),L=pts.length;for(let i=0;i<N;i++){const p=pts[i<L?i:(i*7919)%L],j=i<L?0:.012;pos[i*3]=p[0]+(rnd()-.5)*j;pos[i*3+1]=p[1]+(rnd()-.5)*j;pos[i*3+2]=p[2]+(rnd()-.5)*j;col[i]=p[3]}return{pos,col}}
+const ln=(P,a,b,n,c)=>{for(let i=0;i<n;i++){const t=n>1?i/(n-1):0;P.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t),c])}};
+const ring=(P,cxx,y,cz,r,n,c,a0=0,a1=Math.PI*2,ry=1)=>{for(let i=0;i<n;i++){const a=lerp(a0,a1,i/n);P.push([cxx+Math.cos(a)*r,y,cz+Math.sin(a)*r*ry,c])}};
+const sph=(P,r,n,cf)=>{for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),a=i*2.399963;const p=[Math.cos(a)*rr*r,y*r,Math.sin(a)*rr*r,0];p[3]=cf(p);P.push(p)}};
+const arc3=(P,a,b,hgt,n,c)=>{for(let i=0;i<n;i++){const t=i/(n-1);P.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)+Math.sin(Math.PI*t)*hgt,lerp(a[2],b[2],t),c])}};
+const F=(f)=>Math.round(N*f);
+/* cricket bat in local space: y along the length (toe at -0.95, handle top at 1.0), flat face toward +z, spine on the back */
+function batPts(n){const P=[],bw=(y)=>y>.36?lerp(.1,.036,sstep(.36,.47,y)):y<-.88?lerp(.1,.07,sstep(-.88,-.95,y)):.1,sp=(x,y)=>-(.022+.085*(1-Math.abs(x)/.1)*Math.exp(-(((y+.42)/.42)**2)));
+  const nf=Math.round(n*.26),nb=Math.round(n*.2),ne=Math.round(n*.2),nh=Math.round(n*.2),nx=n-nf-nb-ne-nh;
+  for(let i=0;i<nf;i++){const y=-.95+rnd()*1.42,w=bw(y),x=(rnd()*2-1)*w;P.push([x,y,0,(y>-.2&&y<-.02)?0:4])}
+  for(let i=0;i<nb;i++){const y=-.95+rnd()*1.42,w=bw(y),x=(rnd()*2-1)*w;P.push([x,y,sp(x,y),4])}
+  for(let i=0;i<ne;i++){const y=-.95+(i/ne)*1.42,w=bw(y),sd=i%2?1:-1,bk=i%4<2;P.push([sd*w,y,bk?sp(sd*w,y):0,1])}
+  for(let i=0;i<nh;i++){const y=.47+rnd()*.53,a=rnd()*Math.PI*2,ringy=Math.floor((y-.47)/.045)%2===0;P.push([Math.cos(a)*.036,y,Math.sin(a)*.036-.02,ringy?0:3])}
+  for(let i=0;i<nx;i++){const t=i/nx;if(t<.5){const y=-.95+t*2*1.42;P.push([0,y,sp(0,y),1])}else{const x=(t-.5)*4-1;P.push([x*.085,-.95,sp(x*.085,-.95)*rnd(),1])}}
+  return P}
+const tfm=(pts,sc,rz,ry,tx,ty,tz)=>{const cz=Math.cos(rz),sz=Math.sin(rz),cy=Math.cos(ry),sy=Math.sin(ry);return pts.map(p=>{const x0=p[0]*cy+p[2]*sy,z0=-p[0]*sy+p[2]*cy,x1=x0*cz-p[1]*sz,y1=x0*sz+p[1]*cz;return[x1*sc+tx,y1*sc+ty,z0*sc+tz,p[3]]})};
+const SH={};
+SH.stars=(()=>{const P=[];for(let i=0;i<N;i++)P.push([(rnd()-.5)*4.6,(rnd()-.5)*2.8,(rnd()-.5)*3,i%9===0?1:i%5===0?0:2]);return build(P)})();
+SH.ball=(()=>{const P=[];sph(P,.8,F(.7),()=>4);for(const sx of[-.075,-.03,.03,.075])ring(P,0,0,0,1,0,0);for(const sx of[-.085,-.04,0,.04,.085]){const r=Math.sqrt(.8*.8-sx*sx)*1.012;for(let i=0;i<F(.06);i++){const a=i/F(.06)*Math.PI*2;P.push([sx,Math.cos(a)*r,Math.sin(a)*r,1])}}return build(P)})();
+function seamBall(body,seam,curves){const P=[];sph(P,.8,F(.62),()=>body);curves(P,seam);return build(P)}
+SH.basketball=seamBall(4,1,(P,c)=>{const n=F(.095);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,R=.81;P.push([Math.cos(a)*R,0,Math.sin(a)*R,c]);P.push([0,Math.cos(a)*R,Math.sin(a)*R,c]);for(const s of[-1,1]){const x=s*.5,r=Math.sqrt(R*R-x*x);P.push([x,Math.cos(a)*r,Math.sin(a)*r,c])}}});
+SH.nflball=(()=>{const P=[],A=1.05,B=.5;for(let i=0;i<F(.62);i++){const u=Math.acos(1-2*rnd()),a=rnd()*Math.PI*2,r=B*Math.sin(u);P.push([A*Math.cos(u),Math.cos(a)*r,Math.sin(a)*r,4])}
+  for(let i=0;i<F(.08);i++){const x=-.32+.64*i/F(.08),r=B*Math.sqrt(Math.max(0,1-(x/A)**2));P.push([x,r+.01,0,1])}
+  for(let k=0;k<8;k++){const x=-.28+k*.08,r=B*Math.sqrt(1-(x/A)**2);for(let j=0;j<F(.006);j++){const z=-.07+.14*j/F(.006),y=Math.sqrt(Math.max(0,r*r-z*z));P.push([x,y+.01,z,1])}}
+  for(const sx of[-1,1])for(let i=0;i<F(.05);i++){const a=i/F(.05)*Math.PI*2,x=sx*.72,r=B*Math.sqrt(1-(x/A)**2);P.push([x,Math.cos(a)*r,Math.sin(a)*r,1])}return build(P)})();
+SH.baseball=seamBall(2,4,(P,c)=>{const n=F(.38),al=.42,R=.815;for(let i=0;i<n;i++){const t=i/n*Math.PI*4,th=Math.PI/2-(Math.PI/2-al)*Math.cos(t),ph=t/2+al*Math.sin(2*t)*.9;P.push([Math.sin(th)*Math.cos(ph)*R,Math.cos(th)*R,Math.sin(th)*Math.sin(ph)*R,c])}});
+SH.puck=(()=>{const P=[],R=.78,H=.17;for(let i=0;i<F(.5);i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*R;P.push([Math.cos(a)*r,rnd()>.5?H:-H,Math.sin(a)*r,2])}for(let i=0;i<F(.26);i++){const a=rnd()*Math.PI*2;P.push([Math.cos(a)*R,(rnd()-.5)*2*H,Math.sin(a)*R,3])}ring(P,0,H,0,R,F(.12),0);ring(P,0,-H,0,R,F(.12),0);return build(P)})();
+SH.network=(()=>{const P=[],Ls=[4,6,7,6,3],nodes=[];Ls.forEach((n,l)=>{const col=[];for(let k=0;k<n;k++)col.push([-1+l*.5,(k-(n-1)/2)*.3,(rnd()-.5)*.5]);nodes.push(col)});nodes.forEach(col=>col.forEach(nd=>{for(let i=0;i<F(.011);i++)P.push([nd[0]+(rnd()-.5)*.05,nd[1]+(rnd()-.5)*.05,nd[2]+(rnd()-.5)*.05,1])}));const rest=N-P.length;for(let i=0;i<rest;i++){const l=Math.floor(rnd()*4),a=nodes[l][Math.floor(rnd()*nodes[l].length)],b=nodes[l+1][Math.floor(rnd()*nodes[l+1].length)],t=rnd();P.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t),i%4===0?3:0])}return build(P)})();
+SH.stadium=(()=>{const P=[];for(let k=0;k<9;k++){const r=.62+k*.085,y=-.3+k*.075;ring(P,0,y,0,r,F(.085),k<5?0:3,0,Math.PI*2,.72)}ring(P,0,.42,0,1.36,F(.1),1,0,Math.PI*2,.72);for(let i=0;i<F(.1);i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.52;P.push([Math.cos(a)*r,-.34,Math.sin(a)*r*.72,2])}ln(P,[-.02,-.34,-.1],[-.02,-.34,.1],12,4);ln(P,[.02,-.34,-.1],[.02,-.34,.1],12,4);return build(P)})();
+SH.pitch=(()=>{const P=[],y=-.32,w=.085,L=.8;ln(P,[-w,y,-L],[-w,y,L],F(.11),1);ln(P,[w,y,-L],[w,y,L],F(.11),1);for(const z of[-L,L,-L+.1,L-.1])ln(P,[-w*1.6,y,z],[w*1.6,y,z],F(.022),1);for(const z of[-L,L])for(const x of[-.022,0,.022])ln(P,[x,y,z],[x,y+.16,z],F(.014),2);arc3(P,[.03,y+.5,-L],[.01,y,.25],.02,F(.1),4);arc3(P,[.01,y,.25],[0,y+.12,L],.07,F(.06),4);ring(P,0,y,0,1.25,F(.17),0);for(let i=0;i<F(.05);i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*1.2;P.push([Math.cos(a)*r,y-.01,Math.sin(a)*r,2])}tfm(batPts(F(.09)),.3,-.22,1.2,.16,y+.29,L-.12).forEach(q=>P.push(q));return build(P)})();
+SH.curve=(()=>{const P=[],f=s=>-.12-.34*Math.exp(-(((s-.36)/.13)**2))+.78*sstep(.42,1,s);ln(P,[-1,-.62,0],[1,-.62,0],F(.07),2);ln(P,[-1,-.62,0],[-1,.75,0],F(.05),2);for(let i=0;i<F(.22);i++){const s=i/F(.22);P.push([-1+2*s,f(s),0,0])}for(let i=0;i<F(.52);i++){const s=rnd();P.push([-1+2*s,f(s)+(rnd()-.5)*.26,(rnd()-.5)*.5,i%3?2:3])}for(let i=0;i<F(.05);i++)P.push([-1+2*.36+(rnd()-.5)*.05,f(.36)+(rnd()-.5)*.05,(rnd()-.5)*.05,4]);for(let k=1;k<5;k++)ln(P,[-1,-.62+k*.27,0],[1,-.62+k*.27,0],F(.018),3);return build(P)})();
+SH.globe=(()=>{const P=[],R=.82,ll=(la,lo,r=R)=>{la*=Math.PI/180;lo*=Math.PI/180;return[Math.cos(la)*Math.cos(lo)*r,Math.sin(la)*r,Math.cos(la)*Math.sin(lo)*r]};for(let la=-70;la<=70;la+=20)for(let i=0;i<F(.045);i++)P.push([...ll(la,i/F(.045)*360),la%40?3:0]);for(let lo=0;lo<360;lo+=30)for(let i=0;i<F(.022);i++)P.push([...ll(-80+i/F(.022)*160,lo),3]);const A=ll(13.08,80.27),B=ll(42.36,-71.06);for(const m of[A,B])for(let i=0;i<F(.025);i++)P.push([m[0]+(rnd()-.5)*.06,m[1]+(rnd()-.5)*.06,m[2]+(rnd()-.5)*.06,4]);for(let i=0;i<F(.12);i++){const t=i/F(.12),v=[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)],m=Math.hypot(...v),e=(R*(1+.38*Math.sin(Math.PI*t)))/m;P.push([v[0]*e,v[1]*e,v[2]*e,1])}return build(P)})();
+SH.court=(()=>{const P=[],y=-.3,u=.032,bz=-.75,hz=bz+5.25*u,q=(x,z)=>[x*u,y,bz+z*u];ln(P,q(-25,0),q(25,0),F(.07),1);ln(P,q(-25,0),q(-25,47),F(.06),1);ln(P,q(25,0),q(25,47),F(.06),1);ln(P,q(-25,47),q(25,47),F(.07),1);ln(P,q(-8,0),q(-8,19),F(.035),0);ln(P,q(8,0),q(8,19),F(.035),0);ln(P,q(-8,19),q(8,19),F(.03),0);ring(P,0,y,bz+19*u,6*u,F(.045),0);const a=Math.acos(22/23.75);ring(P,0,y,hz,23.75*u,F(.14),1,a,Math.PI-a);ln(P,q(-22,0),q(-22,5.25+23.75*Math.sin(a)),F(.025),1);ln(P,q(22,0),q(22,5.25+23.75*Math.sin(a)),F(.025),1);ring(P,0,y+.32,hz,.75*u*2.2,F(.03),4);ring(P,0,y,bz+47*u,6*u,F(.03),0,Math.PI,Math.PI*2);for(const s of[[-18,20],[14,24],[1,27],[-23,3]])arc3(P,[s[0]*u,y+.2,bz+s[1]*u],[0,y+.32,hz],.34,F(.05),4);return build(P)})();
+SH.helix=(()=>{const P=[];for(let i=0;i<F(.36);i++){const t=i/F(.36),a=t*Math.PI*5,yy=-1.05+t*2.1;P.push([Math.cos(a)*.34,yy,Math.sin(a)*.34,0]);P.push([Math.cos(a+Math.PI)*.34,yy,Math.sin(a+Math.PI)*.34,3])}for(let k=0;k<22;k++){const t=k/21,a=t*Math.PI*5,yy=-1.05+t*2.1;ln(P,[Math.cos(a)*.34,yy,Math.sin(a)*.34],[-Math.cos(a)*.34,yy,-Math.sin(a)*.34],F(.012),k%5===0?4:2)}return build(P)})();
+SH.orbits=(()=>{const P=[];for(let i=0;i<F(.08);i++)P.push([(rnd()-.5)*.14,(rnd()-.5)*.14,(rnd()-.5)*.14,1]);for(let k=0;k<6;k++){const r=.34+k*.15,tx=(k*.37)%1.1-.4,n=F(.12);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;P.push([x,z*Math.sin(tx),z*Math.cos(tx),k%2?3:0])}const a0=k*1.9,x=Math.cos(a0)*r,z=Math.sin(a0)*r;for(let i=0;i<F(.03);i++)P.push([x+(rnd()-.5)*.07,z*Math.sin(tx)+(rnd()-.5)*.07,z*Math.cos(tx)+(rnd()-.5)*.07,k===4?4:1])}return build(P)})();
+SH.grid=(()=>{const P=[],m=Math.round(Math.sqrt(N));for(let i=0;i<m;i++)for(let j=0;j<m;j++){const x=-1.5+3*i/(m-1),z=-1.5+3*j/(m-1);P.push([x,-.35+.16*Math.sin(x*3)*Math.cos(z*3),z,(i%6===0||j%6===0)?0:3])}return build(P)})();
+SH.frames=(()=>{const P=[],bx=[[-.7,-.1,.4,.7,-.2],[.05,-.35,.36,.62,.15],[.55,.05,.3,.55,-.35],[-.25,.3,.26,.4,.4]];bx.forEach((b,k)=>{const[x,y,w,hh,z]=b,n=F(.035);ln(P,[x,y,z],[x+w,y,z],n,0);ln(P,[x,y+hh,z],[x+w,y+hh,z],n,0);ln(P,[x,y,z],[x,y+hh,z],n,0);ln(P,[x+w,y,z],[x+w,y+hh,z],n,0);for(let i=0;i<F(.035);i++){const t=i/F(.035);P.push([x+w/2-t*.7,y+.08+Math.sin(t*5+k)*.08,z,4])}for(let i=0;i<F(.02);i++)P.push([x+w/2+(rnd()-.5)*.1,y+hh*.55+(rnd()-.5)*.3,z,1])});for(let i=0;i<F(.12);i++)P.push([(rnd()-.5)*2.4,-.5,(rnd()-.5)*1.4,3]);return build(P)})();
+SH.tunnel=(()=>{const P=[];for(let k=0;k<13;k++){const z=-1.7+k*.24;ring(P,0,0,0,0,0,0);const n=F(.055);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+k*.2;P.push([Math.cos(a)*.86,Math.sin(a)*.86,z,k%3===0?0:3])}}for(let i=0;i<F(.2);i++){const a=Math.floor(rnd()*16)/16*Math.PI*2;P.push([Math.cos(a)*.86,Math.sin(a)*.86,-1.7+rnd()*2.9,2])}for(let i=0;i<F(.08);i++){const a=rnd()*Math.PI*2,r=rnd()*.16;P.push([Math.cos(a)*r,Math.sin(a)*r,-1.8,1])}return build(P)})();
+
+SH.batball=(()=>{let P=tfm(batPts(F(.66)),.98,-.5,.35,-.12,0,0);const B=[];sph(B,.13,F(.14),(p)=>Math.abs(p[0])<.02?1:4);P=P.concat(B.map(p=>[p[0]+.5,p[1]-.3,p[2]+.28,p[3]]));
+  for(let i=0;i<F(.1);i++){const t=i/F(.1);P.push([.5+t*.75,-.3+t*.62-t*t*.18,.28+t*.25,i%3?0:1])}
+  for(let i=0;i<F(.1);i++){const a=-1.9+i/F(.1)*1.5;P.push([-.12+Math.cos(a)*1.02,Math.sin(a)*1.02*.9+.1,.34,3])}return build(P)})();
+SH.bats=(()=>{let P=tfm(batPts(F(.4)),.92,.56,.2,0,.02,-.06).concat(tfm(batPts(F(.4)),.92,-.56,-.2,0,.02,.06));const B=[];sph(B,.14,F(.14),(p)=>Math.abs(p[0])<.022?1:4);P=P.concat(B.map(p=>[p[0],p[1]-.52,p[2]+.1,p[3]]));
+  ring(P,0,0,0,0,0,0);for(let i=0;i<F(.06);i++){const a=i/F(.06)*Math.PI*2;P.push([Math.cos(a)*1.08,Math.sin(a)*1.08,-.1,3])}return build(P)})();
+
+/* story shapes (Sembiyan, 11 Dec 2026): every shape is a beat of Hemi's story */
+function textPts(str,fs,n,cols){const o=document.createElement('canvas'),w=1400,h=420;o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='400 '+fs+'px Anton,Impact,"Arial Black",sans-serif';g.fillText(str,w/2,h/2);
+  const d=g.getImageData(0,0,w,h).data,pts=[];for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3)if(d[(y*w+x)*4+3]>140)pts.push([x,y]);const P=[];
+  for(let i=0;i<n;i++){const q=pts[Math.floor(rnd()*pts.length)]||[w/2,h/2];P.push([(q[0]-w/2)/w*2.6,-(q[1]-h/2)/w*2.6,(rnd()-.5)*.12,cols(q,i)])}return P}
+SH.hemi=build(textPts('HEMI',300,N,(q,i)=>i%7===0?4:i%3===0?1:0));
+SH.nets=(()=>{const P=[],y=-.34,w=.09,L=.82;
+  ln(P,[-w,y,-L],[-w,y,L],F(.06),1);ln(P,[w,y,-L],[w,y,L],F(.06),1);for(const z of[-L,L])ln(P,[-w*1.7,y,z],[w*1.7,y,z],F(.02),1);
+  for(const z of[-L,L])for(const x of[-.024,0,.024])ln(P,[x,y,z],[x,y+.17,z],F(.012),2);
+  // the net: a tunnel of mesh over the pitch
+  for(let k=0;k<=16;k++){const z=-L+k*(2*L/16);for(let i=0;i<F(.018);i++){const a=Math.PI*i/(F(.018)-1);P.push([Math.cos(a)*.42,y+Math.sin(a)*.5,z,3])}}
+  for(let s=0;s<=10;s++){const a=Math.PI*s/10;ln(P,[Math.cos(a)*.42,y+Math.sin(a)*.5,-L],[Math.cos(a)*.42,y+Math.sin(a)*.5,L],F(.012),3)}
+  // floodlight towers and their glow
+  for(const sx of[-1.1,1.1]){ln(P,[sx,y,-.2],[sx,.85,-.2],F(.02),2);for(let i=0;i<F(.035);i++)P.push([sx+(rnd()-.5)*.16,.9+(rnd()-.5)*.08,-.2+(rnd()-.5)*.05,4])}
+  // a ball on its way down the pitch
+  arc3(P,[.02,y+.55,-L],[.01,y,.3],.03,F(.07),4);return build(P)})();
+SH.wagon=(()=>{const P=[],y=-.3,R=1.02;ring(P,0,y,0,R,F(.14),3,0,Math.PI*2,.62);ring(P,0,y,0,R*.48,F(.07),3,0,Math.PI*2,.62);
+  // shots radiating from the crease: off side heavier
+  const shots=[[-.3,.95],[-.55,.9],[-.8,.7],[-1.1,.85],[-1.4,.6],[.2,.8],[.5,.95],[.9,.55],[1.3,.75],[2.2,.5],[2.6,.7],[-2.0,.45],[2.9,.35],[-2.6,.4]];
+  shots.forEach(([a,l],k)=>ln(P,[0,y,0],[Math.cos(a)*R*l,y,Math.sin(a)*R*l*.62],F(.024),k<5?0:1));
+  // heat map on the pitch: where the ball pitched; the flaw zone glows
+  for(let i=0;i<F(.2);i++){const z=-.1+Math.pow(rnd(),.7)*.5,x=(rnd()-.5)*.16;P.push([x,y+.004,z*.62,i%4===0?4:2])}
+  for(let i=0;i<F(.1);i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.07;P.push([.03+Math.cos(a)*r,y+.006,.12+Math.sin(a)*r*.62,4])}
+  // the batter's balance line, from back foot to front foot
+  ln(P,[-.05,y,-.05],[.06,y+.5,.02],F(.05),0);return build(P)})();
+
+let interestShape='batball';
+const shapeOf=(n)=>SH[n==='@interest'?interestShape:n]||SH.stars;
+const cur=new Float32Array(N*3),vel=new Float32Array(N*3),sx=new Float32Array(N),sy=new Float32Array(N),ss=new Float32Array(N),sa=new Float32Array(N),ccol=new Uint8Array(N);
+cur.set(SH.stars.pos);
+function uResize(){DPR=Math.min(window.devicePixelRatio||1,SMALL?1.5:2);W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR}
+window.addEventListener('resize',uResize);uResize();
+window.addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
+function universe(now){
+  const t=now/1000;let A,B,w,cfgA,cfgB;
+  if(intro.on){const el=(now-intro.t0)/1000;const cA={ox:0,s:.72+Math.min(.3,el*.05),tilt:.3,a:1};
+    if(intro.exit){const e=(now-intro.exit)/1100;A=SH.hemi;B=shapeOf(secs[0].shape);w=sstep(0,.7,e);cfgA=cfgB=cA;if(e>=1.25){intro.on=false}}
+    else{A=SH.stars;B=SH.hemi;w=sstep(1.1,3,el);cfgA=cfgB=cA}}
+  if(!intro.on){us+=(u-us)*.14;if(Math.abs(u-us)<.0004)us=u;const i=Math.min(secs.length-2,Math.floor(us)),f=clamp(us-i,0,1);cfgA=secs[i];cfgB=secs[i+1];A=shapeOf(cfgA.shape);B=shapeOf(cfgB.shape);w=sstep(.38,.92,f);if(us>=secs.length-1){w=1}}
+  const ox=lerp(cfgA.ox,cfgB.ox,w)*(SMALL?0:1),sc=lerp(cfgA.s,cfgB.s,w),tilt=lerp(cfgA.tilt,cfgB.tilt,w),al=lerp(cfgA.a,cfgB.a,w)*(SMALL&&!intro.on?.85:1);
+  if(al<.08&&!intro.on){cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';return}
+  cmx+=(mx-cmx)*.05;cmy+=(my-cmy)*.05;
+  const ry=(RM?.6:t*.16)+cmx*.7,rx=tilt+cmy*.3,cyR=Math.cos(ry),syR=Math.sin(ry),cxR=Math.cos(rx),sxR=Math.sin(rx);
+  const k=4*w*(1-w),pa=A.pos,pb=B.pos,SH_=SMALL&&!intro.on&&H<760,unit=Math.min(W,H)*(SMALL?(SH_?(W>H?.30:.36):.40):.36)*sc,ccx=W*(.5+ox),ccy=H*(SMALL&&!intro.on?(SH_?(W>H?.2:.22):.25):.5);
+  for(let i=0;i<N;i++){const j=i*3;let tx=pa[j]+(pb[j]-pa[j])*w,ty=pa[j+1]+(pb[j+1]-pa[j+1])*w,tz=pa[j+2]+(pb[j+2]-pa[j+2])*w;
+    if(k>.01){tx+=Math.sin(i*12.9898+t*1.7)*k*.5;ty+=Math.cos(i*78.233+t*1.3)*k*.5;tz+=Math.sin(i*37.719+t*1.1)*k*.5}
+    tx+=Math.sin(t*.8+i)*.004;ty+=Math.cos(t*.7+i*1.3)*.004;
+    vel[j]=(vel[j]+(tx-cur[j])*.05)*.84;vel[j+1]=(vel[j+1]+(ty-cur[j+1])*.05)*.84;vel[j+2]=(vel[j+2]+(tz-cur[j+2])*.05)*.84;
+    cur[j]+=vel[j];cur[j+1]+=vel[j+1];cur[j+2]+=vel[j+2];
+    const x=cur[j],y=cur[j+1],z=cur[j+2],x1=x*cyR-z*syR,z1=x*syR+z*cyR,y1=y*cxR-z1*sxR,z2=y*sxR+z1*cxR,pz=z2+3.4,p=3.4/pz;
+    sx[i]=ccx+x1*unit*p;sy[i]=ccy-y1*unit*p;ss[i]=Math.max(.7,p*p*1.5);sa[i]=clamp(.95-(z2+1)*.3,.18,1)*al;ccol[i]=w<.5?A.col[i]:B.col[i]}
+  hudShape=intro.on?'hemi':((w<.5?cfgA:cfgB).shape||'').replace('@interest',interestShape);
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';
+  const g=cx.createRadialGradient(ccx,ccy,0,ccx,ccy,unit*1.5);g.addColorStop(0,'rgba(255,61,127,'+(.075*al)+')');g.addColorStop(.5,'rgba(46,196,182,'+(.03*al)+')');g.addColorStop(1,'rgba(18,6,15,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  for(let c=0;c<5;c++){cx.fillStyle=PAL[c];for(let i=0;i<N;i++){if(ccol[i]!==c)continue;const s=ss[i];cx.globalAlpha=sa[i];cx.fillRect(sx[i]-s/2,sy[i]-s/2,s,s)}}
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+}
+
 
 /* ===================== the shot: scroll-driven interlude ===================== */
 (function(){const sec=document.getElementById('shot');if(!sec)return;const c=$('#shotcv'),x=c.getContext('2d'),cap=$('#shotcap'),hint=$('#shothint');
@@ -1564,6 +1676,7 @@ function loop(now){
   const rec=document.body.classList.contains('rec');
   if(vis.work&&!rec)guard('preview',()=>{const[x,w,hh]=fit(pvC);(VIZ[pSel.viz]||VIZ.cv)(x,w,hh,now/1000,pvP);const q=(now-pSw)/550;if(q<1){const g=x.createLinearGradient(w*q-90,0,w*q+10,0);g.addColorStop(0,'rgba(255,61,127,0)');g.addColorStop(1,'rgba(255,61,127,'+(.5*(1-q))+')');x.fillStyle=g;x.fillRect(w*q-90,0,100,hh);x.fillStyle='rgba(18,6,15,'+(.85*(1-q))+')';x.fillRect(w*q+10,0,w,hh)}},$('.holo'));
   if(vis.lab&&!rec)guard('lab-'+labTab,()=>drawLab(now),labS);
+  if(fx&&!rec&&!document.hidden)guard('universe',()=>{if(RM){if(loop.still!==active){loop.still=active;us=u;for(let k=0;k<40;k++)universe(now+k*16)}}else universe(now)});
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
