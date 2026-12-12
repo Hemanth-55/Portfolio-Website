@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-12 (early): HQ moves to a New York rooftop (commit cb92a3c, live)
+- Done: procedural Manhattan, sunset sky, weather roof from Open-Meteo, camera held on the office, wood/brass interior, suites for Hemi/Tamil/Kundavai, jointed people in outfits with a pendulum walk, Raman the physicist. Details in website-docs/12.
+- Next: Hemi's feedback from a real phone; tune city density if it stutters.
+
 ## 2026-12-11 (night): HQ office life (branch feat/office-life)
 - Break wing with café, rest corner (massage chairs), meeting cubicles, arcade (Benny's Banana Quest, Neon Nova) and a console game room on leather chesterfields. Agents walk on an aisle graph and take breaks; Tour = all-hands in the war room led by Tamil, then a guided visit of each zone. Nolan and Sembiyan get desks (45 people).
 - Checked in a headless WebGL harness at laptop and phone sizes; 0 page errors. Docs: website-docs/12.
