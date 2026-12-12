@@ -3,7 +3,7 @@
 ## 2026-12-11 (night): HQ office life (branch feat/office-life)
 - Break wing with café, rest corner (massage chairs), meeting cubicles, arcade (Benny's Banana Quest, Neon Nova) and a console game room on leather chesterfields. Agents walk on an aisle graph and take breaks; Tour = all-hands in the war room led by Tamil, then a guided visit of each zone. Nolan and Sembiyan get desks (45 people).
 - Checked in a headless WebGL harness at laptop and phone sizes; 0 page errors. Docs: website-docs/12.
-- Waiting on Hemi's yes to go live (he asked to hold updates). Built on top of the Story world main (aee6be6).
+- Live on Hemi's yes (before a meeting). Then Hoyte's drone camera: curved flights, hover drift, banking, cinema bars (feat/office-drone).
 
 ## 2026-12-10 (night): The story in three acts (branch feat/story-acts)
 - Ask: rewrite the whole site's narrative around what Hemi is building now (Cric Secrets), told like a Christopher Nolan film but professional, still opening on "athlete turned analyst", then the résumé (education, experience, projects, skills) connected to the story. Keep colours and entrance; remove background motion that doesn't fit the story.

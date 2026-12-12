@@ -24,3 +24,11 @@ When a visitor presses **Tour**, every employee gathers for a meeting in the cen
 ## Not done
 - The two games are private Claude artifacts, so visitors can't play them from the site yet. The cabinets show them; hosting the games on the site is a separate step if Hemi wants it.
 - Not live: Hemi asked to hold updates; this waits on his yes. To ship: fast-forward main to feat/office-life.
+
+## Later the same night: Hoyte's drone camera (branch feat/office-drone)
+- Hemi rehired Hoyte (Director of Photography) and asked for the tour to fly like a drone with strong transitions, live before a meeting.
+- Every tour move now flies a curve instead of a straight line: it rises, sweeps sideways and settles (quadratic Bézier through a lifted midpoint), on a smootherstep ease so it starts and stops softly. The eye leads the body: the camera turns to the next spot slightly before it arrives.
+- The opening is a drone launch: up over the office and down into the war room, then a slow orbit while everyone walks in. At each stop the camera keeps drifting in a slow orbit, like a hovering drone. The frame banks a few degrees into turns.
+- Cinema bars slide in while the tour runs, and a soft vignette appears only at top speed.
+- Reduced motion: no flight, the camera cuts.
+- Checked in the headless harness at 960×600 and 390×844, mid-flight and settled frames: no page errors.
