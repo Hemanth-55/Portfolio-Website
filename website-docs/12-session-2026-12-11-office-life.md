@@ -32,3 +32,16 @@ When a visitor presses **Tour**, every employee gathers for a meeting in the cen
 - Cinema bars slide in while the tour runs, and a soft vignette appears only at top speed.
 - Reduced motion: no flight, the camera cuts.
 - Checked in the headless harness at 960×600 and 390×844, mid-flight and settled frames: no page errors.
+
+## Round 3 (12 Dec 2026, early morning ET): the office moves to a New York rooftop
+
+Hemi asked for the same office on a high-rise roof in New York at sunset, a roof that opens and closes with the weather, a camera that stays on the office, a lavish vintage interior, suites for him, Tamil and Kundavai, people with arms, legs, clothes and a human walk, and a physicist on staff. Live as commit cb92a3c.
+
+- **City:** procedural Manhattan grid built in code (no map data downloaded): long avenues, short streets, rivers, a park, lower New Jersey skyline, three generic landmark towers (Art Deco spire, supertall, pencil tower). Lit windows come from a shader, so it costs one instanced draw. Buildings near our tower are capped below the roof so the view stays open. Phones get a smaller radius.
+- **Sky and weather:** sunset dome shader. Every 15 minutes the page asks Open-Meteo (free, no key) for the current weather at New York. Rain, snow, strong wind or under 50°F close the roof; otherwise it stays open. The roof is two glass panels on a critically damped spring. Rain and snow fall at terminal speed and stop at the glass when it is shut. A chip shows the weather and lets visitors open or close the roof.
+- **Camera:** pan is off, the target is held inside the office, zoom out stops at 80 m except during the tour, so the orbit is 360° around the office.
+- **Interior:** herringbone walnut parquet, red and blue rugs, bookshelves, brass rails and mullions, glass balustrade, banker's lamps on every desk, a brass chandelier over the war room. Lights warm up during the tour.
+- **Suites:** Kundavai, Tamil and Hemi each get a glass-fronted room with a desk, chesterfield loveseat, rug and brass name plaque. New tour stop: "Leadership suites".
+- **People:** jointed figures (hips, knees, spine, shoulders, elbows, hands, head) dressed by department: suits, lab coats, sweaters, vests, blazers, hoodies. Walking uses an inverted-pendulum gait with counter-swinging arms; they sit, type, sip, play the arcade, and lean back in massage chairs.
+- **Staff:** Raman (Chief Scientist, Sports Physics) joins the lab; Hoyte is back with ops. 47 people.
+- **Checked:** headless WebGL harness, full tour at 1280x800 and 390x844, all 47 gather and disperse, no new errors.
