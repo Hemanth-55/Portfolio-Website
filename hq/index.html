@@ -77,6 +77,10 @@ header>*{pointer-events:auto}
 #lb{position:fixed;inset:0;z-index:4;pointer-events:none}#lb::before,#lb::after{content:'';position:absolute;left:0;right:0;height:0;background:#07020A;transition:height .9s var(--eo)}#lb::before{top:0}#lb::after{bottom:0}body.cine #lb::before,body.cine #lb::after{height:7vh}
 #speed{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(7,2,10,.85) 100%)}
 @media (max-width:820px){body.cine #lb::before,body.cine #lb::after{height:4.5vh}}
+#fade{position:fixed;inset:0;z-index:6;pointer-events:none;background:#07020A;opacity:0;transition:opacity .36s ease}#fade.on{opacity:1}
+.wx{display:flex;align-items:center;gap:10px;margin-top:10px;width:max-content;max-width:100%;padding:5px 5px 5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(18,6,15,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:10px;color:#EFD3CF}
+.wx button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;cursor:pointer}.wx button:hover{border-color:var(--gold)}
+@media (max-width:820px){.wx{font-size:9px;padding:4px 4px 4px 10px}.wx button{padding:5px 8px;font-size:9px}}
 #tour[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;color:var(--mute);pointer-events:none;transition:opacity .6s}
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--night);transition:opacity .8s}
@@ -101,13 +105,14 @@ header>*{pointer-events:auto}
 <div id="loading" aria-hidden="true"><div>CRIC SECRETS HQ</div></div>
 <canvas id="gl" aria-label="3D office of Cric Secrets: AI agents working at their desks. Use the staff directory to visit each agent." role="img"></canvas>
 <div id="labels" aria-hidden="true"></div>
-<div id="speed" aria-hidden="true"></div><div id="lb" aria-hidden="true"></div>
+<div id="speed" aria-hidden="true"></div><div id="fade" aria-hidden="true"></div><div id="lb" aria-hidden="true"></div>
 
 <header>
   <div class="brand">
     <h1>Cric Secrets <span>HQ</span></h1>
-    <p>A cricket decision-intelligence company I'm building, run by a team of AI agents. First question: chasing 20 off 6, who should walk out next?</p>
+    <p>A cricket decision-intelligence company I'm building, run by a team of AI agents, on a New York rooftop. First question: chasing 20 off 6, who should walk out next?</p>
     <div class="wip mono"><i></i>Work in progress · built in the open</div>
+    <div class="wx mono" id="wx"><span id="wxt">New York</span><button id="roofbtn" type="button">Close roof</button></div>
   </div>
   <div class="acts"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Data App</a><button class="btn" id="tour" type="button" aria-pressed="false" aria-label="Tour the office: the team gathers for an all-hands, then you visit every corner">Tour</button><button class="btn" id="warroom" type="button">War room</button><a class="btn pri ops" id="ops" href="/hq/office/" aria-label="Go down to the ops floor: give the agents a job and watch them work">Ops floor ↓</a></div>
 </header>
@@ -115,7 +120,7 @@ header>*{pointer-events:auto}
 <nav id="dir" aria-label="Staff directory"><h2><span id="dirh">Staff directory</span></h2><ul id="dirl"></ul></nav>
 
 <aside id="panel" aria-live="polite" aria-label="Agent details"><button class="x" id="px" type="button" aria-label="Close">×</button><div id="pbody"></div></aside>
-<div id="hint" class="mono">Drag to look around · click anyone to meet them · Tour for the all-hands</div>
+<div id="hint" class="mono">Drag to look around 360° · click anyone to meet them · Tour for the all-hands</div>
 <div id="cap" role="status" aria-live="polite"><div class="k"><i></i><span id="capk"></span></div><p id="capt"></p><div class="pr" id="capr" aria-hidden="true"></div></div>
 <div id="nogl" role="alert"><div><p style="font-size:18px;margin-bottom:14px">Your browser can't show the 3D office.</p><a class="btn pri" href="/#work">Back to the portfolio</a></div></div>
 
@@ -162,6 +167,7 @@ const AGENTS = [
   {"id": "nakkeerar", "name": "Nakkeerar", "role": "Red Team", "d": "proof", "walker": true, "job": "Attacks every number, model and pitch before it leaves the building.", "owns": "Whether a claim can go public", "lore": "The Sangam poet who told even Shiva that a fault is a fault, third eye or not.", "now": "Flagged that the next-batter model sometimes picked tail-enders. A role guard now blocks weak picks."},
   {"id": "nedunjeliyan", "name": "Nedunjeliyan I", "role": "Model Monitor", "d": "proof", "job": "Re-tests live models every week on fresh data and raises the alarm when they drift.", "owns": "When a live model is pulled back", "lore": "The Pandya king of the Silappatikaram who owned his wrong verdict the moment he saw it.", "now": "Runs the Sunday re-test on fresh match data."},
   {"id": "seethalai", "name": "Seethalai Sathanar", "role": "Model Testing", "d": "proof", "job": "Tests every model before it reaches the app: does it answer its question, safely and well?", "owns": "Whether a model passes testing", "lore": "The poet said to strike his own head whenever he heard a faulty verse.", "now": "Writing a test checklist for each model family."},
+  {"id": "raman", "name": "Raman", "role": "Chief Scientist, Sports Physics", "d": "lab", "job": "Brings research-level physics to every model and every build: ball flight, bat-ball impact, biomechanics, sports science and the motion in this office.", "owns": "Whether a model, a feature or an animation obeys real physics", "lore": "Sir C. V. Raman, the physicist from Tiruchirappalli who won the 1930 Nobel Prize for discovering how light scatters.", "now": "Gave this office real physics: a pendulum walk for everyone and a spring-damped roof that follows New York's weather."},
   {"id": "murugan", "name": "Murugan", "role": "Head of the Model Factory", "d": "factory", "head": true, "job": "Commands the factory that packages tested models for sale in the Sports Data App.", "owns": "Which models get packaged next", "lore": "The Tamil god of youth, wisdom and victory, commander of the celestial army, carrying the Vel.", "now": "80 model cards written; 2 verified, 3 in beta."},
   {"id": "mayan", "name": "Mayan", "role": "Model Packager", "d": "factory", "job": "Packages each model with its model card: question, inputs, method, data and proof plan.", "owns": "A model's card", "lore": "The master architect of Tamil tradition, credited with the Mayamatam treatise on building.", "now": "Filling the Wave 1 shelf, one sport at a time."},
   {"id": "kaniyan", "name": "Kaniyan Poongundranar", "role": "Connectors & MCP", "d": "factory", "job": "Connects models to the world: our MCP connector, websites and AI assistants.", "owns": "How a model connects", "lore": "The poet of \"Yadhum oore yavarum kelir\": every town is our town, everyone our kin.", "now": "Runs the custom MCP connector at hemi5.vercel.app/api/mcp."},
@@ -184,6 +190,7 @@ const AGENTS = [
   {"id": "manuneedhi", "name": "Manu Needhi Chola", "role": "Finance & Legal", "d": "ops", "job": "Pricing, costs, licences, the patent file and contract checklists. Flags when a real lawyer is needed.", "owns": "Costs, licences and legal readiness", "lore": "The legendary Chola king who hung a bell of justice that any subject could ring.", "now": "Patent file ready for the Suffolk law clinic. Running cost: $0 beyond one Claude plan."},
   {"id": "perunthachan", "name": "Perunthachan", "role": "Product Designer", "d": "ops", "job": "Designs every screen so a captain gets it in two seconds. Also built this office.", "owns": "How the product looks and feels", "lore": "The title of the master architects who built the great Chola temples.", "now": "Rebuilt this office for 45 people, with a café, an arcade, a game room and a rest corner."},
   {"id": "nolan", "name": "Nolan", "role": "Experience Director", "d": "ops", "job": "Turns a person, a company or a product into a website people experience like a film: a story with structure, worlds you move through, and a clear outcome at the end.", "owns": "How a website tells its story and how it feels to move through it", "lore": "The film director Christopher Nolan, for stories built in layers, where every level answers the one above it.", "now": "Writing the story for Hemi's portfolio."},
+  {"id": "hoyte", "name": "Hoyte", "role": "Director of Photography", "d": "ops", "job": "Decides where the camera is, how it moves and how the frame is lit, so every shot carries the story Nolan wrote.", "owns": "How each shot is framed, lit and moved", "lore": "The cinematographer Hoyte van Hoytema, so Nolan has his cinematographer.", "now": "Flying the tour of this office like a drone."},
   {"id": "sembiyan", "name": "Sembiyan", "role": "Head of Web Design", "d": "ops", "job": "Turns Tamil's facts and Nolan's story into websites that are clear in three seconds and immersive by design.", "owns": "How the website looks, moves and is built", "lore": "Sembiyan Mahadevi, the Chola queen whose temples and bronzes still stand a thousand years later.", "now": "Redesigning Hemi's portfolio with Tamil and Nolan."},
 ];
 
@@ -199,39 +206,70 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.shadowMap.enabled = !SMALL; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const labels = new CSS2DRenderer({ element: $('#labels') }); labels.setSize(innerWidth, innerHeight);
 
-/* the building: the original floor (x -20..20) plus a break wing to the east (x 20..36) */
-const W = 40, D = 28, XMAX = 36, CX = (-W / 2 + XMAX) / 2, FW = XMAX + W / 2;
+/* the building: the original floor (x -20..20) plus a break wing to the east (x 20..36), on the roof of a New York tower */
+const W = 40, D = 28, XMAX = 36, CX = (-W / 2 + XMAX) / 2, FW = XMAX + W / 2, CITY_Y = -186, ROOF_Y = 7.45;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#12060F');
-scene.fog = new THREE.Fog('#12060F', 62, 130);
-const camera = new THREE.PerspectiveCamera(SMALL ? 52 : 38, innerWidth / innerHeight, .1, 260);
+const SKY = { night: { value: 0 }, cloud: { value: 0 }, t: { value: 0 } }, SKYT = { night: 0, cloud: 0 };
+scene.fog = new THREE.Fog('#2A1022', 260, 3600);
+const camera = new THREE.PerspectiveCamera(SMALL ? 52 : 38, innerWidth / innerHeight, .3, 7000);
 const HOME = { tgt: SMALL ? new THREE.Vector3(11, 0, 0) : new THREE.Vector3(8, 0, 1.5) }; HOME.pos = HOME.tgt.clone().add(SMALL ? new THREE.Vector3(26, 50, 34) : new THREE.Vector3(-2, 32, 37));
 camera.position.copy(HOME.pos);
 // Arriving through the portfolio portal: start far out over the city and glide in.
 let FROM_PORTAL = false; try { FROM_PORTAL = sessionStorage.getItem('hq-portal') === '1'; sessionStorage.removeItem('hq-portal') } catch (e) { /* ignore */ }
 if (FROM_PORTAL && !RM) camera.position.copy(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(2.1).add(HOME.tgt).add(new THREE.Vector3(0, 14, 0)));
 const controls = new OrbitControls(camera, canvas);
-controls.target.copy(HOME.tgt); controls.enableDamping = true; controls.dampingFactor = .07;
+controls.target.copy(HOME.tgt); controls.enableDamping = true; controls.dampingFactor = .07; controls.enablePan = false;
 controls.minDistance = 6; controls.maxDistance = 80; controls.maxPolarAngle = 1.32; controls.minPolarAngle = .35;
 controls.autoRotate = !RM; controls.autoRotateSpeed = .3; controls.screenSpacePanning = false;
+// the camera only ever looks at the office: the target stays inside its walls
+const BOUND_MIN = new THREE.Vector3(-W / 2, 0, -D / 2), BOUND_MAX = new THREE.Vector3(XMAX, 4, D / 2);
 
 /* ---------- light: the office at sunset ---------- */
-scene.add(new THREE.HemisphereLight('#FFB59A', '#2A0F24', .75));
+const hemi = new THREE.HemisphereLight('#FFB59A', '#2A0F24', .75); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFB070', 2.2); sun.position.set(0, 18, -26); sun.target.position.set(CX, 0, 0); scene.add(sun.target);
 sun.castShadow = !SMALL; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 24, bottom: -24, near: 1, far: 80 }); sun.shadow.bias = -.0004;
 scene.add(sun);
-const fill = new THREE.PointLight('#FF3D7F', 40, 30, 2); fill.position.set(0, 7, 4); scene.add(fill);
+const fill = new THREE.PointLight('#FFB37A', 30, 30, 2); fill.position.set(0, 7, 4); scene.add(fill);
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .05, ...o });
 const glow = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+/* ---------- canvas textures ---------- */
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, x, draw }; return t }
+const tiled = (t, rx, ry) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t };
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 };
+// walnut basket-weave parquet
+const parquet = tiled(canvasTex(512, 512, (x, w, h) => {
+  const tones = ['#4A2A17', '#55301A', '#3F2314', '#5C371F', '#4F2C18'], u = 128;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const hz = (i + j) % 2 === 0;
+    for (let k = 0; k < 4; k++) { x.fillStyle = tones[(i * 7 + j * 3 + k) % tones.length]; const px = i * u + (hz ? 0 : k * 32), py = j * u + (hz ? k * 32 : 0), pw = hz ? u : 32, ph = hz ? 32 : u; x.fillRect(px, py, pw, ph);
+      x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+      x.strokeStyle = 'rgba(255,220,180,.05)'; x.lineWidth = 1; for (let g = 0; g < 5; g++) { x.beginPath(); if (hz) { x.moveTo(px, py + 5 + g * 6); x.lineTo(px + pw, py + 6 + g * 6 + Math.sin(i + g) * 2) } else { x.moveTo(px + 5 + g * 6, py); x.lineTo(px + 6 + g * 6 + Math.cos(j + g) * 2, py + ph) } x.stroke() } } }
+}), FW / 5, D / 5);
+// a hand-knotted rug: deep red field, navy border, gold medallion
+const rugTex = (field, border) => canvasTex(512, 320, (x, w, h) => {
+  x.fillStyle = border; x.fillRect(0, 0, w, h); x.fillStyle = '#C9A24A'; x.fillRect(14, 14, w - 28, h - 28); x.fillStyle = field; x.fillRect(22, 22, w - 44, h - 44);
+  x.strokeStyle = 'rgba(201,162,74,.55)'; x.lineWidth = 2; for (let i = 0; i < 18; i++) for (let j = 0; j < 11; j++) { const cx = 40 + i * 25, cy = 40 + j * 24; x.beginPath(); x.moveTo(cx, cy - 7); x.lineTo(cx + 7, cy); x.lineTo(cx, cy + 7); x.lineTo(cx - 7, cy); x.closePath(); x.stroke() }
+  x.fillStyle = border; x.beginPath(); x.ellipse(w / 2, h / 2, 92, 62, 0, 0, 7); x.fill(); x.strokeStyle = '#C9A24A'; x.lineWidth = 4; x.stroke();
+  x.fillStyle = '#C9A24A'; x.beginPath(); x.ellipse(w / 2, h / 2, 34, 22, 0, 0, 7); x.fill(); x.fillStyle = field; x.beginPath(); x.ellipse(w / 2, h / 2, 18, 11, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,240,220,.06)'; for (let i = 0; i < 900; i++) x.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+});
+const RUG = { red: mat('#ffffff', { map: rugTex('#6E1620', '#1B2340'), roughness: .95 }), blue: mat('#ffffff', { map: rugTex('#1B2A4A', '#5A1420'), roughness: .95 }) };
+const booksTex = tiled(canvasTex(512, 512, (x, w, h) => {
+  x.fillStyle = '#24130A'; x.fillRect(0, 0, w, h); const cols = ['#5A1A1E', '#1E3050', '#1F4430', '#6B4A22', '#3A2A40', '#7A5A30', '#2A2A2A'];
+  for (let r = 0; r < 4; r++) { const y0 = r * 128; x.fillStyle = '#3B2112'; x.fillRect(0, y0 + 116, w, 12); let px = 6;
+    while (px < w - 10) { const bw = 10 + Math.random() * 16, bh = 70 + Math.random() * 40; x.fillStyle = cols[(Math.random() * cols.length) | 0]; x.fillRect(px, y0 + 116 - bh, bw, bh); x.fillStyle = 'rgba(201,162,74,.7)'; x.fillRect(px + 2, y0 + 116 - bh + 10, bw - 4, 2); x.fillRect(px + 2, y0 + 116 - 18, bw - 4, 2); px += bw + 1; if (Math.random() < .06) px += 18 } }
+}), 2, 2);
 const M = {
-  floor: mat('#2A1020', { roughness: .45, metalness: .25 }), wall: mat('#1E0A1A', { roughness: .9 }), desk: mat('#F3E4DA', { roughness: .5 }), leg: mat('#3A1230', { metalness: .4 }),
-  chair: mat('#2B2430', { roughness: .6 }), glass: new THREE.MeshPhysicalMaterial({ color: '#FFD9CC', transmission: .9, roughness: .08, thickness: .1, transparent: true, opacity: .22 }),
+  floor: mat('#ffffff', { map: parquet, roughness: .38, metalness: .05 }), wall: mat('#2A170F', { roughness: .65 }), desk: mat('#4B2A17', { roughness: .42, metalness: .05 }), leg: mat('#3A1F12', { metalness: .3, roughness: .5 }),
+  brass: mat('#B8904E', { roughness: .3, metalness: .9 }), steel: mat('#2C2A30', { roughness: .35, metalness: .8 }),
+  chair: mat('#5A2E18', { roughness: .4, metalness: .05 }), glass: new THREE.MeshPhysicalMaterial({ color: '#FFE6D2', transmission: .9, roughness: .08, thickness: .1, transparent: true, opacity: .2 }),
   wood: mat('#8A4A2C', { roughness: .6 }), darkwood: mat('#3B2216', { roughness: .55 }), screen: mat('#111'), plant: mat('#2E7D5B'), pot: mat('#E8D3C4'), skin: mat('#FFE6D6', { roughness: .55 }),
   leather: mat('#6E3A1F', { roughness: .36, metalness: .08 }), leatherD: mat('#4A2412', { roughness: .45, metalness: .05 }), button: mat('#2A1309', { roughness: .5 }),
   velvet: mat('#5A1434', { roughness: .85 }), metal: mat('#6F6470', { roughness: .3, metalness: .8 }), copper: mat('#B8693D', { roughness: .3, metalness: .85 }),
   fabric: mat('#3A1830', { roughness: .9 }), white: mat('#FBF3EC', { roughness: .35 }), cream: mat('#EAD9C8', { roughness: .6 }),
+  books: mat('#ffffff', { map: booksTex, roughness: .8 }),
 };
+const LAMP = mat('#1F6B45', { roughness: .22, metalness: .25, emissive: '#2F9A60', emissiveIntensity: .35 });
 const box = (w, h, d, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.castShadow = o.receiveShadow = true; return o };
 const cyl = (rt, rb, h, m, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.castShadow = o.receiveShadow = true; return o };
 const add = (o, x = 0, y = 0, z = 0, p = scene) => { o.position.set(x, y, z); p.add(o); return o };
@@ -242,25 +280,151 @@ const floor = add(box(FW, .4, D, M.floor), CX, -.2, 0); floor.castShadow = false
 // floor inlay: a cricket pitch running through the office
 const pitch = add(new THREE.Mesh(new THREE.PlaneGeometry(3, 20.12 * .7), mat('#C9A27E', { roughness: .9 })), 0, .01, 2); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true;
 [-1, 1].forEach(s => { const c = add(new THREE.Mesh(new THREE.PlaneGeometry(3.2, .06), mat('#FFF3EA')), 0, .02, 2 + s * 6.2); c.rotation.x = -Math.PI / 2 });
-add(box(FW, 1.1, .4, M.wall), CX, .55, D / 2);           // south: a low wall, so the camera sees in
+// south: the roof edge, a glass balustrade with a brass rail, so the camera sees in
+add(new THREE.Mesh(new THREE.PlaneGeometry(FW, 1.1), M.glass), CX, .55, D / 2); add(box(FW, .08, .12, M.brass), CX, 1.12, D / 2);
 add(box(.4, 7, D, M.wall), XMAX, 3.5, 0);                  // east wall of the break wing
 add(box(.4, 7, D, M.wall), -W / 2, 3.5, 0);                // west wall carries the big screen
-// north: floor-to-ceiling window onto a sunset
-const skyMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec2 v;uniform float t;void main(){vec3 a=vec3(.16,.05,.14),b=vec3(.72,.16,.28),c=vec3(1.,.53,.36),d=vec3(1.,.8,.4);float y=v.y;vec3 col=mix(d,c,smoothstep(.0,.28,y));col=mix(col,b,smoothstep(.28,.62,y));col=mix(col,a,smoothstep(.62,1.,y));
-  float s=distance(v*vec2(2.6,1.),vec2(1.3,.2));col+=vec3(1.,.75,.4)*smoothstep(.16,.0,s)*.9;
-  float cl=sin(v.x*18.+t*.05)*.5+.5;col=mix(col,b*.8,smoothstep(.55,.6,y)*smoothstep(.66,.6,y)*cl*.5);gl_FragColor=vec4(col,1.);}` });
-add(new THREE.Mesh(new THREE.PlaneGeometry(FW * 1.6, 22), skyMat), CX, 8, -D / 2 - 9);
-// skyline silhouettes outside the window
-const sil = mat('#3A0F28', { roughness: 1 });
-for (let i = 0; i < 36; i++) { const h = 1.2 + Math.random() * 3.6, w = 1 + Math.random() * 2.2; add(box(w, h, 1, sil), CX - FW * .7 + i * (FW * 1.4 / 36) + Math.random(), h / 2 - .5, -D / 2 - 5 - Math.random() * 2) }
-// window mullions + glass
-for (let x = -W / 2; x <= XMAX; x += 4) add(box(.18, 7, .18, M.leg), x, 3.5, -D / 2);
-add(box(FW, .2, .3, M.leg), CX, 7, -D / 2); add(box(FW, .3, .3, M.leg), CX, .15, -D / 2);
+// library walls either side of the big screen
+[-10.3, 10.3].forEach(z => { const b = add(new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.2), M.books), -W / 2 + .22, 3.2, z); b.rotation.y = Math.PI / 2; add(box(.3, .12, 6.8, M.brass), -W / 2 + .3, 6.35, z) });
+// north: floor-to-ceiling glass onto the sunset and the Hudson
+for (let x = -W / 2; x <= XMAX; x += 4) add(box(.14, 7, .14, M.brass), x, 3.5, -D / 2);
+add(box(FW, .2, .3, M.steel), CX, 7, -D / 2); add(box(FW, .3, .3, M.steel), CX, .15, -D / 2);
 add(new THREE.Mesh(new THREE.PlaneGeometry(FW, 7), M.glass), CX, 3.5, -D / 2 + .05);
 
+/* ---------- the sky: sunset over the Hudson by day, stars by night ---------- */
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: SKY,
+  vertexShader: `varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `varying vec3 vD;uniform float night,cloud,t;
+  float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}
+  void main(){vec3 d=normalize(vD);float y=d.y;vec3 sd3=normalize(vec3(.12,.05,-1.));float sd=max(0.,dot(d,sd3));
+  vec3 top=vec3(.16,.05,.14),mid=vec3(.62,.15,.3),hor=vec3(1.,.55,.36);
+  vec3 col=mix(hor,mid,smoothstep(.0,.2,y));col=mix(col,top,smoothstep(.2,.6,y));
+  col+=vec3(1.,.78,.42)*pow(sd,7.)*.6+vec3(1.,.88,.62)*smoothstep(.9966,.9986,sd);
+  float cl=sin(d.x*14.+t*.02)*.5+.5;col=mix(col,mid*.7,smoothstep(.08,.12,y)*smoothstep(.17,.12,y)*cl*.35);
+  vec3 n=mix(vec3(.06,.07,.15),vec3(.01,.015,.045),smoothstep(0.,.5,y));n+=step(.9978,hash(floor(d*380.)))*smoothstep(.03,.25,y)*.9;
+  col=mix(col,n,night);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.9,.86,.95),cloud*.65);
+  col=mix(col,mix(vec3(.12,.05,.1),vec3(.02,.02,.05),night),smoothstep(.0,-.12,y));
+  gl_FragColor=vec4(col,1.);}` });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(5200, 48, 24), skyMat); skyDome.renderOrder = -1; scene.add(skyDome);
+
+/* ---------- New York below: a procedural Manhattan grid (free, no map data), our tower in Midtown West ---------- */
+const bMat = mat('#ffffff', { roughness: .55, metalness: .35 });
+bMat.onBeforeCompile = sh => {
+  sh.uniforms.uNight = SKY.night;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;varying vec3 vLN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vLP=(instanceMatrix*vec4(transformed,1.)).xyz;
+  #else
+  vLP=transformed;
+  #endif
+  vLN=normal;`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;varying vec3 vLP;varying vec3 vLN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if(abs(vLN.y)<.5){float u=abs(vLN.x)>.5?vLP.z:vLP.x;vec2 g=vec2(u/3.1,vLP.y/3.7);vec2 f=fract(g);vec2 id=floor(g);
+  float w=step(.16,f.x)*step(f.x,.84)*step(.22,f.y)*step(f.y,.78);
+  float h=fract(sin(dot(id+floor(vLP.xz*.013),vec2(12.9898,78.233)))*43758.5453);
+  float lit=step(.66-.3*uNight,h);vec3 wc=mix(vec3(1.,.72,.42),vec3(.75,.86,1.),step(.86,h));
+  totalEmissiveRadiance+=wc*w*lit*(.3+1.2*uNight);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.06,.07,.1),w*.8);}`);
+};
+// the tower we sit on, with a brass crown at the roof line
+const TOWER_H = -CITY_Y - .4;
+add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), bMat), CX, CITY_Y + TOWER_H / 2, 0).material = bMat;
+add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
+(function buildCity() {
+  const city = new THREE.Group(); city.position.set(CX, CITY_Y, 0); city.rotation.y = -1.064; scene.add(city);
+  const gGeo = new THREE.PlaneGeometry(14000, 14000); gGeo.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(gGeo, new THREE.ShaderMaterial({ fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { night: { value: 0 } }]),
+    vertexShader: `#include <common>
+    #include <fog_pars_vertex>
+    varying vec3 vP;void main(){vP=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+    #include <fog_vertex>
+    }`,
+    fragmentShader: `#include <common>
+    #include <fog_pars_fragment>
+    varying vec3 vP;uniform float night;
+    float road(float v,float per,float w){float f=abs(fract(v/per+.5)-.5)*per;return 1.-smoothstep(w*.5-1.,w*.5,f);}
+    void main(){vec3 c=vec3(.08,.065,.09);float land=step(-650.,vP.x)*step(vP.x,1550.),nj=step(vP.x,-1500.);
+    float park=step(-300.,vP.x)*step(vP.x,500.)*step(-3300.,vP.z)*step(vP.z,-2100.);
+    float av=road(vP.x+650.,260.,30.),r=max(av,road(vP.z,80.,18.))*(1.-park);
+    vec3 lc=c+vec3(1.,.62,.3)*(.18+.8*night)*r+step(.8,fract(vP.z*.05+floor((vP.x+650.)/260.)*.37))*av*vec3(1.,.9,.7)*(.25+.6*night)*(1.-park);
+    lc=mix(lc,vec3(.05,.11,.06)*(1.-.5*night),park);
+    vec3 wa=mix(vec3(.16,.07,.13),vec3(.03,.04,.08),night)+vec3(.55,.25,.15)*(1.-night)*smoothstep(.6,1.,sin(vP.x*.07+vP.z*.013)*.5+.5)*.14;
+    vec3 col=mix(wa,lc,max(land,nj));gl_FragColor=vec4(col,1.);
+    #include <fog_fragment>
+    }` }));
+  ground.material.uniforms.night = SKY.night; city.add(ground);
+  const L = [], R = SMALL ? 2300 : 3300;
+  const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75) return; const mid = pz < -450 && pz > -2000, down = pz > 2100;
+    let h = dist < 280 ? 30 + rnd() * 120 : (mid || down ? 70 + Math.pow(rnd(), 2.2) * 330 : 28 + Math.pow(rnd(), 2.6) * 210);
+    if (dist > 420 && rnd() < .025) h += 160; h = Math.min(h, 40 + Math.hypot(px, pz) * .36); L.push([px, pz, w, d, h]) };
+  for (let ax = -650; ax < 1550; ax += 260) for (let sz = -R; sz < R; sz += 80) {
+    const x0 = ax + 15, x1 = ax + 245, z0 = sz + 9, z1 = sz + 71, cz = (z0 + z1) / 2, dist = Math.hypot((x0 + x1) / 2, cz);
+    if (dist > R || (ax > -400 && ax < 500 && cz > -3300 && cz < -2100)) continue;
+    for (let x = x0; x < x1 - 12;) { const w = Math.min(x1 - x, 26 + rnd() * 70); lot(x + w / 2, cz, w - 2, z1 - z0 - (rnd() < .3 ? rnd() * 22 : 0), dist); x += w }
+  }
+  for (let i = 0; i < (SMALL ? 260 : 520); i++) { const px = -1560 - rnd() * 1800, pz = (rnd() * 2 - 1) * R; L.push([px, pz, 20 + rnd() * 40, 20 + rnd() * 40, (px > -2000 && rnd() < .2 ? 80 : 0) + 12 + Math.pow(rnd(), 2) * 80]) }
+  const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
+  const inst = new THREE.InstancedMesh(geo, bMat, L.length); inst.frustumCulled = false;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), PAL = ['#3A3744', '#4B4652', '#5E4E44', '#6E5B4A', '#2E3340', '#44404A', '#7A6A58', '#35303A'];
+  L.forEach(([x, z, w, d, h], i) => { m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d)); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(PAL[(rnd() * PAL.length) | 0])) });
+  city.add(inst);
+  // a few landmark-height towers (generic shapes): an Art Deco spire, a downtown supertall, a pencil tower
+  const tower = (x, z, tiers, spire) => { let y = 0; tiers.forEach(([w, d, h]) => { add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat), x, y + h / 2, z, city); y += h }); if (spire) add(new THREE.Mesh(new THREE.ConeGeometry(spire[0], spire[1], 8), M.brass), x, y + spire[1] / 2, z, city) };
+  tower(520, -900, [[60, 60, 250], [46, 46, 45], [34, 34, 32], [24, 24, 26], [14, 14, 18]], [4, 62]);
+  tower(130, 2900, [[56, 56, 470], [40, 40, 50]], [1.5, 60]);
+  tower(320, -1750, [[22, 22, 430]], [1, 8]);
+  tower(-140, 640, [[44, 38, 290], [30, 26, 40]], null);
+})();
+
+/* ---------- a glass roof that opens and closes with New York's weather (spring-damped, by Raman) ---------- */
+const roofFrame = new THREE.Group(); scene.add(roofFrame);
+add(box(FW, .22, .22, M.steel), CX, ROOF_Y, -D / 2, roofFrame); add(box(FW, .22, .22, M.steel), CX, ROOF_Y, D / 2, roofFrame);
+[-W / 2, CX, XMAX].forEach(x => add(box(.22, .22, D, M.steel), x, ROOF_Y, 0, roofFrame));
+[-W / 2, -6, 8, 22, XMAX].forEach(x => add(box(.18, ROOF_Y, .18, M.steel), x, ROOF_Y / 2, D / 2, roofFrame));
+const panelGlass = new THREE.MeshStandardMaterial({ color: '#C9DCF2', transparent: true, opacity: .12, roughness: .05, metalness: .2, side: THREE.DoubleSide, depthWrite: false });
+const PW = FW / 2, NB = Math.round(PW / 4);
+const panels = [-1, 1].map(s => { const p = new THREE.Group(); const gl = new THREE.Mesh(new THREE.PlaneGeometry(PW, D), panelGlass); gl.rotation.x = -Math.PI / 2; p.add(gl);
+  for (let i = 0; i <= NB; i++) { const b = add(box(.07, .07, D, M.brass), -PW / 2 + i * PW / NB, .04, 0, p); b.castShadow = false }
+  [-D / 2, D / 2].forEach(z => add(box(PW, .08, .08, M.brass), 0, .04, z, p).castShadow = false);
+  p.position.set(CX + s * PW / 2, ROOF_Y + .2 + (s > 0 ? .12 : 0), 0); scene.add(p); return { p, s } });
+const ROOF = { x: 1, v: 0, target: 1 };
+
+/* ---------- rain and snow: terminal velocity, wind drift, and they stop at the roof when it's shut ---------- */
+const PRE = { kind: null, wind: 0, n: SMALL ? 600 : 1500 };
+const preArr = new Float32Array(PRE.n * 6), preGeo = new THREE.BufferGeometry(); preGeo.setAttribute('position', new THREE.BufferAttribute(preArr, 3));
+const pre = new THREE.LineSegments(preGeo, new THREE.LineBasicMaterial({ color: '#D6E4FF', transparent: true, opacity: .5, depthWrite: false })); pre.frustumCulled = false; pre.visible = false; scene.add(pre);
+const drops = Array.from({ length: PRE.n }, () => ({ x: -26 + Math.random() * 68, y: Math.random() * 40, z: -22 + Math.random() * 44, s: Math.random() }));
+function precip(dt, t) {
+  if (!PRE.kind) return; const snow = PRE.kind === 'snow', vy = snow ? 1.1 : 9, len = snow ? .06 : .4;
+  drops.forEach((d, i) => { d.y -= vy * (.8 + d.s * .4) * dt; d.x += PRE.wind * dt * (snow ? .6 : .2) + (snow ? Math.sin(t + i) * .3 * dt : 0);
+    const inside = d.x > -W / 2 && d.x < XMAX && d.z > -D / 2 && d.z < D / 2, floorY = inside ? (ROOF.x < .5 ? ROOF_Y + .3 : 0) : -30;
+    if (d.y < floorY) { d.y = 30 + Math.random() * 12; d.x = -26 + Math.random() * 68; d.z = -22 + Math.random() * 44 }
+    const o = i * 6; preArr[o] = d.x; preArr[o + 1] = d.y; preArr[o + 2] = d.z; preArr[o + 3] = d.x + (snow ? .03 : PRE.wind * .02); preArr[o + 4] = d.y + len; preArr[o + 5] = d.z });
+  preGeo.attributes.position.needsUpdate = true;
+}
+
+/* ---------- New York's weather, live (Open-Meteo, free, no key) ---------- */
+const WX = { override: null, auto: 1, reason: '', text: 'New York' };
+const wmo = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+function applyRoof() {
+  ROOF.target = WX.override == null ? WX.auto : WX.override;
+  $('#wxt').textContent = `${WX.text} · roof ${ROOF.target ? 'open' : 'closed'}${!ROOF.target && WX.override == null && WX.reason ? ' ' + WX.reason : ''}`;
+  $('#roofbtn').textContent = ROOF.target ? 'Close roof' : 'Open roof';
+}
+async function weather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.7549&longitude=-73.984&current=temperature_2m,precipitation,snowfall,weather_code,cloud_cover,wind_speed_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York');
+    const c = (await r.json()).current, code = c.weather_code;
+    const snow = c.snowfall > 0 || (code >= 71 && code <= 77) || code === 85 || code === 86, wet = c.precipitation > 0 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+    const windy = c.wind_speed_10m >= 25, cold = c.temperature_2m < 50;
+    WX.reason = snow ? 'for the snow' : wet ? 'for the rain' : windy ? 'for the wind' : cold ? 'for the cold' : '';
+    WX.auto = WX.reason ? 0 : 1; WX.text = `New York · ${Math.round(c.temperature_2m)}°F · ${wmo(code)}`;
+    PRE.kind = snow ? 'snow' : wet ? 'rain' : null; PRE.wind = c.wind_speed_10m * .447 * .4; pre.visible = !!PRE.kind;
+    SKYT.night = c.is_day ? 0 : 1; SKYT.cloud = Math.min(1, Math.max(0, (c.cloud_cover - 45) / 55));
+  } catch (e) { WX.text = 'New York'; WX.auto = 1 }
+  applyRoof();
+}
+
 /* ---------- canvas textures for screens ---------- */
-function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, x, draw }; return t }
 const ANIM = []; const animTex = (w, h, draw) => { const t = canvasTex(w, h, draw); ANIM.push(t); return t };
 const FONT = '"Manrope",system-ui,sans-serif', MONO = '"JetBrains Mono",monospace', DISP = 'Anton,Impact,sans-serif';
 const STATIC = [];
@@ -312,7 +476,8 @@ function monitorTex(color) { return canvasTex(256, 160, (x, w, h) => { x.fillSty
 function chair(x, z, r, p = scene) { const c = grp(x, z, r, p); add(box(.55, .08, .5, M.chair), 0, .5, 0, c); add(box(.55, .5, .08, M.chair), 0, .78, .24, c); add(box(.05, .46, .05, M.leg), 0, .25, 0, c); return c }
 function desk(x, z, rot, color, lit = true) {
   const g = grp(x, z, rot);
-  add(box(1.9, .08, .9, M.desk), 0, .76, 0, g);
+  add(box(1.9, .08, .9, M.desk), 0, .76, 0, g); add(box(1.9, .03, .03, M.brass), 0, .77, .45, g);
+  add(cyl(.08, .09, .02, M.brass, 14), -.7, .81, -.12, g); add(cyl(.012, .012, .2, M.brass, 6), -.7, .91, -.12, g); add(cyl(.075, .075, .28, LAMP, 14), -.7, 1.03, -.08, g).rotation.z = Math.PI / 2;
   [[-.85, -.38], [.85, -.38], [-.85, .38], [.85, .38]].forEach(([a, b]) => add(box(.06, .76, .06, M.leg), a, .38, b, g));
   const tex = monitorTex(color); const mon = add(new THREE.Mesh(new THREE.PlaneGeometry(1.05, .62), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), 0, 1.25, -.3, g);
   add(box(1.1, .68, .04, M.screen), 0, 1.25, -.33, g); add(box(.06, .3, .06, M.leg), 0, .92, -.34, g);
@@ -345,22 +510,66 @@ function massageChair(x, z, r) {
   return g;
 }
 
-/* ---------- people ---------- */
-function person(color, human) {
+/* ---------- people: a jointed body (legs, arms, hands), dressed by department, that walks like a person ---------- */
+const PG = {
+  thigh: new THREE.CapsuleGeometry(.075, .3, 4, 8), shin: new THREE.CapsuleGeometry(.062, .3, 4, 8), foot: new THREE.BoxGeometry(.11, .07, .26),
+  torso: new THREE.CapsuleGeometry(.17, .28, 4, 12), upper: new THREE.CapsuleGeometry(.056, .2, 4, 8), fore: new THREE.CapsuleGeometry(.05, .18, 4, 8),
+  hand: new THREE.SphereGeometry(.05, 10, 8), head: new THREE.SphereGeometry(.125, 18, 14), neck: new THREE.CylinderGeometry(.05, .056, .1, 10),
+  collar: new THREE.BoxGeometry(.17, .06, .07), tie: new THREE.BoxGeometry(.045, .24, .02), panel: new THREE.BoxGeometry(.3, .3, .03),
+  hood: new THREE.SphereGeometry(.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), hair: new THREE.SphereGeometry(.133, 16, 12, 0, Math.PI * 2, 0, 1.7), visor: new THREE.BoxGeometry(.2, .045, .05),
+};
+const MCACHE = new Map(); const pmat = (c, r = .6) => { const k = c + r; if (!MCACHE.has(k)) MCACHE.set(k, mat(c, { roughness: r })); return MCACHE.get(k) };
+const OUTFIT = {
+  lead: { coat: '#1D2030', pants: '#1D2030', shirt: '#F4EFE8', tie: '#C9A24A', style: 'suit' },
+  lab: { coat: '#EEEBE6', pants: '#2B2F3A', shirt: '#9DB6C8', style: 'labcoat' },
+  data: { coat: '#34425E', pants: '#2A2A30', shirt: '#E9E2D6', style: 'sweater' },
+  proof: { coat: '#4A4336', pants: '#25252B', shirt: '#F1ECE4', style: 'vest' },
+  factory: { coat: '#5B3A2A', pants: '#2C2A2A', shirt: '#E8DFD3', style: 'jacket' },
+  gtm: { coat: '#2E3D35', pants: '#3A3530', shirt: '#F4EFE8', style: 'blazer' },
+  social: { coat: '#2D2D3A', pants: '#3E4A5A', shirt: '#2D2D3A', style: 'hoodie' },
+  ops: { coat: '#2A2230', pants: '#2A2230', shirt: '#F4EFE8', tie: '#7A1C2B', style: 'suit' },
+};
+const SKIN = ['#C58C62', '#A8714A', '#8D5B3B', '#D6A47C', '#B97E55'];
+const shade = (hex, k) => '#' + new THREE.Color(hex).offsetHSL(0, 0, k).getHexString();
+function person(a, i) {
+  const col = DEPTS[a.d].color, o = a.human ? { coat: '#1E2638', pants: '#1E2638', shirt: '#F4EFE8', tie: '#8A1C2B', style: 'suit' } : OUTFIT[a.d];
+  const v = ((i * 37) % 9 - 4) * .012; // a little variety in every outfit
+  const coat = pmat(shade(o.coat, v), o.style === 'labcoat' ? .8 : .62), pants = pmat(shade(o.pants, v * .5)), shirt = pmat(o.shirt, .5), skin = pmat(SKIN[i % SKIN.length], .55), shoe = pmat('#1A120E', .35);
   const g = new THREE.Group(), pv = new THREE.Group(); g.add(pv);
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.24, .5, 4, 12), mat(color, { roughness: .45 })); body.position.y = .62; body.castShadow = true; pv.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 16), M.skin); head.position.y = 1.2; head.castShadow = true; pv.add(head);
-  if (human) { const hair = new THREE.Mesh(new THREE.SphereGeometry(.215, 20, 16, 0, Math.PI * 2, 0, 1.6), mat('#1A0E0C', { roughness: .9 })); hair.position.y = .03; hair.rotation.x = .25; head.add(hair) }
-  else { const visor = new THREE.Mesh(new THREE.BoxGeometry(.3, .07, .1), glow(color)); visor.position.set(0, .02, -.16); head.add(visor) }
-  // props: a cup for the café, a controller for the game room
-  const cup = new THREE.Group(); cup.add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .1, 12), M.white)); const tea = new THREE.Mesh(new THREE.CircleGeometry(.045, 12), mat('#7A4A2A')); tea.rotation.x = -Math.PI / 2; tea.position.y = .045; cup.add(tea);
-  cup.position.set(.17, .92, -.24); cup.visible = false; pv.add(cup);
-  const pad = new THREE.Group(); pad.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .045, .1), mat('#1C1C22', { roughness: .4 }))); [-1, 1].forEach(s => { const h = new THREE.Mesh(new THREE.BoxGeometry(.06, .04, .1), mat('#1C1C22')); h.position.set(s * .1, -.01, .03); pad.add(h) });
-  const led = new THREE.Mesh(new THREE.BoxGeometry(.05, .006, .02), glow(color)); led.position.set(0, .026, -.03); pad.add(led);
-  pad.position.set(0, .8, -.3); pad.rotation.x = -.5; pad.visible = false; pv.add(pad);
+  const mk = (geo, m, parent, x = 0, y = 0, z = 0, shadow = !SMALL) => { const o2 = new THREE.Mesh(geo, m); o2.position.set(x, y, z); o2.castShadow = shadow; parent.add(o2); return o2 };
+  const hips = new THREE.Group(); hips.position.y = .95; pv.add(hips);
+  const legs = [-1, 1].map(s => { const hip = new THREE.Group(); hip.position.x = s * .1; hips.add(hip); mk(PG.thigh, pants, hip, 0, -.22, 0); const knee = new THREE.Group(); knee.position.y = -.44; hip.add(knee); mk(PG.shin, pants, knee, 0, -.2, 0); mk(PG.foot, shoe, knee, 0, -.43, -.05, false); return { hip, knee } });
+  const spine = new THREE.Group(); hips.add(spine);
+  mk(PG.torso, coat, spine, 0, .3, 0);
+  mk(PG.collar, shirt, spine, 0, .6, -.06, false);
+  if (o.style === 'suit' || o.style === 'blazer') { mk(PG.panel, shirt, spine, 0, .42, -.152, false).scale.set(.32, .9, 1); if (o.tie) mk(PG.tie, pmat(o.tie, .4), spine, 0, .4, -.17, false) }
+  if (o.style === 'vest') mk(PG.panel, pmat(shade(o.coat, -.06)), spine, 0, .36, -.155, false).scale.set(.85, 1, 1);
+  if (o.style === 'labcoat') mk(PG.tie, pmat(col, .5), spine, .09, .46, -.17, false).scale.set(.6, .25, 1);
+  if (o.style === 'hoodie') mk(PG.hood, coat, spine, 0, .66, .07, false).rotation.x = -.5;
+  mk(PG.neck, skin, spine, 0, .68, 0, false);
+  const head = new THREE.Group(); head.position.y = .82; spine.add(head); mk(PG.head, skin, head);
+  if (a.human) mk(PG.hair, pmat('#15100E', .9), head, 0, .02, .01).rotation.x = .3; else mk(PG.visor, glow(col), head, 0, .02, -.105, false);
+  const arms = [-1, 1].map(s => { const sh = new THREE.Group(); sh.position.set(s * .22, .56, 0); spine.add(sh); mk(PG.upper, coat, sh, 0, -.15, 0); const el = new THREE.Group(); el.position.y = -.3; sh.add(el); mk(PG.fore, coat, el, 0, -.12, 0); const hand = new THREE.Group(); hand.position.y = -.27; el.add(hand); mk(PG.hand, skin, hand, 0, 0, 0, false); return { sh, el, hand } });
+  // props: a cup in the right hand, a controller held in both
+  const cup = new THREE.Group(); cup.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .036, .09, 12), M.white)); cup.position.set(0, -.03, -.05); cup.visible = false; arms[1].hand.add(cup);
+  const pad = new THREE.Group(); pad.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .045, .1), pmat('#1C1C22', .4))); const led = new THREE.Mesh(new THREE.BoxGeometry(.05, .006, .02), glow(col)); led.position.set(0, .026, -.03); pad.add(led);
+  pad.position.set(0, .22, -.36); pad.rotation.x = -.4; pad.visible = false; spine.add(pad);
   const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .5, 32), new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .03; g.add(ring);
-  Object.assign(g.userData, { ring, body, head, pv, cup, pad }); return g;
+  Object.assign(g.userData, { ring, pv, hips, spine, legs, arms, head, cup, pad }); return g;
 }
+// joint angles for each pose (radians; + on a hip or shoulder swings the limb forward, - on a knee bends it back)
+function setRig(u, o) {
+  u.hips.position.y = o.hy; u.spine.rotation.set(o.sp || 0, 0, 0); u.pv.rotation.set(0, 0, 0); u.pv.position.set(0, 0, 0); u.head.rotation.set(0, 0, 0);
+  u.legs.forEach((l, i) => { l.hip.rotation.set(o.hip[i], 0, 0); l.knee.rotation.x = o.knee[i] });
+  u.arms.forEach((a, i) => { a.sh.rotation.set(o.sh[i], 0, (i ? -1 : 1) * (o.shz == null ? .08 : o.shz)); a.el.rotation.x = o.el[i] });
+}
+const RIG = {
+  stand: () => ({ hy: .95, hip: [0, 0], knee: [0, 0], sh: [0, 0], el: [.15, .15] }),
+  sit: s => ({ hy: s + .1, hip: [1.5, 1.5], knee: [-1.5, -1.5], sh: [.45, .45], el: [.9, .9] }),
+  pad: s => ({ hy: s + .1, hip: [1.45, 1.45], knee: [-1.4, -1.4], sh: [.72, .72], el: [.95, .95], shz: .02 }),
+  lie: () => ({ hy: .62, sp: .62, hip: [1.15, 1.15], knee: [-.5, -.5], sh: [.25, .25], el: [.4, .4] }),
+  play: () => ({ hy: .95, hip: [0, 0], knee: [0, 0], sh: [.85, .85], el: [.55, .55], shz: .02 }),
+};
 
 /* ---------- layout: pods around the war room ---------- */
 const POS = {
@@ -369,28 +578,36 @@ const POS = {
   velu: [-18, -6.5, Math.PI], bharathiyar: [-15, -6.5, Math.PI], valluvar: [-12, -6.5, Math.PI], nolan: [-9, -6.5, Math.PI], sembiyan: [-6, -6.5, Math.PI],
   karikala: [-15, 1, 0], tholkappiyar: [-12, 1, 0], nachinarkiniyar: [-9, 1, 0],
   kannagi: [6, 1, 0], nakkeerar: [9, 1, 0], nedunjeliyan: [12, 1, 0], seethalai: [15, 1, 0],
-  rajaraja: [-18, 5.5, 0], ramanujan: [-15, 5.5, 0], narasimha: [-12, 5.5, 0], pari: [-9, 5.5, 0], nalli: [-6, 5.5, 0], meenakshi: [-3, 5.5, 0], agathiyar: [0, 5.5, 0], athiyaman: [3, 5.5, 0], ori: [6, 5.5, 0], kari: [9, 5.5, 0], ay: [12, 5.5, 0], pegan: [15, 5.5, 0],
+  rajaraja: [-18, 5.5, 0], ramanujan: [-15, 5.5, 0], narasimha: [-12, 5.5, 0], pari: [-9, 5.5, 0], nalli: [-6, 5.5, 0], meenakshi: [-3, 5.5, 0], agathiyar: [0, 5.5, 0], athiyaman: [3, 5.5, 0], ori: [6, 5.5, 0], kari: [9, 5.5, 0], ay: [12, 5.5, 0], pegan: [15, 5.5, 0], raman: [18, 5.5, 0], hoyte: [18, 1, 0],
   murugan: [-18, 9.5, 0], mayan: [-15, 9.5, 0], kaniyan: [-12, 9.5, 0], mangammal: [-9, 9.5, 0], kumanan: [-6, 9.5, 0], mariamman: [-3, 9.5, 0], manuneedhi: [0, 9.5, 0], perunthachan: [3, 9.5, 0], kapilar: [6, 9.5, 0], poonguzhali: [9, 9.5, 0], kambar: [12, 9.5, 0], kanakkayanar: [15, 9.5, 0], ilango: [18, 9.5, 0],
 };
 // the aisle each row of desks steps out into
 const ROW_LANE = { '-9.5': -12.9, '-6.5': -8.2, '1': 3.3, '5.5': 7.75, '9.5': 12 };
 const ROSTER = [];
-AGENTS.forEach(a => {
-  const [x, z, r] = POS[a.id], col = DEPTS[a.d].color, dk = desk(x, z, r, col, !!(a.head || a.d === 'lead')), p = person(col, a.human);
+AGENTS.forEach((a, idx) => {
+  const [x, z, r] = POS[a.id], col = DEPTS[a.d].color, dk = desk(x, z, r, col, !!(a.head || a.d === 'lead')), p = person(a, idx);
   scene.add(p); p.traverse(o => { o.userData.agent = a.id }); dk.g.traverse(o => { o.userData.agent = a.id });
   const el = document.createElement('div'); el.className = 'tag agent'; el.innerHTML = `<b style="background:${col}"></b>${a.name}`;
-  const tag = new CSS2DObject(el); tag.position.set(0, 1.75, 0); p.add(tag);
+  const tag = new CSS2DObject(el); tag.position.set(0, 2.05, 0); p.add(tag);
   const s = dk.seat, lane = ROW_LANE[String(z)];
   const deskSlot = { zone: 'desk', x: +s.x.toFixed(3), z: +s.z.toFixed(3), rot: r, pose: 'sit', y: .5, label: a.human ? 'At his desk' : 'At the desk, working', place: 'the desk', dock: [[x, lane], [+s.x.toFixed(3), +s.z.toFixed(3)]] };
   ROSTER.push({ a, p, dk, el, desk: deskSlot, slot: null, state: 'idle', phase: Math.random() * 6, since: -99 });
 });
 $('#dirh').textContent = `Staff directory · ${AGENTS.length} people, ${AGENTS.filter(a => !a.human).length} AI`;
 
-// glass office for leadership
+// leadership suites: three private glass rooms by the window, for Kundavai, Tamil and Hemi
 const go = grp(13, -9.2);
-const gw = (w, x, z, ry) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), M.glass), x, 1.6, z, go); m.rotation.y = ry };
-gw(9.4, 0, 3.2, 0); gw(6.4, -4.7, 0, Math.PI / 2);
-add(box(9.4, .08, .08, M.leg), 0, 3.2, 3.2, go); add(box(.08, .08, 6.4, M.leg), -4.7, 3.2, 0, go);
+const pane = (w, x, z, ry) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, 3.2), M.glass), x, 1.6, z, go); m.rotation.y = ry };
+pane(9.4, 0, 3.2, 0); [-4.7, -1.57, 1.57, 4.7].forEach(x => { pane(6.3, x, -.05, Math.PI / 2); add(box(.07, 3.25, .07, M.brass), x, 1.62, 3.15, go); add(box(.06, .06, 6.3, M.brass), x, 3.2, -.05, go) });
+add(box(9.4, .06, .06, M.brass), 0, 3.2, 3.2, go); add(box(9.4, .04, .04, M.brass), 0, 1.05, 3.2, go);
+const SUITES = [['KUNDAVAI', 'CHIEF OF STAFF', 9.87], ['TAMIL', 'CEO', 13], ['HEMI', 'FOUNDER', 16.13]];
+SUITES.forEach(([n, r, x]) => {
+  flat(2.7, 5.6, RUG.red, x, -9.25, .013);
+  chesterfield(x, -6.72, 0, 1.55);
+  const t = staticTex(512, 160, (c, w, h) => { c.fillStyle = '#24130A'; c.fillRect(0, 0, w, h); c.strokeStyle = '#C9A24A'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.textAlign = 'center'; c.fillStyle = '#E8C77A'; c.font = `400 64px ${DISP}`; c.fillText(n, w / 2, 86); c.font = `500 24px ${MONO}`; c.fillStyle = '#C99AA6'; c.fillText(r, w / 2, 126) });
+  add(new THREE.Mesh(new THREE.PlaneGeometry(1.4, .44), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })), x, 2.55, -5.98);
+  add(cyl(.18, .2, .02, M.brass, 18), x + .9, 1.7, -12.2).rotation.x = Math.PI / 2; // a brass wall clock by the window
+});
 const sign = staticTex(1024, 160, (x, w, h) => { x.fillStyle = '#FFC857'; x.font = `400 92px ${DISP}`; x.textAlign = 'center'; x.fillText('TAMIL SPORTS NETWORK', w / 2, 112) });
 add(new THREE.Mesh(new THREE.PlaneGeometry(6, .95), new THREE.MeshBasicMaterial({ map: sign, transparent: true, toneMapped: false })), 13, 4.4, -13.7);
 // founder desk props: a bat and a ball
@@ -411,7 +628,13 @@ const hm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opaci
 const hlab = document.createElement('div'); hlab.className = 'tag'; hlab.innerHTML = '<b style="background:#FFC857"></b>20 off 6 · win % with 2 / 5 / 8 wickets left: 1.9 / 9.2 / 13.6'; hlab.style.whiteSpace = 'normal'; hlab.style.maxWidth = '190px'; hlab.style.borderRadius = '12px'; hlab.style.lineHeight = '1.5';
 const hl = new CSS2DObject(hlab); hl.position.set(0, 1.5, 0); holo.add(hl);
 
-// north lounge: sofas facing the sunset
+// a brass chandelier over the war room
+{ const ch = grp(0, WAR.z); [[1.5, 4.55], [.85, 4.85]].forEach(([r, y]) => { const t = add(new THREE.Mesh(new THREE.TorusGeometry(r, .035, 8, 56), M.brass), 0, y, 0, ch); t.rotation.x = Math.PI / 2 });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; add(new THREE.Mesh(new THREE.SphereGeometry(.065, 10, 8), glow('#FFE2B0')), Math.cos(a) * 1.5, 4.64, Math.sin(a) * 1.5, ch) }
+  [0, 1, 2, 3].forEach(i => { const a = i / 4 * Math.PI * 2 + .4, c = add(cyl(.01, .01, ROOF_Y - 4.55, M.brass, 4), Math.cos(a) * 1.2, (ROOF_Y + 4.55) / 2, Math.sin(a) * 1.2, ch); c.castShadow = false });
+  add(new THREE.PointLight('#FFD3A0', 26, 12, 2), 0, 4.3, 0, ch) }
+// north lounge: sofas facing the sunset, on a rug
+flat(9, 3.4, RUG.blue, 0, -11.6, .013);
 sofa(-3, -11.5, Math.PI); sofa(3, -11.5, Math.PI);
 [[-18.5, -12], [19.6, -13.45], [-18.5, 12.6], [19.4, 13.3], [-7, -13.55], [7, -13.55], [0, 13.35], [35.3, -13.45], [35.35, 6.2], [22, 13.3], [22.2, -13.4]].forEach(([x, z]) => plant(x, z, 1.1));
 
@@ -439,7 +662,7 @@ add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, .83), new THREE.MeshBasicMateria
 add(new THREE.PointLight('#FFC38A', 22, 12, 2), 26.4, 2.9, -9.5);
 
 // Rest corner: massage chairs in the quiet corner by the window
-flat(3.2, 5.4, mat('#3A2033', { roughness: 1 }), 34.4, -10.95);
+flat(3.2, 5.4, RUG.blue, 34.4, -10.95);
 [-12.6, -10.95, -9.3].forEach(z => massageChair(34.9, z, Math.PI / 2));
 [-11.78, -10.12].forEach(z => { add(cyl(.16, .16, .5, M.darkwood, 16), 35.45, .25, z); add(cyl(.04, .035, .12, M.glass, 10), 35.45, .56, z) });
 add(cyl(.02, .02, 1.7, M.leg, 6), 35.5, .85, -8.2); add(new THREE.Mesh(new THREE.ConeGeometry(.28, .3, 20, 1, true), mat('#F4E2CF', { side: THREE.DoubleSide, emissive: '#FFC38A', emissiveIntensity: .6 })), 35.5, 1.8, -8.2);
@@ -495,7 +718,7 @@ const as = add(new THREE.Mesh(new THREE.PlaneGeometry(3.4, .73), new THREE.MeshB
 add(new THREE.PointLight('#FF5FA0', 24, 9, 2), 33.2, 2.8, .55);
 
 // Game room: football on the console, vintage brown leather couches
-flat(9.2, 5.6, mat('#3D2418', { roughness: 1 }), 28.8, 10);
+flat(9.2, 5.6, RUG.red, 28.8, 10);
 add(box(5.4, .5, .5, M.darkwood), 28.6, .25, 6.9);
 add(box(.36, .08, .2, mat('#E8E4EE', { roughness: .3 })), 27.2, .54, 6.9); add(box(.06, .012, .14, glow('#5FD1FF')), 27.2, .585, 6.9);
 add(box(4.6, 2.66, .08, M.screen), 28.6, 2.05, 7.08);
@@ -555,7 +778,7 @@ const MEET_TAMIL = { zone: 'meet', x: 0, z: WAR.z - 3, rot: Math.PI, pose: 'stan
 const MEET_SEATS = WAR_CHAIRS.map(a => { const x = r3(Math.cos(a) * 2.95), z = r3(WAR.z + Math.sin(a) * 2.95), x4 = r3(Math.cos(a) * 3.9), z4 = r3(WAR.z + Math.sin(a) * 3.9);
   return { zone: 'meet', x, z, rot: Math.atan2(Math.cos(a), Math.sin(a)), pose: 'sit', y: .5, label: 'At the all-hands in the war room', place: 'the all-hands', dock: [...ringDock(x4, z4), [x, z]], by: null, ang: a } });
 const MEET_RING = [];
-[[4.1, 20, 0], [5.05, 17, .5]].forEach(([rad, n, off]) => { for (let i = 0; i < n; i++) { const a = (i + off) / n * Math.PI * 2 + .08, x = r3(Math.cos(a) * rad), z = r3(WAR.z + Math.sin(a) * rad);
+[[4.1, 20, 0], [5.05, AGENTS.length - 1 - SEATED.length - 20, .5]].forEach(([rad, n, off]) => { for (let i = 0; i < n; i++) { const a = (i + off) / n * Math.PI * 2 + .08, x = r3(Math.cos(a) * rad), z = r3(WAR.z + Math.sin(a) * rad);
   MEET_RING.push({ zone: 'meet', x, z, rot: Math.atan2(x, z - WAR.z), pose: 'stand', y: 0, label: 'At the all-hands in the war room', place: 'the all-hands', dock: ringDock(x, z), by: null, ang: Math.atan2(z - WAR.z, x) }) } });
 MEET.push(MEET_TAMIL, ...MEET_SEATS, ...MEET_RING);
 
@@ -585,13 +808,13 @@ function route(a, b) { // Dijkstra between two aisle points
 const WALK = 1.5, RUN = 3.4;
 const face = (dx, dz) => Math.atan2(-dx, -dz);
 function applyPose(r, sl) {
-  const u = r.p.userData; u.pv.rotation.set(0, 0, 0); u.pv.position.set(0, 0, 0); u.head.rotation.set(0, 0, 0); u.body.position.y = .62;
-  u.pv.rotation.x = sl.pose === 'lie' ? .62 : 0;
+  const u = r.p.userData;
+  setRig(u, (sl.prop === 'pad' ? RIG.pad : RIG[sl.pose] || RIG.stand)(sl.y));
   u.cup.visible = sl.prop === 'cup'; u.pad.visible = sl.prop === 'pad';
 }
 function settle(r, sl) {
   r.state = 'idle'; r.slot = sl; r.since = clock.elapsedTime; r.path = null;
-  r.p.position.set(sl.x, sl.y, sl.z); r.p.rotation.y = sl.rot; applyPose(r, sl); setWhere(r);
+  r.p.position.set(sl.x, 0, sl.z); r.p.rotation.y = sl.rot; applyPose(r, sl); setWhere(r);
 }
 function release(r) { if (r.slot && r.slot.by === r.a.id) r.slot.by = null; if (r.target && r.target.by === r.a.id) r.target.by = null }
 function teleport(r, sl) { release(r); r.target = null; if (sl.zone !== 'desk') sl.by = r.a.id; settle(r, sl) }
@@ -608,18 +831,27 @@ function goTo(r, sl, speed = WALK) {
   release(r); if (sl.zone !== 'desk') sl.by = r.a.id;
   const all = [...pts, ...route(from, sl.dock[0]), ...sl.dock], path = [];
   all.forEach(p => { const l = path[path.length - 1]; if (!l || Math.hypot(l[0] - p[0], l[1] - p[1]) > .01) path.push(p) });
-  r.path = path; r.pi = 1; r.state = 'walk'; r.target = sl; r.speed = speed; r.slot = null;
-  r.p.position.y = 0; applyPose(r, { pose: 'stand' }); setWhere(r); return true;
+  r.path = path; r.pi = 1; r.state = 'walk'; r.target = sl; r.speed = speed; r.slot = null; r.gait = r.gait || 0;
+  applyPose(r, { pose: 'stand' }); setWhere(r); return true;
 }
-function step(r, dt, t) {
-  let left = r.speed * dt;
+// Raman's gait: an inverted pendulum. Stride grows with speed, the hips ride highest over the planted leg,
+// the swing knee folds, arms counter-swing, and a run adds a flight phase.
+function step(r, dt) {
+  let left = r.speed * dt; const moved = left;
   while (left > 0 && r.state === 'walk') {
     const [tx, tz] = r.path[r.pi], p = r.p.position, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-    if (d > .001) r.p.rotation.y = face(dx, dz);
-    if (d <= left) { p.x = tx; p.z = tz; left -= d; r.pi++; if (r.pi >= r.path.length) { const sl = r.target; r.target = null; settle(r, sl) } }
+    if (d > .001) { const want = face(dx, dz); let dy = want - r.p.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); r.p.rotation.y += dy * Math.min(1, dt * 14) }
+    if (d <= left) { p.x = tx; p.z = tz; left -= d; r.pi++; if (r.pi >= r.path.length) { const sl = r.target; r.target = null; settle(r, sl); return } }
     else { p.x += dx / d * left; p.z += dz / d * left; left = 0 }
   }
-  if (r.state === 'walk') r.p.position.y = Math.abs(Math.sin(t * 9 * r.speed / WALK + r.phase)) * .05;
+  if (RM) return;
+  const u = r.p.userData, run = r.speed > 2.4, stride = .9 + .42 * r.speed, Lg = .92;
+  r.gait += moved / stride * Math.PI * 2; const ph = r.gait, sw = Math.sin(ph), a = Math.asin(Math.min(.9, stride / 4 / Lg));
+  u.legs[0].hip.rotation.x = a * sw; u.legs[1].hip.rotation.x = -a * sw;
+  u.legs[0].knee.rotation.x = -Math.max(0, Math.cos(ph)) * (run ? 1.6 : 1.05) - .05; u.legs[1].knee.rotation.x = -Math.max(0, -Math.cos(ph)) * (run ? 1.6 : 1.05) - .05;
+  u.arms[0].sh.rotation.x = -a * .85 * sw; u.arms[1].sh.rotation.x = a * .85 * sw; u.arms[0].el.rotation.x = u.arms[1].el.rotation.x = run ? 1.2 : .3;
+  u.hips.position.y = .95 - Lg * (1 - Math.cos(a * sw)) * .55 + (run ? Math.abs(Math.cos(ph)) * .05 : 0);
+  u.spine.rotation.x = -.035 * r.speed; u.pv.rotation.z = sw * .025; u.head.rotation.x = .035 * r.speed;
 }
 const pick1 = arr => arr[(Math.random() * arr.length) | 0];
 const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [arr[i], arr[j]] = [arr[j], arr[i]] } return arr };
@@ -709,6 +941,10 @@ AGENTS.forEach(a => { if (a.d !== last) { last = a.d; const s = document.createE
 
 /* ---------- the tour: an all-hands, then every corner of the office ---------- */
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function cut(pos, tgt, then) { // a quick fade to black, a jump, and fly on from there
+  const go2 = () => { fly = null; camera.position.copy(pos); controls.target.copy(tgt); lastPos.copy(pos); then && then() };
+  if (RM) return go2(); $('#fade').classList.add('on'); setTimeout(() => { go2(); $('#fade').classList.remove('on') }, 380);
+}
 function view(px, py, pz, tx, ty, tz, d = 2.6, o = { lift: 3.5, swing: 4 }, dr = .05) { const t = V3(tx, ty, tz), p = V3(px, py, pz).sub(t).multiplyScalar(SMALL ? 1.45 : 1).add(t); flyTo(p, t, d, o); drift = dr }
 const TALK = [
   'Morning, everyone. A quick all-hands, then the breaks are open.',
@@ -718,16 +954,17 @@ const TALK = [
 ];
 const zoneStep = (zone, k, txt, v, o) => ({ k, txt, enter: () => view(...v, 2.6, o), done: e => (e > 5.2 && zoneHas(zone)) || e > 10 });
 const STEPS = [
-  { k: 'All-hands', txt: "Everyone's heading to the war room, the centre of the office, for an all-hands.", enter: () => { gather(); view(9, 14, 13, 0, .8, -1.5, 4.2, { lift: 16, swing: 12, lead: .15 }, .1) }, done: e => (e > 3 && allArrived()) || (e > 8 && arrivedShare() > .9) || e > 14 },
+  { k: 'Above Manhattan', txt: 'Cric Secrets HQ sits on the roof of a New York tower. The whole company is heading to the war room for an all-hands.', enter: () => { gather(); cut(V3(CX - 190, 150, 300), V3(CX, 0, 0), () => view(9, 14, 13, 0, .8, -1.5, 6.5, { lift: 30, swing: 40, lead: .1 }, .09)) }, done: e => (e > 8 && allArrived()) || (e > 10 && arrivedShare() > .9) || e > 17 },
   ...TALK.map((txt, i) => ({ k: 'Tamil · CEO', txt, enter: () => { if (!i) view(7.5, 4.4, -.5, 0, 1.1, -4.3, 3, { lift: 3, swing: -5 }, .035) }, done: e => e > 3.2 + txt.length * .028 })),
   { k: 'After the meeting', txt: 'Back to the desks, or a break: the café, the rest corner, the arcade and the game room.', enter: () => { disperse(); view(12, 17, 15, 6, 0, -1, 2.8, { lift: 7, swing: 4 }, .06) }, done: e => e > 4.5 },
+  { k: 'Leadership suites', txt: 'Private rooms by the window for Hemi, Tamil and Kundavai, behind glass and brass.', enter: () => view(13.5, 6.4, -1.2, 13, 1, -9.6, 2.8, { lift: 4, swing: -5 }, .04), done: e => e > 5 },
   { k: 'Model Lab', txt: 'Rows of desks where the models get built, tested and packaged.', enter: () => view(-1, 7.5, 16, -4, 1, 5.5, 2.8, { lift: 5, swing: -6 }, -.05), done: e => e > 4.5 },
   zoneStep('cube', 'Meeting cubicles', 'Small teams, quick decisions.', [27, 7, 8.5, 26.7, 1, -1], { lift: 5, swing: 6 }),
   zoneStep('cafe', 'Café', 'Filter coffee, chai and tiffin by the sunset window.', [30.6, 4.6, -3.4, 25.4, 1, -10.6], { lift: 4, swing: -5 }),
   zoneStep('rest', 'Rest corner', 'Massage chairs in the quiet corner, for a proper reset.', [28.6, 5, -5.4, 34.6, 1, -11], { lift: 2.5, swing: 3 }),
   zoneStep('arcade', 'Arcade', "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.", [27.8, 5.6, 4.4, 33.8, 1.2, .5], { lift: 4, swing: -4 }),
   zoneStep('console', 'Game room', 'Football on the console, on vintage brown leather couches.', [31.2, 6.4, 15.4, 28.4, 1, 8.8], { lift: 3.5, swing: 5 }),
-  { k: "That's the office", txt: 'Click anyone to meet them, or take the Ops floor down to give the agents a job.', enter: () => { flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }); drift = 0 }, done: e => e > 6 },
+  { k: "That's the office", txt: 'Drag to look around 360°. Click anyone to meet them, or take the Ops floor down to give the agents a job.', enter: () => { flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }); drift = 0 }, done: e => e > 6 },
 ];
 let tour = null;
 const cap = $('#cap'), capr = $('#capr');
@@ -761,12 +998,13 @@ ROSTER.forEach(r => r.since = -Math.random() * 20);
 /* ---------- loop ---------- */
 let visible = true; document.addEventListener('visibilitychange', () => visible = !document.hidden);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-let frame = 0;
+let frame = 0, mood = 0;
 function loop() {
   requestAnimationFrame(loop); if (!visible) { clock.getDelta(); return }
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime; frame++;
   if (fly) { const k = Math.min(1, (performance.now() - fly.s) / fly.d); camera.position.copy(fly.curve.getPoint(smoother(k))); controls.target.lerpVectors(fly.t0, fly.t1, smoother(Math.min(1, k * (1 + fly.lead)))); if (k >= 1) fly = null }
   else if (tour && drift && !RM) { const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, dt * drift).multiplyScalar(1 - dt * .01); camera.position.copy(controls.target).add(off); camera.position.y += Math.sin(t * .9) * .003 }
+  controls.maxDistance = tour || fly || t < 2 ? 3000 : 80; if (!tour && !fly) controls.target.clamp(BOUND_MIN, BOUND_MAX);
   controls.update();
   if (!RM) { // bank into turns, and a soft vignette at speed
     const vel = camera.position.clone().sub(lastPos).divideScalar(Math.max(dt, 1e-3)); lastPos.copy(camera.position);
@@ -775,19 +1013,27 @@ function loop() {
     roll += (want - roll) * Math.min(1, dt * 2.5); if (Math.abs(roll) > 1e-4) camera.rotateZ(roll);
     if (tour) $('#speed').style.opacity = Math.min(.6, Math.max(0, (vel.length() - 6) / 30)).toFixed(3);
   }
-  skyMat.uniforms.t.value = t;
+  SKY.t.value = t; skyDome.position.copy(camera.position);
+  SKY.night.value += (SKYT.night - SKY.night.value) * Math.min(1, dt * .8); SKY.cloud.value += (SKYT.cloud - SKY.cloud.value) * Math.min(1, dt * .8);
+  { const n = SKY.night.value; hemi.intensity = .75 - .42 * n; sun.intensity = 2.2 - 1.8 * n; sun.color.setRGB(1, .69 - .1 * n, .44 + .4 * n); scene.fog.color.setRGB(.165 - .13 * n, .063 - .03 * n, .133 - .05 * n);
+    mood += ((tour ? 1 : 0) - mood) * Math.min(1, dt * 1.5); LAMP.emissiveIntensity = .3 + .5 * n + .5 * mood; renderer.toneMappingExposure = 1.05 - .12 * mood }
+  // the roof: a critically damped spring toward open or shut
+  if (RM) ROOF.x = ROOF.target; else { const k = 7, c = 2 * Math.sqrt(k); ROOF.v += (k * (ROOF.target - ROOF.x) - c * ROOF.v) * dt; ROOF.x += ROOF.v * dt }
+  panels.forEach(({ p, s }) => { p.position.x = CX + s * (PW / 2 + ROOF.x * PW * .98) });
+  precip(dt, t);
   if (tour && STEPS[tour.i].done(t - tour.t0)) nextStep();
   schedule(t);
   ROSTER.forEach(r => {
-    if (r.state === 'walk') { step(r, dt, t); return }
+    if (r.state === 'walk') { step(r, dt); return }
     if (RM) return;
     const u = r.p.userData, sl = r.slot, ph = r.phase;
-    if (sl.pose === 'sit' && !sl.prop) { u.body.position.y = .62 + Math.sin(t * 2.2 + ph) * .012; u.head.rotation.x = Math.sin(t * 1.3 + ph) * .08 }
-    if (sl.prop === 'cup') { const s = Math.pow(Math.max(0, Math.sin(t * .8 + ph)), 10); u.cup.position.set(.17 - s * .12, .92 + s * .26, -.24 + s * .06); u.head.rotation.x = -s * .25 }
-    if (sl.prop === 'pad') { u.pad.rotation.z = Math.sin(t * 7 + ph) * .14; u.body.position.y = .62 + Math.abs(Math.sin(t * 3 + ph)) * .02; u.pv.rotation.z = Math.sin(t * 1.6 + ph) * .05 }
-    if (sl.pose === 'play') { u.pv.rotation.z = Math.sin(t * 5 + ph) * .06; u.head.rotation.y = Math.sin(t * 2.3 + ph) * .12 }
-    if (sl.pose === 'lie') u.pv.position.x = Math.sin(t * 38 + ph) * .006;
-    if (sl.pose === 'stand' && sl.zone === 'meet') { if (sl.lead) { u.pv.rotation.y = Math.sin(t * .9) * .35; u.head.rotation.x = Math.sin(t * 2.4) * .06 } else u.head.rotation.y = Math.sin(t * .7 + ph) * .18 }
+    if (sl.pose === 'sit' && !sl.prop) { const k = Math.sin(t * 9 + ph) * .05; u.arms[0].el.rotation.x = .9 + k; u.arms[1].el.rotation.x = .9 - k; u.head.rotation.x = .12 + Math.sin(t * 1.3 + ph) * .05 }
+    if (sl.prop === 'cup') { const k = Math.pow(Math.max(0, Math.sin(t * .8 + ph)), 6); u.arms[1].sh.rotation.x = .45 + k * .8; u.arms[1].el.rotation.x = .9 + k * 1.15; u.head.rotation.x = -k * .2 }
+    if (sl.prop === 'pad') { const k = Math.sin(t * 7 + ph) * .07; u.arms[0].el.rotation.x = .95 + k; u.arms[1].el.rotation.x = .95 - k; u.spine.rotation.z = Math.sin(t * 1.6 + ph) * .05 }
+    if (sl.pose === 'play') { const k = Math.sin(t * 8 + ph) * .09; u.arms[0].el.rotation.x = .55 + k; u.arms[1].el.rotation.x = .55 - k; u.spine.rotation.z = Math.sin(t * 3 + ph) * .04; u.head.rotation.y = Math.sin(t * 2.3 + ph) * .1 }
+    if (sl.pose === 'lie') u.pv.position.x = Math.sin(t * 38 + ph) * .005;
+    if (sl.pose === 'stand') { const b = Math.sin(t * 1.1 + ph); u.spine.rotation.z = b * .012; u.hips.position.y = .95 + b * .004;
+      if (sl.lead) { u.arms[1].sh.rotation.x = .55 + Math.sin(t * 1.4) * .35; u.arms[1].el.rotation.x = .7 + Math.sin(t * 2.1) * .3; u.spine.rotation.y = Math.sin(t * .9) * .3 } else u.head.rotation.y = Math.sin(t * .7 + ph) * .18 }
   });
   if (!RM) {
     holo.children.forEach(o => { if (o.userData.spin) o.rotation.z += o.userData.spin * dt }); holo.position.y = 1.6 + Math.sin(t * 1.2) * .05;
@@ -798,6 +1044,8 @@ function loop() {
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight) });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { STATIC.forEach(tx => { const { x, c, draw } = tx.userData; x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height, 0); tx.needsUpdate = true }) });
+$('#roofbtn').onclick = () => { WX.override = ROOF.target ? 0 : 1; applyRoof() };
+weather(); setInterval(weather, 15 * 60 * 1000);
 loop();
 setTimeout(() => $('#loading').classList.add('done'), 500);
 if (FROM_PORTAL && !RM) setTimeout(() => home(2.4), 380);
