@@ -45,3 +45,13 @@ Hemi asked for the same office on a high-rise roof in New York at sunset, a roof
 - **People:** jointed figures (hips, knees, spine, shoulders, elbows, hands, head) dressed by department: suits, lab coats, sweaters, vests, blazers, hoodies. Walking uses an inverted-pendulum gait with counter-swinging arms; they sit, type, sip, play the arcade, and lean back in massage chairs.
 - **Staff:** Raman (Chief Scientist, Sports Physics) joins the lab; Hoyte is back with ops. 47 people.
 - **Checked:** headless WebGL harness, full tour at 1280x800 and 390x844, all 47 gather and disperse, no new errors.
+
+## Round 4 (12 Dec 2026, 9:41 PM ET): New York at night, Sembiyan's palette
+
+Hemi sent a reference picture of the city at night and asked Sembiyan for realistic night-skyline colours. Live as commit c631e38 on his "Put it live".
+
+- Facades by type: brick, brownstone, limestone, dark glass and dark modern, each with its own window grid. Warm 2700-3200K windows in homes, cool whole floors in glass offices, a few blue TV glows. Distant facades average out so they don't shimmer.
+- Night sky: navy gradient, warm light-pollution glow on the horizon, twinkling stars, a moon. The sky follows New York's clock (sunset by day, night after dark); `?sky=night` or `?sky=sunset` forces one for testing.
+- Streets: sodium lamp pools, moving headlights, tail lights and yellow cabs (points moved in the shader, cheap on phones). River glints near the shore, three generic suspension bridges with lights along the cables, Brooklyn and Queens low-rise across the East River.
+- Floodlit crowns on landmarks and some tall roofs, blinking red beacons, wooden water tanks on old roofs, our "Chasing 20 off 6" billboard on the neighbour roof.
+- Office: warm lamps come up after dark so it stays the brightest thing on screen. Palette doc: Cric-Secrets company/sembiyan/hq-night-palette.md.

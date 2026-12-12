@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-12 (night): HQ city at night (commit c631e38, live)
+- Done: Sembiyan's night palette for the New York city, sky follows NYC clock, traffic, bridges, beacons, billboard. Details in website-docs/12.
+- Next: Hemi's feedback from his phone.
+
 ## 2026-12-12 (early): HQ moves to a New York rooftop (commit cb92a3c, live)
 - Done: procedural Manhattan, sunset sky, weather roof from Open-Meteo, camera held on the office, wood/brass interior, suites for Hemi/Tamil/Kundavai, jointed people in outfits with a pendulum walk, Raman the physicist. Details in website-docs/12.
 - Next: Hemi's feedback from a real phone; tune city density if it stutters.
