@@ -1,8 +1,8 @@
 # Build log (newest first)
 
-## 2026-12-13: HQ billboard and rooftop logo (branch feat/office-billboard, preview)
-- Done: Cric Secrets mark, lit rooftop sign, proper billboard with three cross-fading messages, two new tour stops. Details in website-docs/13.
-- Next: Hemi's yes to put it live.
+## 2026-12-13: HQ billboard and rooftop logo (commit 24033eb, live)
+- Done: Cric Secrets mark, lit rooftop sign, proper billboard with three messages, two new tour stops. Details in website-docs/13.
+- Live on Hemi's yes (13 Dec, 2:17 AM ET): main fast-forwarded, production deployment dpl_5VmxLGjqAjYyqpZizEnCatLAgj1j READY on hemi5.vercel.app.
 
 ## 2026-12-12 (night): HQ city at night (commit c631e38, live)
 - Done: Sembiyan's night palette for the New York city, sky follows NYC clock, traffic, bridges, beacons, billboard. Details in website-docs/12.

@@ -15,5 +15,5 @@ Speed up the office design with cooler angles, give the company a proper billboa
 - Headless harness: real Three.js 0.160 on headless-gl (WebGL1) under xvfb, jsdom, napi canvas with the Anton and JetBrains Mono fonts, page timers on a simulated clock, screenshots at the new tour stops on 1280×800 and 390×844, at night and at sunset.
 - Result: 0 new errors. The one shader message is the glass material on WebGL1 (same as the live site; real browsers use WebGL2).
 
-## Not done
-- Not live: Hemi chose "keep it up, hold updates", so this waits on his yes. To ship: fast-forward main to feat/office-billboard.
+## Shipped
+- Hemi said "Put it live" (13 Dec, 2:17 AM ET). main fast-forwarded to feat/office-billboard; hemi5.vercel.app/hq/ serves the new page.
