@@ -1,0 +1,7 @@
+{
+  "note": "Public company milestones Tamil reminds the office about. Add a 'due' date (YYYY-MM-DD) to any item and Tamil counts down to it. Public site: never put private deadlines here.",
+  "items": [
+    { "title": "Phase 2, Proof", "what": "a demo and three famous chases", "status": "now", "due": null, "push": "Three chases, told honestly. Let's get them over the line." },
+    { "title": "Phase 3, Pilots", "what": "clubs Hemi plays with", "status": "next", "due": null, "push": "Pilots start when the proof is clean." }
+  ]
+}
