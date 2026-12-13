@@ -323,7 +323,7 @@ const FAC = { brick: ['#6E3B2C', '#7B4433', '#5C3328', '#8A5038', '#4E2E25', '#5
   glass: ['#2A3644', '#1F2A36', '#34404E', '#243240'], dark: ['#3A3C42', '#2C2E34', '#4A4A50', '#33302E'] };
 function facadeMat(color, kind, seed = 0, top = 0) {
   const m = mat(color, { roughness: .62, metalness: .18 }); m.extensions = { derivatives: true };
-  const U = { uKind: { value: kind }, uSeed: { value: seed }, uTop: { value: top }, uGround: { value: CITY_Y }, uNight: SKY.night };
+  const U = { uKind: { value: kind }, uSeed: { value: seed }, uTop: { value: top }, uGround: { value: CITY_Y }, uNight: SKY.night, uT: SKY.t };
   m.customProgramCacheKey = () => 'facade';
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -339,7 +339,7 @@ function facadeMat(color, kind, seed = 0, top = 0) {
     #endif
     vLN=normal;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-    uniform float uNight;varying vec3 vLP;varying vec3 vLN;varying float vKind,vSeed,vH;
+    uniform float uNight,uT;varying vec3 vLP;varying vec3 vLN;varying float vKind,vSeed,vH;
     float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     {float kd=vKind;vec3 base=diffuseColor.rgb;float N=uNight;
     float office=step(1.5,kd)*step(kd,3.5),ours=step(4.5,kd),land=step(3.5,kd)*step(kd,4.5);
@@ -351,14 +351,17 @@ function facadeMat(color, kind, seed = 0, top = 0) {
       vec2 fw=fwidth(g);float px=max(fw.x,fw.y);vec2 e=fw*.7+.002;
       float w=smoothstep(wr.x-e.x,wr.x+e.x,f.x)*(1.-smoothstep(wr.y-e.x,wr.y+e.x,f.x))*smoothstep(wr.z-e.y,wr.z+e.y,f.y)*(1.-smoothstep(wr.w-e.y,wr.w+e.y,f.y));
       float far=smoothstep(.12,.42,px);w=mix(w,(wr.y-wr.x)*(wr.w-wr.z),far);
-      float h=hs(id+vSeed*137.),fl=hs(vec2(id.y,vSeed*91.)),pOn=mix(.15,.58+.2*ours,N);
-      float on=max(step(1.-pOn,h)*(1.-office*.5),step(.6,fl)*office*N*step(.2,h));
-      on=mix(on,pOn*(.75+.15*office)*.42,far);
+      float h0=hs(id+vSeed*137.),h=hs(id+vSeed*137.+floor(uT/(18.+h0*40.)+h0*9.)),fl=hs(vec2(id.y,vSeed*91.)),pOn=mix(.15,.84+.14*ours,N);
+      float on=max(step(1.-pOn,h)*(1.-office*.35),step(.45,fl)*office*N*step(.08,h));
+      float band=hs(vec2(floor(vLP.y/3.6),vSeed*53.+floor(u/(bw*5.))));// far away: whole floors read as lit or dark bands, like the real skyline
+      on=mix(on,step(.3,band)*pOn*(.7+.2*office)*(.55+.45*band),far);
       vec3 wc=mix(vec3(1.,.6,.27),vec3(1.,.75,.44),hs(id+3.1));
-      wc=mix(wc,vec3(.66,.76,.9),office*step(.35,fl));wc=mix(wc,vec3(.5,.66,1.),step(.96,h)*(1.-office));
+      wc=mix(wc,vec3(.8,.87,1.),office*step(.35,fl));wc=mix(wc,vec3(1.,.9,.74),office*(1.-step(.35,fl)));wc=mix(wc,vec3(.5,.66,1.),step(.95,h)*(1.-office));
+      float acc=hs(id*1.7+vSeed*13.);wc=mix(wc,vec3(1.,.42,.78),step(.988,acc)*N);wc=mix(wc,vec3(.36,.95,.86),step(.994,acc)*N);
       wc=mix(wc,vec3(1.,.68,.38),far);
-      totalEmissiveRadiance+=wc*w*on*(.55+.45*hs(id+7.7))*(.15+1.05*N);
+      totalEmissiveRadiance+=wc*w*on*(.6+.4*hs(id+7.7))*(.8+.35*f.y)*(.15+1.55*N)*(1.-far*.3);
       diffuseColor.rgb=mix(base,mix(vec3(.22,.26,.32),vec3(.02,.025,.045),N),w*(1.-on*.6));
+      diffuseColor.rgb*=mix(1.,.45,N*(1.-w));// walls fall back into the dark at night, so the windows carry the city
       float streetGlow=exp(-vLP.y/22.)*.4+ours*.14,crown=max((1.-smoothstep(0.,9.,vH-vLP.y))*step(.8,fract(vSeed*7.31))*step(110.,vH),land*smoothstep(vH*.62,vH,vLP.y));
       totalEmissiveRadiance+=base*vec3(1.,.72,.45)*streetGlow*N+(base*.5+.5)*vec3(1.,.93,.8)*crown*(.7+.5*land)*N*(1.-w*.5);
     } else diffuseColor.rgb*=.62;}`);

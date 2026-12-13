@@ -20,3 +20,10 @@ Make the city behind the office look like New York when the tour starts: the ico
 
 ## Not live yet
 - Waits on Hemi's yes. To ship: fast-forward main to feat/office-skyline.
+
+## Later the same night: New York lights come alive (Sembiyan)
+- Hemi asked for livelier lights on every floor and a more realistic New York, with Sembiyan trained on stronger palettes and immersive lighting (Sembiyan's playbook: Cric-Secrets company/sembiyan/immersive-lighting-playbook.md).
+- About 85% of windows lit at night; office floors cool white (4,000 to 5,000 K), homes warm (2,700 to 3,000 K), lobbies 3,500 K, a few TV blues and rare magenta and teal accents.
+- Windows switch on and off on their own slow timers (20 to 60 s), so the city never looks frozen.
+- Walls fall back into the dark at night, so the windows carry the city.
+- Far away, towers read as lit and dark floor bands instead of a flat glow.
