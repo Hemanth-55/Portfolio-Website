@@ -36,3 +36,8 @@ A more realistic office: everyone with their own face, height, build, hair and b
 - Headless render of every new floor, the crown and sign at night, the screens and 48 portraits.
 - ID card layout checked in a real browser at 1280×760 and 500×844.
 - Found and fixed a stray comma in the agent list that stopped the page from loading; full tour run clean except the known WebGL1 glass warning.
+
+## Follow-ups from the other teams (same day)
+- ID numbers now match the agent-reports team: CS-001 Hemi, CS-002 Tamil, and so on in company/roster.json order; Arangam is CS-048 to CS-054. New hires join the end.
+- Social wall says "NOT CONNECTED YET" where a follower count would go, until the social team has real numbers.
+- The Stadium & Fan Lab stop links to Seat Explorer 3D (/arena/).

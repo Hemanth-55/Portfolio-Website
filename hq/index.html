@@ -114,6 +114,7 @@ body.cine #guide{opacity:0;pointer-events:none}
 @media (max-width:1440px){#hint{display:none}}
 @media (max-width:820px){#guide{top:auto;right:12px;left:12px;transform:none;width:auto;padding:10px 12px}#guide:not(.open) #gfl,#guide:not(.open) #gdir,#guide .ghint{display:none}#guide:not(.open) .gnav{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  #guide .glink { color: var(--gold, #FFC857); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1448,7 +1449,7 @@ function drawSocial() { const S = SCREENS.social, x = S.x, W = S.c.width, H = S.
   const acc = d.accounts && d.accounts.length ? d.accounts : [{ platform: 'Instagram', handle: '@tamil.datasport', note: 'Company · main focus' }, { platform: 'Instagram', handle: '@hemi.05', note: 'Personal' }, { platform: 'LinkedIn', handle: 'in/hemanthkumargopi', note: 'Professional' }];
   acc.slice(0, 3).forEach((a, k) => { const ay = 110 + k * 120; x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(360, ay, 760, 104); x.fillStyle = '#FFF3EA'; x.font = `600 40px ${FONT}`; x.fillText(a.handle, 390, ay + 38);
     x.fillStyle = '#B9A9B3'; x.font = `500 21px ${MONO}`; x.fillText(`${(a.platform || '').toUpperCase()} · ${(a.note || '').toUpperCase()}`, 390, ay + 78);
-    if (a.followers != null) { x.fillStyle = '#FFC857'; x.font = `400 52px ${DISP}`; const v = String(a.followers); x.fillText(v, 1100 - x.measureText(v).width, ay + 40); x.fillStyle = '#B9A9B3'; x.font = `500 18px ${MONO}`; x.fillText('FOLLOWERS', 1100 - x.measureText('FOLLOWERS').width, ay + 82) } });
+    if (a.followers != null) { x.fillStyle = '#FFC857'; x.font = `400 52px ${DISP}`; const v = String(a.followers); x.fillText(v, 1100 - x.measureText(v).width, ay + 40); x.fillStyle = '#B9A9B3'; x.font = `500 18px ${MONO}`; x.fillText('FOLLOWERS', 1100 - x.measureText('FOLLOWERS').width, ay + 82) } else { x.fillStyle = '#B9A9B3'; x.font = `500 20px ${MONO}`; const v = 'NOT CONNECTED YET'; x.fillText(v, 1100 - x.measureText(v).width, ay + 52) } });
   // the social team's numbers and insights
   if ((d.stats || []).length || !(d.pipeline || []).length) { x.fillStyle = '#B9A3FF'; x.font = `500 24px ${MONO}`; x.fillText(d.updated ? `THIS WEEK · ${d.updated.toUpperCase()}` : 'THIS WEEK', 1170, 60) }
   const st = d.stats || [], pl = d.pipeline || [];
@@ -1781,7 +1782,9 @@ function portrait(a) { const L = LOOK[a.id] || (LOOK[a.id] = lookFor(a, 0)), dp 
   return c.toDataURL() }
 const ACCESS = a => { const lead = a.d === 'lead', base = ['Office · 60', 'Gym & spa · 59', 'Pool & spa · 58', 'Sky terrace', 'Café', 'Parking · P1'];
   return a.human ? ['All floors', 'Helipad', 'War room', ...base.slice(1)] : lead || a.head ? [...base, 'War room', 'Helipad'] : base };
-function idCard(a) { const dp = DEPTS[a.d], n = AGENTS.indexOf(a), no = a.human ? 'CS-0001' : 'CS-' + String(1000 + n * 7).padStart(4, '0'), lvl = a.human ? 'Founder · all access' : a.d === 'lead' ? 'Level 5' : a.head ? 'Level 4' : 'Level 3';
+/* staff numbers follow company/roster.json order; new hires join the end so numbers never change */
+const STAFF_NO = 'hemi tamil kundavai rajaraja ramanujan narasimha pari nalli meenakshi agathiyar athiyaman ori kari ay pegan karikala tholkappiyar nachinarkiniyar kannagi nakkeerar nedunjeliyan seethalai murugan mayan kaniyan mangammal kumanan rajendra avvaiyar manimekalai vandiyathevan senguttuvan velu bharathiyar valluvar kapilar poonguzhali kambar kanakkayanar ilango mariamman manuneedhi perunthachan nolan sembiyan hoyte raman mahendravarman kulothunga kopperuncholan sekkizhar kuyili thirumalai rajasimha'.split(' ');
+function idCard(a) { const dp = DEPTS[a.d], k = STAFF_NO.indexOf(a.id), no = 'CS-' + String(k >= 0 ? k + 1 : STAFF_NO.length + 1 + AGENTS.indexOf(a)).padStart(3, '0'), lvl = a.human ? 'Founder · all access' : a.d === 'lead' ? 'Level 5' : a.head ? 'Level 4' : 'Level 3';
   let bars = ''; for (let k = 0; k < 42; k++) bars += `<i style="width:${1 + Math.floor(hsh(a.id, 40 + k) * 3)}px"></i>`;
   return `<div class="idc" style="--dc:${dp.color}"><div class="idtop"><span class="mono">Cric Secrets · Staff ID</span><span class="mono">${no}</span></div>
     <div class="idmain"><img class="idph" src="${portrait(a)}" alt="ID photo of ${a.name}"><div class="idtx"><h3>${a.name}</h3><p class="idrole">${a.role}</p><p class="iddep"><i></i>${dp.name}</p><p class="mono idlvl">${lvl}</p></div></div>
@@ -1886,7 +1889,7 @@ const PLACES = [
   { f: 'gym', k: 'Washrooms', d: 'Floor 59 · west, through the marble doors. Spa-style, five-star finish.', v: [-9.2, FY.gym + 2.4, 4.6, -14, FY.gym + 1.6, 12.4] },
   { f: 'pool', k: 'Pool', d: 'Floor 58 · lift down one floor from the gym. A 25 m lap pool by the glass.', v: [-10, FY.pool + 1.8, 2, 10, FY.pool + .4, -8] },
   { f: 'pool', k: 'Spa & lounge', d: 'Floor 58 · south side: hot tub, sauna, treatment rooms, then the lounge bar.', v: [-4, FY.pool + 1.7, 0, 6, FY.pool + 1, 8.5] },
-  { f: 'stadium', k: 'Stadium & Fan Lab', d: 'Floor 57 · Arangam, the stadium department: ticket pricing, fan loyalty, game-day operations and 3D seat views, around a model of a US stadium.', v: [12, FY.stadium + 2.6, 6, 4, FY.stadium + 1, 0] },
+  { f: 'stadium', k: 'Stadium & Fan Lab', d: 'Floor 57 · Arangam, the stadium department: ticket pricing, fan loyalty, game-day operations and 3D seat views, around a model of a US stadium.', link: ['/arena/', 'Open Seat Explorer 3D'], v: [12, FY.stadium + 2.6, 6, 4, FY.stadium + 1, 0] },
   { f: 'stadium', k: 'Arangam team', d: 'Floor 57 · west side: seven desks. Click anyone for their ID card.', v: [-6, FY.stadium + 1.8, 10.5, -12, FY.stadium + 1, 5.8] },
   { f: 'stadium', k: 'Stadium screens', d: 'Floor 57 · north wall: what the team is solving, from ticket demand to 3D seat views.', v: [4, FY.stadium + 1.8, -4, 4, FY.stadium + 3, -13.5] },
   { f: 'bball', k: 'Basketball', d: 'Floor 56 · the basketball team, a half court and its models.', v: [12, FY.bball + 1.8, 4, 22, FY.bball + 2, -6] },
@@ -1911,7 +1914,7 @@ document.body.appendChild(GUIDE);
 { const order = ['roof', 'office', 'gym', 'pool', 'stadium', 'bball', 'football', 'usl', 'park'], gfl = $('#gfl');
   order.forEach(f => { const F = FLOORS[f], sec = document.createElement('div'); sec.className = 'gf'; sec.innerHTML = `<span class="mono gn">${F.n}</span><div class="gp"></div>`;
     PLACES.forEach((p, i) => { if (p.f !== f) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = p.k; b.dataset.i = i; b.onclick = () => goPlace(i); sec.querySelector('.gp').appendChild(b) }); gfl.appendChild(sec) }) }
-function guideUI() { const p = PLACES[EX.i]; $('#gnow').textContent = `${FLOORS[p.f].n} · ${p.k}`; $('#gdir').textContent = p.d; $('#gpos').textContent = `${EX.i + 1} / ${PLACES.length}`;
+function guideUI() { const p = PLACES[EX.i]; $('#gnow').textContent = `${FLOORS[p.f].n} · ${p.k}`; $('#gdir').textContent = p.d; if (p.link) { const l = document.createElement('a'); l.href = p.link[0]; l.className = 'glink'; l.textContent = p.link[1] + ' →'; $('#gdir').append(' ', l) } $('#gpos').textContent = `${EX.i + 1} / ${PLACES.length}`;
   GUIDE.querySelectorAll('#gfl button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === EX.i ? 'true' : 'false')) }
 $('#gup').onclick = () => goPlace(EX.i - 1); $('#gdn').onclick = () => goPlace(EX.i + 1);
 $('#gtoggle').onclick = () => { const o = GUIDE.classList.toggle('open'); $('#gtoggle').setAttribute('aria-expanded', o ? 'true' : 'false') };
