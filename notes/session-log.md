@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-13: smooth office on every floor, and Hoyte's video tour cover (live)
+- Done: draw only the current floor, no glass transmission pass, faces only up close, lighter shadows, adaptive resolution; 18 s video tour as the HQ cover. Details in website-docs/19.
+- Next: Tamil's voice assistant at the war-room table (Tamil voice team).
+
 ## 2026-12-13: people, ID cards, human camera, new floors and the Tamil.ai crown (branch feat/office-floors)
 - Done: individual looks for everyone, ID cards on click, department boards, a camera that stops at walls, bigger sign plus roof crown, news and social walls, pool and spa, Arangam stadium floor with 7 agents, basketball, football and US leagues floors. Details in website-docs/18.
 - Live on Hemi's yes ("Make all this and put it live"). Next: daily office and city upgrades are with the coordinator; social numbers come from the social team.

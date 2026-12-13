@@ -290,7 +290,7 @@ const booksTex = tiled(canvasTex(512, 512, (x, w, h) => {
 const M = {
   floor: mat('#ffffff', { map: parquet, roughness: .38, metalness: .05 }), wall: mat('#2A170F', { roughness: .65 }), desk: mat('#4B2A17', { roughness: .42, metalness: .05 }), leg: mat('#3A1F12', { metalness: .3, roughness: .5 }),
   brass: mat('#B8904E', { roughness: .3, metalness: .9 }), steel: mat('#2C2A30', { roughness: .35, metalness: .8 }),
-  chair: mat('#5A2E18', { roughness: .4, metalness: .05 }), glass: new THREE.MeshPhysicalMaterial({ color: '#FFE6D2', transmission: .9, roughness: .08, thickness: .1, transparent: true, opacity: .2 }),
+  chair: mat('#5A2E18', { roughness: .4, metalness: .05 }), glass: new THREE.MeshStandardMaterial({ color: '#FFE6D2', roughness: .08, metalness: .1, transparent: true, opacity: .2, depthWrite: false }),
   wood: mat('#8A4A2C', { roughness: .6 }), darkwood: mat('#3B2216', { roughness: .55 }), screen: mat('#111'), plant: mat('#2E7D5B'), pot: mat('#E8D3C4'), skin: mat('#FFE6D6', { roughness: .55 }),
   leather: mat('#6E3A1F', { roughness: .36, metalness: .08 }), leatherD: mat('#4A2412', { roughness: .45, metalness: .05 }), button: mat('#2A1309', { roughness: .5 }),
   velvet: mat('#5A1434', { roughness: .85 }), metal: mat('#6F6470', { roughness: .3, metalness: .8 }), copper: mat('#B8693D', { roughness: .3, metalness: .85 }),
@@ -856,6 +856,7 @@ function lookFor(a, i) { const id = a.id, f = FEM.has(id), r = k => hsh(id, k);
   return L }
 const LOOK = {};
 const shade = (hex, k) => '#' + new THREE.Color(hex).offsetHSL(0, 0, k).getHexString();
+const PEOPLE = []; // every person, for the close-up detail switch
 function person(a, i) {
   const col = DEPTS[a.d].color, L = LOOK[a.id] || (LOOK[a.id] = lookFor(a, i)), o = { coat: L.suit, pants: L.suit, shirt: L.shirt, tie: L.tie, style: 'suit' };
   const coat = pmat(L.suit, .58), pants = pmat(shade(L.suit, -.02)), shirt = pmat(L.shirt, .5), skin = pmat(L.skin, .55), shoe = pmat('#1A120E', .3), hairM = pmat(L.hairCol, .85);
@@ -897,6 +898,8 @@ function person(a, i) {
     else { [-1, 1].forEach(s => mk(PG.bud, wm, head, s * .125, -.005, 0, false)); mk(PG.cable, wm, spine, .05, .5, -.16, false).rotation.z = .1 } }
   const arms = [-1, 1].map(s => { const sh = new THREE.Group(); sh.position.set(s * .22, .56, 0); spine.add(sh); mk(PG.upper, coat, sh, 0, -.15, 0); const el = new THREE.Group(); el.position.y = -.3; sh.add(el); mk(PG.fore, coat, el, 0, -.12, 0); const hand = new THREE.Group(); hand.position.y = -.27; el.add(hand); mk(PG.hand, skin, hand, 0, 0, 0, false); return { sh, el, hand } });
   // props: a cup in the right hand, a controller held in both
+  { const DET = new Set([PG.eye, PG.brow, PG.nose, PG.lip, PG.stache, PG.lens, PG.bridge, PG.badge, PG.lanyard, PG.pocket, PG.bud, PG.stem, PG.cable, PG.band, PG.cup, PG.collar].filter(Boolean)), det = [];
+    g.traverse(m => { if (m.isMesh && DET.has(m.geometry)) det.push(m) }); g.userData.det = det; g.userData.detOn = true; PEOPLE.push(g) }
   const cup = new THREE.Group(); cup.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .036, .09, 12), M.white)); cup.position.set(0, -.03, -.05); cup.visible = false; arms[1].hand.add(cup);
   const pad = new THREE.Group(); pad.add(new THREE.Mesh(new THREE.BoxGeometry(.2, .045, .1), pmat('#1C1C22', .4))); const led = new THREE.Mesh(new THREE.BoxGeometry(.05, .006, .02), glow(col)); led.position.set(0, .026, -.03); pad.add(led);
   pad.position.set(0, .22, -.36); pad.rotation.x = -.4; pad.visible = false; spine.add(pad);
@@ -1123,7 +1126,7 @@ const FM = {
   concrete: mat('#55555A', { roughness: .95 }), concreteD: mat('#3A3A3F', { roughness: .95 }), paint: mat('#E8E2D2', { roughness: .8 }), yellow: mat('#F2C230', { roughness: .6 }),
   chrome: mat('#D0D4D8', { roughness: .2, metalness: .4 }), black: mat('#141418', { roughness: .4 }), net: new THREE.MeshBasicMaterial({ color: '#D8E6DA', transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }),
   panel: new THREE.MeshBasicMaterial({ color: '#FFF4E2', toneMapped: false }), led: new THREE.MeshBasicMaterial({ color: '#7DFFB0', toneMapped: false }), red: new THREE.MeshBasicMaterial({ color: '#FF3A30', toneMapped: false }),
-  warm: new THREE.MeshBasicMaterial({ color: '#FFC27A', toneMapped: false }), glass: new THREE.MeshPhysicalMaterial({ color: '#E8F0F5', roughness: .05, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }),
+  warm: new THREE.MeshBasicMaterial({ color: '#FFC27A', toneMapped: false }), glass: new THREE.MeshStandardMaterial({ color: '#E8F0F5', roughness: .05, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }),
 };
 const textPlane = (w, h, draw, pw = 1024, ph = 256, opts = {}) => { const t = staticTex(pw, ph, draw); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, ...opts })) };
 // a room shell seen from inside: floor, ceiling with light panels, and the walls you ask for
@@ -2031,7 +2034,32 @@ function loop() {
     ROSTER.forEach(r => { if (frame % 40 === (r.phase * 6 | 0)) { const tx = r.dk.tex, x = tx.userData.x, c = tx.userData.c; x.drawImage(c, 0, -14); x.fillStyle = '#140510'; x.fillRect(0, c.height - 14, c.width, 14); x.fillStyle = DEPTS[r.a.d].color; x.globalAlpha = .4 + Math.random() * .5; x.fillRect(16, c.height - 12, 30 + Math.random() * 180, 6); x.globalAlpha = 1; x.fillRect(0, 0, c.width, 10); tx.needsUpdate = true } });
     if (frame % 2 === 0) ANIM.forEach(tx => { const { x, c, draw } = tx.userData; draw(x, c.width, c.height, t); tx.needsUpdate = true });
   }
+  perfStep(dt);
   renderer.render(scene, camera); labels.render(scene, camera);
+}
+/* ---------- smooth on every floor (Sembiyan + Raman): draw only the floor you are on, faces only up close,
+   shadows every other frame, and a resolution that steps down on slower devices and back up when there is room ---------- */
+const PERF = { tags: null, zone: '', dpr: renderer.getPixelRatio(), max: renderer.getPixelRatio(), acc: 0, n: 0, cool: 0, cam: new THREE.Vector3() };
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+function perfTags() { const bb = new THREE.Box3(), lower = Object.entries(FY).filter(([f]) => f !== 'office' && f !== 'roof'); PERF.tags = [];
+  scene.children.forEach(o => { if (o.isLight || o.isCamera || o === skyDome || o.userData.noCollide) return; bb.setFromObject(o); if (bb.isEmpty()) return;
+    const hit = lower.find(([, fy]) => bb.min.y >= fy - .7 && bb.max.y <= fy + FH + .4);
+    if (hit) PERF.tags.push([o, hit[0]]); else if (bb.min.y >= -.9 && bb.max.y < ROOF_Y + 60 && bb.max.x - bb.min.x < 120) PERF.tags.push([o, 'top']) }) }
+function perfStep(dt) {
+  if (!PERF.tags && frame > 20) { perfTags(); PERF.zone = '' }
+  if (PERF.tags) { const y = camera.position.y; let zone = 'top';
+    for (const f in FY) if (f !== 'office' && f !== 'roof' && y > FY[f] - .2 && y < FY[f] + FH) zone = f;
+    if (zone === 'top' && y < -.6) zone = 'out'; // between floors or outside the tower below the office: draw everything
+    if (zone !== PERF.zone) { PERF.zone = zone; PERF.tags.forEach(([o, f]) => { o.visible = zone === 'out' || f === zone }); renderer.shadowMap.needsUpdate = true } }
+  if (frame % 6 === 0) { PERF.cam.copy(camera.position); for (const g of PEOPLE) { if (!g.parent) continue; g.getWorldPosition(EYE.d); const on = EYE.d.distanceToSquared(PERF.cam) < 110;
+    if (on !== g.userData.detOn) { g.userData.detOn = on; g.userData.det.forEach(m => m.visible = on) } } }
+  if (frame % 2 === 0 && (PERF.zone === 'top' || PERF.zone === 'out')) renderer.shadowMap.needsUpdate = true;
+  // resolution: aim for a steady 60 frames a second
+  if (window.__fixedRes) return;
+  PERF.acc += dt; PERF.n++; PERF.cool -= dt;
+  if (PERF.n >= 45) { const ms = PERF.acc / PERF.n * 1000; PERF.acc = PERF.n = 0;
+    if (PERF.cool <= 0 && visible) { let d = PERF.dpr; if (ms > 21 && d > .7) d = Math.max(.7, d - .15); else if (ms < 13.5 && d < PERF.max) d = Math.min(PERF.max, d + .1);
+      if (d !== PERF.dpr) { PERF.dpr = d; renderer.setPixelRatio(d); renderer.setSize(innerWidth, innerHeight); PERF.cool = 2.5 } } }
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight) });
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { STATIC.forEach(tx => { const { x, c, draw } = tx.userData; x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height, 0); tx.needsUpdate = true }) });
