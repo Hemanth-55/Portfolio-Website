@@ -101,7 +101,7 @@ header>*{pointer-events:auto}
   #tour{border-color:var(--gold);color:var(--gold)}
   #cap{bottom:66px;padding:12px 14px}#cap p{font-size:14px}
 }
-#guide{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:5;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#guide{position:fixed;right:20px;top:120px;z-index:5;width:280px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #guide .gh{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;width:100%}#guide .gh .mono{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}#guide .gh b{font:500 15px var(--body);color:var(--ink)}
 #gdir{font-size:12.5px;line-height:1.45;color:#EFD3CF;margin:6px 0 8px}
 #gfl{display:grid;gap:8px;max-height:46vh;overflow:auto}.gf{display:grid;grid-template-columns:38px 1fr;gap:6px;align-items:start}.gf .gn{font-size:11px;color:var(--gold);padding-top:6px}
@@ -109,7 +109,9 @@ header>*{pointer-events:auto}
 .gnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.gnav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:16px;cursor:pointer}.gnav span{font-size:11px;color:var(--mute)}
 .ghint{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:center;margin-top:6px}
 body.cine #guide{opacity:0;pointer-events:none}
-@media (max-width:820px){#guide{top:auto;bottom:calc(30vh + 24px);right:12px;transform:none;width:min(260px,calc(100vw - 24px));padding:10px}#guide:not(.open) #gfl,#guide:not(.open) #gdir,#guide .ghint{display:none}}
+#guide{transition:opacity .3s,top .35s var(--eo),bottom .35s var(--eo)}#guide.compact #gfl,#guide.compact .ghint{display:none}#guide.tiny #gdir{display:none}#guide.off{opacity:0;pointer-events:none}
+@media (max-width:1440px){#hint{display:none}}
+@media (max-width:820px){#guide{top:auto;right:12px;left:12px;transform:none;width:auto;padding:10px 12px}#guide:not(.open) #gfl,#guide:not(.open) #gdir,#guide .ghint{display:none}#guide:not(.open) .gnav{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1165,15 +1167,17 @@ const HELI = {};
   HELI.edge = new THREE.MeshBasicMaterial({ color: '#7DFF9A', toneMapped: false });
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; add(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), HELI.edge), -37 + Math.cos(a) * 9.6, y + .38, -4 + Math.sin(a) * 9.6, g) }
   // a windsock
-  add(cyl(.05, .05, 4, M.steel, 6), -47.5, y + 2, -13, g); const sock = add(new THREE.Mesh(new THREE.ConeGeometry(.35, 1.8, 12, 1, true), mat('#FF6A1A', { side: THREE.DoubleSide })), -47.5, y + 3.7, -12.2, g); sock.rotation.x = Math.PI / 2;
-  // the VIP helicopter, parked; rotors turn slowly
+  add(cyl(.05, .05, 4, M.steel, 6), -47.5, y + 2, -13, g); HELI.sock = new THREE.Group(); HELI.sock.rotation.order = 'YXZ'; HELI.sock.position.set(-47.5, y + 3.95, -13); g.add(HELI.sock); { const c = add(new THREE.Mesh(new THREE.ConeGeometry(.35, 1.8, 12, 1, true), mat('#FF6A1A', { side: THREE.DoubleSide })), 0, 0, .9, HELI.sock); c.rotation.x = Math.PI / 2 } // mouth at the mast, tip downwind
+  // the VIP helicopter: parked, with a start-up and coast-down cycle (Raman's rotor model)
   { const h = grp(-37, -4, -.6, g); h.position.y = y + .3; const body = mat('#14161C', { roughness: .25, metalness: .7 }), trim = FM.gold;
     const cab = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), body), 0, 1.5, 0, h); cab.scale.set(1.3, 1.1, 2.2);
     const win = add(new THREE.Mesh(new THREE.SphereGeometry(1.01, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.4), mat('#5A7A96', { roughness: .05, metalness: .9 })), 0, 1.55, -.5, h); win.scale.set(1.28, 1.05, 1.9); win.rotation.x = -.9;
     add(cyl(.32, .16, 5, body, 12), 0, 1.75, 3.8, h).rotation.x = Math.PI / 2; add(box(.08, 1.2, .8, body), 0, 2.2, 6.1, h);
     [-.9, .9].forEach(s => { add(cyl(.06, .06, 4, trim, 8), s, .12, 0, h).rotation.x = Math.PI / 2; [-1, 1].forEach(t => add(cyl(.04, .04, .7, M.steel, 6), s * .8, .45, t, h).rotation.z = -s * .3) });
-    add(cyl(.12, .12, .5, M.steel, 8), 0, 2.85, 0, h); HELI.rotor = grp(0, 0, 0, h); HELI.rotor.position.y = 3.1; for (let i = 0; i < 4; i++) { const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; HELI.rotor.add(arm); add(box(.3, .04, 5.4, M.steel), 0, 0, 2.7, arm) }
-    HELI.tail = grp(0, 6.2, 0, h); HELI.tail.position.set(.18, 2.3, 6.2); for (let i = 0; i < 2; i++) { const b = add(box(.04, 1.2, .12, M.steel), 0, 0, 0, HELI.tail); b.rotation.x = i * Math.PI / 2 }
+    add(cyl(.12, .12, .5, M.steel, 8), 0, 2.85, 0, h); HELI.blade = mat('#B8BEC6', { roughness: .4, metalness: .2, transparent: true }); HELI.rotor = grp(0, 0, 0, h); HELI.rotor.position.y = 3.1; for (let i = 0; i < 4; i++) { const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; HELI.rotor.add(arm); add(box(.3, .04, 5.4, HELI.blade), 0, 0, 2.7, arm) }
+    HELI.disc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(5.4, 48), HELI.disc), 0, 3.1, 0, h).rotation.x = -Math.PI / 2;
+    HELI.bladeT = mat('#B8BEC6', { roughness: .4, transparent: true }); HELI.tail = grp(0, 6.2, 0, h); HELI.tail.position.set(.18, 2.3, 6.2); for (let i = 0; i < 2; i++) { const b = add(box(.04, 1.2, .12, HELI.bladeT), 0, 0, 0, HELI.tail); b.rotation.x = i * Math.PI / 2 }
+    HELI.tdisc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(.6, 24), HELI.tdisc), .2, 2.3, 6.2, h).rotation.y = Math.PI / 2;
     noShadow(h) }
   // the smoking lounge: its own glass room, extractor hood, leather and low light, away from the office air
   { const sx = -31, sz = 9.5, w = 9, d = 7, h = 3.4, L = new THREE.Group(); scene.add(L);
@@ -1208,22 +1212,25 @@ const BALLOONS = [];
     add(new THREE.Mesh(env, em), 0, 4, 0, b);
     add(box(1.6, 1.1, 1.6, mat('#7A5230', { roughness: .9 })), 0, .55, 0, b); [[-.7, -.7], [.7, -.7], [-.7, .7], [.7, .7]].forEach(([x, z]) => { const r = add(cyl(.03, .03, 3.6, M.steel, 4), x * 1.4, 2.6, z * 1.4, b); r.rotation.z = x * .25; r.rotation.x = -z * .25 });
     const burner = add(new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), new THREE.MeshBasicMaterial({ color: '#FFB24A', toneMapped: false, transparent: true, opacity: .9 })), 0, 3.4, 0, b);
-    // the banner trails under the basket on a line
-    const ban = new THREE.Group(); ban.position.y = -2.2; b.add(ban); add(cyl(.02, .02, 2.2, M.steel, 4), 0, 1.1, 0, ban);
-    const bw = 18, bh = 2.6, draw = (x, w, h) => { x.fillStyle = '#FFF3EA'; x.fillRect(0, 0, w, h); x.fillStyle = '#FF7A5C'; x.fillRect(0, 0, w, 10); x.fillRect(0, h - 10, w, 10);
-      x.fillStyle = '#1A1220'; const s = fitText(x, q, 150, w - 120, DISP); x.textBaseline = 'middle'; x.fillText(q, 50, h * .42); x.fillStyle = '#B8904E'; x.font = `500 44px ${MONO}`; x.fillText('— ' + who, 54, h * .8) };
-    const front = textPlane(bw, bh, draw, 2048, 296), back = textPlane(bw, bh, draw, 2048, 296); back.rotation.y = Math.PI; ban.add(front); ban.add(back); front.position.set(bw / 2 + .4, -bh / 2, .02); back.position.set(bw / 2 + .4, -bh / 2, -.02);
+    // the quote is a banner wrapped on the envelope, as real balloon banners are, on both sides so one always faces you
+    const ER = 6.05, bh = 4.6, draw = (x, w, h) => { x.fillStyle = '#FFF3EA'; x.fillRect(0, 0, w, h); x.fillStyle = '#FF7A5C'; x.fillRect(0, 0, w, 10); x.fillRect(0, h - 10, w, 10);
+      x.fillStyle = '#1A1220'; x.textBaseline = 'middle'; if (fitText(x, q, 330, w - 120, DISP) >= 190) x.fillText(q, 50, h * .44); else { const wd = q.split(' '), m = Math.ceil(wd.length / 2), l1 = wd.slice(0, m).join(' '), l2 = wd.slice(m).join(' '); fitText(x, l1.length > l2.length ? l1 : l2, 230, w - 120, DISP); x.fillText(l1, 50, h * .27); x.fillText(l2, 50, h * .6) } x.fillStyle = '#B8904E'; x.font = `500 74px ${MONO}`; x.fillText('— ' + who, 54, h * .84) };
+    const btex = canvasTex(2048, 600, draw), bmat = mat('#ffffff', { map: btex, emissiveMap: btex, emissive: '#ffffff', emissiveIntensity: 0, roughness: .8 });
+    [0, Math.PI].forEach(o => add(new THREE.Mesh(new THREE.CylinderGeometry(ER, ER, bh, 48, 1, true, o - Math.PI * .42, Math.PI * .84), bmat), 0, 11.4, 0, b));
     noShadow(b);
-    const a0 = i / QUOTES.length * Math.PI * 2 + .4, R = 95 + (i % 3) * 32, hy = 28 + (i % 3) * 16;
-    BALLOONS.push({ b, ban, em, burner, a0, R, hy, sp: .006 + (i % 2) * .003, ph: i * 1.7 });
+    const cross = [-120, -70, 60, 100, 140][i], hy = 30 + (i % 3) * 15;
+    BALLOONS.push({ b, em, bmat, burner, s: -350 + i * 140, cross, hy, y: hy + (i % 2) * 4, vy: 0, th: 100, burn: 0, cool: 0, yaw: i, yw: .03 * (i % 2 ? 1 : -1), ph: i * 1.7 });
   });
 })();
 
 /* ---------- life: a few of the team training on 59, and the floor state ---------- */
 const GYMERS = [];
 (function buildGymers() {
-  [['pari', 6, -11.4, 'run'], ['kannagi', 10, -11.4, 'run'], ['raman', 18, -11.4, 'run'], ['rajendra', 4, -1.2, 'lift'], ['sembiyan', 31.2, 1, 'yoga'], ['mayan', 4.6, 9.4, 'bat']].forEach(([id, x, z, kind], i) => {
-    const a = AGENTS.find(q => q.id === id) || AGENTS[i]; const p = person(a, 70 + i); p.position.set(x, FY.gym + (kind === 'run' ? .22 : 0), z); p.rotation.y = kind === 'run' ? Math.PI : kind === 'bat' ? -Math.PI / 2 : 0; scene.add(p);
+  [['pari', 6, -11.4, 'run'], ['kannagi', 10, -11.4, 'run'], ['raman', 18, -11.4, 'run'], ['rajendra', 7.5, -2, 'lift'], ['sembiyan', 31.2, 1, 'yoga'], ['mayan', 23.4, 9.55, 'bat']].forEach(([id, x, z, kind], i) => {
+    const a = AGENTS.find(q => q.id === id) || AGENTS[i]; const p = person(a, 70 + i); p.position.set(x, FY.gym + (kind === 'run' ? .22 : 0), z); p.rotation.y = kind === 'bat' ? -Math.PI / 2 : 0; scene.add(p); // forward is -z: runners face the console and the glass
+    const u = p.userData;
+    if (kind === 'lift') { const bar = new THREE.Group(); bar.position.set(0, .54, -.14); u.spine.add(bar); add(cyl(.014, .014, 2.2, FM.chrome, 8), 0, 0, 0, bar).rotation.z = Math.PI / 2; [-.86, .86].forEach(x => add(cyl(.225, .225, .05, FM.black, 20), x, 0, 0, bar).rotation.z = Math.PI / 2) }
+    if (kind === 'bat') { const bat = new THREE.Group(); u.arms[1].hand.add(bat); add(cyl(.016, .016, .3, FM.black, 8), 0, -.12, 0, bat); add(box(.108, .56, .045, mat('#E8D3A2', { roughness: .6 })), 0, -.55, 0, bat); u.bat = bat }
     GYMERS.push({ p, kind, ph: i * 1.3 });
   });
 })();
@@ -1239,18 +1246,96 @@ function setFloor(f) {
   scene.traverse(o => { if (o.isCSS2DObject) { const of = o.userData.floor || 'office'; o.visible = of === f || (f === 'roof' && of === 'office') || (f === 'office' && of === 'roof') } });
   LIGHTS.gym.intensity = f === 'gym' ? 70 : 0; LIGHTS.spa.intensity = f === 'gym' ? 26 : 0; LIGHTS.park.intensity = f === 'park' ? 120 : 0; LIGHTS.park2.intensity = f === 'park' ? 90 : 0; LIGHTS.parkAmb.intensity = f === 'park' ? .9 : 0;
 }
-function extras(t, dt, n) {
-  BALLOONS.forEach(B => { const a = B.a0 + t * B.sp; B.b.position.set(CX + Math.cos(a) * B.R, B.hy + Math.sin(t * .4 + B.ph) * 2.2, Math.sin(a) * B.R * .8);
-    B.ban.rotation.y = Math.atan2(camera.position.x - B.b.position.x, camera.position.z - B.b.position.z) - Math.PI / 2; B.ban.rotation.z = Math.sin(t * .7 + B.ph) * .03;
-    const fire = (Math.sin(t * .9 + B.ph * 3) > .7 ? 1 : .15); B.burner.material.opacity = .3 + .7 * fire; B.em.emissiveIntensity = (.05 + .5 * fire) * (.2 + .8 * n) });
-  if (HELI.rotor && !RM) { HELI.rotor.rotation.y += dt * .6; HELI.tail.rotation.x += dt * 3 }
-  HELI.edge && HELI.edge.color.setRGB(.25 + .5 * (Math.sin(t * 2.2) > 0 ? 1 : .3), 1, .5);
+/* ---------- Raman's physics: one wind for the whole sky, a real net session, a rotor that spools ---------- */
+const G0 = 9.81, RHO = 1.2;
+// wind: power-law shear (exponent 1/7) on a 2.4 m/s breeze at roof height, with slow gusts
+const WIND = { dir: new THREE.Vector3(1, 0, .3).normalize(), at(h, t) { return 2.4 * Math.pow(Math.max(5, h + 190) / 195, 1 / 7) * (1 + .15 * Math.sin(t * .11) + .08 * Math.sin(t * .37 + 1.3)) } };
+// squat tempo: stand 1.2 s, lower 2.0 s, pause 0.3 s, drive up 1.2 s, lock out 0.8 s
+function squatDepth(c) { const sm = x => x * x * (3 - 2 * x); if (c < 1.2) return 0; if (c < 3.2) return sm((c - 1.2) / 2); if (c < 3.5) return 1; if (c < 4.7) return 1 - sm((c - 3.5) / 1.2); return 0 }
+// the net session: a bowling machine at 97 km/h, drag on a 156 g ball, a pitch that keeps half the bounce, a willow bat
+const NETBALL = { t: 0, tImp: 9, live: false, next: 2, mesh: null, v: new THREE.Vector3(), p: new THREE.Vector3(), hit: false, rest: 0 };
+(function buildBall() { NETBALL.mesh = add(new THREE.Mesh(new THREE.SphereGeometry(.036, 12, 10), mat('#B0182A', { roughness: .35, emissive: '#5A0A12', emissiveIntensity: .6 })), 0, -999, 0); NETBALL.mesh.visible = false })();
+const NET = { x0: 4.05, x1: 25.9, z: 9.4, hw: 1.56, top: 3.36, rel: new THREE.Vector3(5.3, 1.15, 9.4), contactX: 22.75 };
+const BALL_K = .5 * RHO * .5 * Math.PI * .036 * .036 / .156; // quadratic drag per metre
+function ballStep(p, v, dt) { const sp = v.length(); v.x -= BALL_K * sp * v.x * dt; v.y -= (G0 + BALL_K * sp * v.y) * dt; v.z -= BALL_K * sp * v.z * dt; p.addScaledVector(v, dt) }
+function launch() { // aim so it pitches on a good length, about 6 m short of the batter's stumps; solve the release angle by bisection
+  const y0 = FY.gym, v0 = 27, target = 18.5; let lo = -.2, hi = .1, ang = 0;
+  for (let k = 0; k < 24; k++) { ang = (lo + hi) / 2; const p = NET.rel.clone().setY(y0 + NET.rel.y), v = new THREE.Vector3(Math.cos(ang) * v0, Math.sin(ang) * v0, 0); let n = 0;
+    while (p.y > y0 + .036 && n++ < 400) ballStep(p, v, 1 / 240); if (p.x > target) hi = ang; else lo = ang }
+  NETBALL.p.copy(NET.rel).setY(y0 + NET.rel.y); NETBALL.v.set(Math.cos(ang) * v0, Math.sin(ang) * v0, (Math.random() - .5) * .5);
+  // predict the moment the ball reaches the bat so the swing starts on time (a real downswing takes ~0.25 s)
+  const p = NETBALL.p.clone(), v = NETBALL.v.clone(); let tt = 0, bounced = false;
+  while (p.x < NET.contactX && tt < 2) { ballStep(p, v, 1 / 240); tt += 1 / 240; if (!bounced && p.y < y0 + .036) { p.y = y0 + .036; v.y = -v.y * .5; v.x *= .88; bounced = true } }
+  Object.assign(NETBALL, { t: 0, tImp: tt, live: true, hit: false, bounced: false, rest: 0 }); NETBALL.mesh.visible = true }
+function netBall(dt) {
+  const B = NETBALL, y0 = FY.gym; B.t += dt;
+  if (!B.live) { B.next -= dt; if (B.next <= 0 && FLOOR === 'gym') launch(); return }
+  const n = Math.max(1, Math.ceil(dt * 240)), h = Math.min(dt, .05) / n;
+  for (let k = 0; k < n; k++) {
+    ballStep(B.p, B.v, h);
+    if (B.p.y < y0 + .036) { B.p.y = y0 + .036; if (!B.bounced && !B.hit) { B.v.y = -B.v.y * .5; B.v.x *= .88; B.bounced = true } else if (Math.abs(B.v.y) > .4) { B.v.y = -B.v.y * .35; B.v.x *= .8; B.v.z *= .8 } else { B.v.y = 0; const sp = Math.hypot(B.v.x, B.v.z), d = Math.min(sp, 1.6 * h); if (sp > 0) { B.v.x -= B.v.x / sp * d; B.v.z -= B.v.z / sp * d } } }
+    if (!B.hit && B.p.x >= NET.contactX) { // impact: e ~0.45 for leather on willow, effective bat mass ~0.5 kg at the sweet spot, bat ~20 m/s
+      const r = .156 / .5, eA = (.45 - r) / (1 + r), vb = 20, vin = B.v.length(), out = eA * vin + (1 + eA) * vb, a = .14 + Math.random() * .12, side = (Math.random() - .5) * .45;
+      B.v.set(-Math.cos(a) * Math.cos(side) * out, Math.sin(a) * out, Math.sin(side) * out); B.hit = true }
+    // the net is soft: it soaks up almost all of the ball's speed into it and lets the ball drop
+    const soak = axis => { const keep = B.v[axis]; B.v.multiplyScalar(.3); B.v[axis] = -keep * .08 }; // normal speed mostly absorbed, the rest damped
+    if (Math.abs(B.p.z - NET.z) > NET.hw) { B.p.z = NET.z + Math.sign(B.p.z - NET.z) * NET.hw; soak('z') }
+    if (B.p.y > y0 + NET.top) { B.p.y = y0 + NET.top; soak('y') }
+    if (B.p.x < NET.x0) { B.p.x = NET.x0; soak('x') } if (B.p.x > NET.x1) { B.p.x = NET.x1; soak('x') }
+  }
+  B.mesh.position.copy(B.p);
+  if (B.v.lengthSq() < .0004) B.rest += dt; if (B.rest > 1.4 || B.t > 9) { B.live = false; B.mesh.visible = false; B.next = 3.5 }
+}
+// a straight drive timed to the ball: back-lift as the machine releases, a ~0.25 s downswing to impact, then the follow-through
+function batSwing(u, tr, live) { const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) };
+  let w = 0; if (live) { if (tr < -.25) w = -sm((tr + NETBALL.tImp) / Math.max(.2, NETBALL.tImp - .25)); else if (tr < 0) w = -1 + (tr + .25) / .25; else if (tr < .45) w = sm(tr / .45); else w = 1 - sm((tr - .45) / 1.4) }
+  const back = Math.max(0, -w), thru = Math.max(0, w);
+  // the blade goes up behind the batter on the back-lift (toward the stumps), comes down straight through the line, and finishes high in front
+  u.arms[0].sh.rotation.x = u.arms[1].sh.rotation.x = .55 + back * .55 + thru * 1.6; u.arms[0].el.rotation.x = u.arms[1].el.rotation.x = .35 + back * .9;
+  u.spine.rotation.y = back * .45 - thru * .5; u.bat.rotation.x = -2.3 * back + 1.6 * thru; u.legs[0].knee.rotation.x = u.legs[1].knee.rotation.x = -.3 - thru * .15; u.spine.rotation.x = -.15 - thru * .1 }
+// the rotor: parked, then a start-up, a run at flight idle (Bell-407-class main rotor ~413 rpm), and a coast-down with the rotor brake
+const RT = { w: 0, phase: 'off', clock: 0 };
+function rotor(dt, t) { if (!HELI.rotor) return; const W = 413 / 60 * Math.PI * 2; RT.clock += dt;
+  if (RT.phase === 'off' && RT.clock > 40) { RT.phase = 'start'; RT.clock = 0 }
+  else if (RT.phase === 'start' && RT.clock > 45) { RT.phase = 'coast'; RT.clock = 0 }
+  else if (RT.phase === 'coast' && RT.w < .05) { RT.phase = 'off'; RT.clock = 0; RT.w = 0 }
+  if (RT.phase === 'start') RT.w += (W - RT.w) / 7 * dt; // the engine governor brings it up with a ~7 s time constant
+  else if (RT.phase === 'coast') RT.w = Math.max(0, RT.w - (.0009 * RT.w * RT.w + .05 + (RT.w < .4 * W ? 2.2 : 0)) * dt); // blade drag ~w^2, then the brake
+  if (RM) return; HELI.rotor.rotation.y += RT.w * dt; HELI.tail.rotation.x += RT.w * 5.2 * dt;
+  const blur = Math.min(1, RT.w / 14); HELI.blade.opacity = 1 - .8 * blur; HELI.disc.opacity = .16 * blur; HELI.tdisc.opacity = .2 * blur;
+  HELI.bladeT.opacity = 1 - .9 * Math.min(1, RT.w * 5.2 / 14) }
+// the windsock fills with the wind (full at ~15 knots), turns downwind, and the rotor downwash adds to it when the helicopter runs
+function sock(t) { if (!HELI.sock) return; const wv = WIND.at(ROOF_Y + 4, t) + 6 * Math.min(1, RT.w / 40), fill = Math.min(1, wv / 7.7);
+  HELI.sock.rotation.y = Math.atan2(WIND.dir.x, WIND.dir.z) + (RM ? 0 : Math.sin(t * 2.3) * .06 * fill);
+  HELI.sock.rotation.x = (1 - fill) * 1.25 + (RM ? 0 : Math.sin(t * 7.1) * .025 * fill) }
+function extras(t, dt, n) { dt = Math.min(dt, .1); // a long frame (tab in the background) must not make the physics jump
+  // Raman's balloon: it drifts with the air (horizontal drag brings it to wind speed), and climbs or sinks on envelope heat.
+  // Envelope air sits ~100 K above the outside air; each kelvin more gives ~0.018 m/s^2 of lift (88 N per K on a ~4.9 t system, added mass included).
+  // The envelope cools with a ~1000 s time constant (~0.1 K/s at trim); a 2.5 s burner blast adds ~3 K; vertical drag ~0.012 v|v|.
+  // The pilot reads the variometer and fires when the height 20 s ahead (y + v t + a t^2 / 2) would be below plan: about one blast every 30 s.
+  const step = Math.min(dt, .1), cr = new THREE.Vector3(-WIND.dir.z, 0, WIND.dir.x);
+  BALLOONS.forEach(B => {
+    if (!RM) { const w = WIND.at(B.y, t); B.s += w * step; if (B.s > 350) { B.s = -350; B.vy = 0; B.th = 100; B.y = B.hy }
+      const acc = .018 * (B.th - 100); if (B.burn <= 0 && B.cool <= 0 && B.y + B.vy * 20 + acc * 200 < B.hy) { B.burn = 2.5; B.cool = 5.5 }
+      B.burn -= step; B.cool -= step; B.th += ((B.burn > 0 ? 1.2 : 0) - B.th / 1000) * step;
+      B.vy += (acc - .012 * B.vy * Math.abs(B.vy)) * step; B.y += B.vy * step;
+      B.yw += (-.004 * B.yw + (Math.sin(t * .05 + B.ph) * .0015)) * step * 10; B.yaw += B.yw * step }
+    B.b.position.set(CX, 0, 0).addScaledVector(WIND.dir, B.s).addScaledVector(cr, B.cross); B.b.position.y = B.y; B.b.rotation.y = B.yaw;
+    const fire = B.burn > 0 ? .85 + .15 * Math.sin(t * 40) : .12; B.burner.material.opacity = .25 + .75 * fire; B.em.emissiveIntensity = (.03 + .55 * (B.burn > 0 ? 1 : 0)) * (.2 + .8 * n); B.bmat.emissiveIntensity = .28 * n });
+    HELI.edge && HELI.edge.color.setRGB(.25 + .5 * (Math.sin(t * 2.2) > 0 ? 1 : .3), 1, .5);
   LIGHTS.lounge.intensity = 6 + 14 * n;
   if (!RM) GYMERS.forEach(G => { const u = G.p.userData, s = t * (G.kind === 'run' ? 9 : 2) + G.ph;
-    if (G.kind === 'run') { u.legs[0].hip.rotation.x = Math.sin(s) * .7; u.legs[1].hip.rotation.x = -Math.sin(s) * .7; u.legs[0].knee.rotation.x = -.4 - Math.max(0, -Math.sin(s)) * .8; u.legs[1].knee.rotation.x = -.4 - Math.max(0, Math.sin(s)) * .8; u.arms[0].sh.rotation.x = -Math.sin(s) * .6; u.arms[1].sh.rotation.x = Math.sin(s) * .6; u.arms[0].el.rotation.x = u.arms[1].el.rotation.x = 1.2; u.hips.position.y = .95 + Math.abs(Math.sin(s)) * .04 }
-    else if (G.kind === 'lift') { const k = (Math.sin(s) + 1) / 2; u.hips.position.y = .95 - k * .35; u.legs[0].hip.rotation.x = u.legs[1].hip.rotation.x = k * 1.1; u.legs[0].knee.rotation.x = u.legs[1].knee.rotation.x = -k * 1.6; u.arms[0].sh.rotation.x = u.arms[1].sh.rotation.x = 2.6 }
+    // Raman: running at ~172 steps a minute; the body rises ~6 cm in flight and drops at mid-stance, the trunk leans a little forward
+    if (G.kind === 'run') { u.legs[0].hip.rotation.x = Math.sin(s) * .7; u.legs[1].hip.rotation.x = -Math.sin(s) * .7; u.legs[0].knee.rotation.x = -.4 - Math.max(0, -Math.sin(s)) * .8; u.legs[1].knee.rotation.x = -.4 - Math.max(0, Math.sin(s)) * .8; u.arms[0].sh.rotation.x = -Math.sin(s) * .6; u.arms[1].sh.rotation.x = Math.sin(s) * .6; u.arms[0].el.rotation.x = u.arms[1].el.rotation.x = 1.2; u.hips.position.y = .92 + Math.abs(Math.sin(s)) * .06; u.spine.rotation.x = -.1 }
+    // a front squat with the feet planted: thigh and shin angles set the hip height, the hips sit back so the weight stays over mid-foot
+    else if (G.kind === 'lift') { const k = squatDepth((t + G.ph) % 5.5), f1 = 1.25 * k, f2 = .55 * k, L1 = .44, L2 = .43;
+      u.hips.position.y = .95 - (L1 + L2 - L1 * Math.cos(f1) - L2 * Math.cos(f2)); u.hips.position.z = L1 * Math.sin(f1) - L2 * Math.sin(f2);
+      u.legs[0].hip.rotation.x = u.legs[1].hip.rotation.x = f1; u.legs[0].knee.rotation.x = u.legs[1].knee.rotation.x = -(f1 + f2); u.spine.rotation.x = -.45 * k;
+      u.arms[0].sh.rotation.x = u.arms[1].sh.rotation.x = 1.75; u.arms[0].el.rotation.x = u.arms[1].el.rotation.x = 1.9 }
     else if (G.kind === 'yoga') { u.arms[0].sh.rotation.z = -2.6 - Math.sin(s) * .2; u.arms[1].sh.rotation.z = 2.6 + Math.sin(s) * .2; u.spine.rotation.z = Math.sin(s * .5) * .12 }
-    else { const k = Math.max(0, Math.sin(s * 1.6)); u.arms[0].sh.rotation.x = u.arms[1].sh.rotation.x = .4 + k * 1.6; u.spine.rotation.y = -k * .9; u.legs[0].knee.rotation.x = u.legs[1].knee.rotation.x = -.3 } });
+    else batSwing(u, NETBALL.t - NETBALL.tImp, NETBALL.live) });
+  if (!RM) netBall(dt);
+  rotor(dt, t); sock(t);
 }
 
 /* ---------- where people can go ---------- */
@@ -1513,7 +1598,7 @@ const PLACES = [
   { f: 'roof', k: 'Helipad', d: 'Roof · west sky terrace. VIP arrivals land here, next to the office.', v: [-14, 24, 22, -37, 7.6, -4] },
   { f: 'roof', k: 'Smoking lounge', d: 'Roof · its own glass room on the terrace, away from the office air.', v: [-22, 12, 22, -31, 8.6, 9.5] },
   { f: 'gym', k: 'Gym', d: 'Floor 59 · lift down one floor. Cardio by the window, weights in the middle.', v: [30, FY.gym + 3.2, 9, 8, FY.gym + 1.4, -6] },
-  { f: 'gym', k: 'Cricket net', d: "Floor 59 · south side. Tamil's touch: a full-length net with a bowling machine.", v: [-2, FY.gym + 2.6, 4.2, 16, FY.gym + 1.2, 9.6] },
+  { f: 'gym', k: 'Cricket net', d: "Floor 59 · south side. Tamil's touch: a full-length net with a bowling machine.", v: [17.2, FY.gym + 1.9, 6.6, 23.2, FY.gym + .8, 9.5] },
   { f: 'gym', k: 'Washrooms', d: 'Floor 59 · west, through the marble doors. Spa-style, five-star finish.', v: [-9.2, FY.gym + 2.4, 4.6, -14, FY.gym + 1.6, 12.4] },
   { f: 'park', k: 'Parking', d: 'P1 · take the lift down. EV charging along the north wall.', v: [30, FY.park + 3, 6, 6, FY.park + .8, -6] },
 ];
@@ -1544,6 +1629,32 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); EX.acc += e.deltaY; 
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
   if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goPlace(EX.i + 1) } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goPlace(EX.i - 1) } });
 guideUI();
+// Sembiyan's layout rule: the guide takes only the space nothing else is using.
+// Desktop: the right column between the header buttons and the agent card. Phone: a bar just above the staff directory.
+function layoutGuide() {
+  const G = GUIDE, R = el => el.getBoundingClientRect(), vh = innerHeight, gap = 14;
+  const acts = R(document.querySelector('.acts')), panel = $('#panel'), pOpen = panel.classList.contains('open'), pr = R(panel), dir = R($('#dir'));
+  G.classList.remove('compact', 'tiny', 'off');
+  if (innerWidth > 820) {
+    const top = acts.bottom + gap, bottom = (pOpen ? pr.top : vh - 20) - gap, room = bottom - top;
+    G.style.left = 'auto'; G.style.bottom = 'auto';
+    if (room < 96) { G.classList.add('off'); return }
+    G.style.maxHeight = room + 'px';
+    if (G.scrollHeight > room) G.classList.add('compact');
+    if (G.scrollHeight > room) G.classList.add('tiny');
+    const h = Math.min(G.offsetHeight, room); G.style.top = Math.round(top + Math.max(0, (room - h) / 2)) + 'px';
+  } else {
+    const head = R(document.querySelector('.brand')), floorY = pOpen ? Math.min(pr.top, dir.top) : dir.top;
+    G.style.top = 'auto'; G.style.left = ''; G.style.bottom = Math.round(vh - floorY + 10) + 'px';
+    const room = floorY - 10 - (head.bottom + 10);
+    G.style.maxHeight = Math.max(0, room) + 'px';
+    if (pOpen || room < 90) G.classList.add('off'); else if (G.scrollHeight > room) G.classList.add('tiny');
+  }
+}
+addEventListener('resize', layoutGuide); new MutationObserver(() => { if ($('#panel').classList.contains('open')) $('#hint').style.opacity = 0 }).observe($('#panel'), { attributes: true, attributeFilter: ['class'] }); new MutationObserver(layoutGuide).observe($('#panel'), { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(layoutGuide).observe($('#dir'), { attributes: true, attributeFilter: ['class'] });
+$('#gtoggle').addEventListener('click', () => { if (innerWidth <= 820 && GUIDE.classList.contains('open')) { $('#dir').classList.add('min'); $('#dir h2').setAttribute('aria-expanded', 'false') } requestAnimationFrame(layoutGuide) });
+$('#dir h2').addEventListener('click', () => { if (innerWidth <= 820 && !$('#dir').classList.contains('min')) { GUIDE.classList.remove('open'); $('#gtoggle').setAttribute('aria-expanded', 'false') } }); requestAnimationFrame(layoutGuide); setTimeout(layoutGuide, 600);
 
 /* ---------- the office at load: most at their desks, a few already on a break ---------- */
 const clock = new THREE.Clock();
