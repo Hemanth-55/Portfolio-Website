@@ -18,4 +18,4 @@ Make the office easy to scroll through, with more camera angles and directions t
 - Headless harness: each stop rendered at 1280×800 (sunset), the helipad at 390×844 (night), and the full tour run. 0 new errors (the one shader message is the glass material on WebGL1). Fixed after the first look: black washroom mirrors, near-black cars, dim parking.
 
 ## Shipped
-- Waiting for Hemi's yes. Preview only.
+- Hemi said "Put it live" (13 Dec, 4:16 AM ET); main fast-forwarded to 73903cc, production dpl_5pQb8SEwViFBuPx6ZJ7pyojGpU8e READY on hemi5.vercel.app, live HTML checked.
