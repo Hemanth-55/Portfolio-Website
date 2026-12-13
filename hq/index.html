@@ -391,6 +391,14 @@ function facadeMat(color, kind, seed = 0, top = 0) {
 // the tower we sit on: lit limestone, with a brass crown at the roof line
 const TOWER_H = -CITY_Y - .4;
 add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), facadeMat('#B6A384', 5, .37, TOWER_H)), CX, CITY_Y + TOWER_H / 2, 0);
+/* smart glass (Hemi's ask): every window of the tower is one pane of a screen, and together they show one picture,
+   the photo from the front page of his website. One-sided, facing out, so the floors inside still look out at the city. */
+const GLASS = { mat: [] };
+{ const tl = new THREE.TextureLoader(), yc = CITY_Y + TOWER_H / 2, faces = [['wide', FW + 4, CX, D / 2 + 2.06, 0], ['wide', FW + 4, CX, -D / 2 - 2.06, Math.PI], ['side', D + 4, CX + FW / 2 + 2.06, 0, Math.PI / 2], ['side', D + 4, CX - FW / 2 - 2.06, 0, -Math.PI / 2]];
+  const tex = {}; ['wide', 'side'].forEach(k => { const url = `./media/tower-glass-${k}.webp`, o = window.__texOverride && window.__texOverride[url];
+    const t = o ? new THREE.DataTexture(o.data, o.w, o.h) : tl.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (o) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true } tex[k] = t });
+  faces.forEach(([k, w, x, z, ry]) => { const m = new THREE.MeshBasicMaterial({ map: tex[k], toneMapped: false, color: '#9A8C88' }); GLASS.mat.push(m);
+    const pl = add(new THREE.Mesh(new THREE.PlaneGeometry(w, TOWER_H), m), x, yc, z); pl.rotation.y = ry; pl.castShadow = pl.receiveShadow = false }) }
 add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
 const SPIRE = mat('#D8CDB4', { roughness: .3, metalness: .6, emissive: '#F4E7C8', emissiveIntensity: .2 });
 const CITYFX = [];
@@ -420,7 +428,7 @@ function billboard(t, n) {
   const cyc = Math.max(0, t - BILL.off) / BILL.T, i = Math.floor(cyc) % BILLS.length, f = (cyc % 1) * BILL.T, k = RM ? 0 : Math.max(0, (f - (BILL.T - BILL.F)) / BILL.F);
   const key = i + ':' + (k ? Math.round(k * 20) : 0);
   if (key !== BILL.last) { BILL.last = key; BILL.i = i; BILL.k = k; const { x, c } = BILL.tex.userData; drawBill(x, c.width, c.height); BILL.tex.needsUpdate = true }
-  BILL.face.color.setScalar(.62 + .55 * n); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
+  BILL.face.color.setScalar(.62 + .55 * n); GLASS.mat.forEach(m => m.color.setScalar(.8 + .25 * n)); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
   if (SIGN.face) { SIGN.face.color.setRGB(.86 + .3 * n, .7 + .38 * n, .46 + .48 * n); SIGN.halo.opacity = .55 * n; SIGN.bulbs.color.setRGB(.3 + .7 * n, .26 + .64 * n, .2 + .46 * n) }
 }
 (function buildCity() {
@@ -551,20 +559,17 @@ function billboard(t, n) {
     let y = stack(g, m, [[60, 40, 100], [34, 34, 60], [26, 26, 40]]); put(g, sq(4, 30, 30), SPIRE, 0, y, 0); top(g, needle(g, y + 30, 2.2, 11)) }
   // a neighbour with our billboard on its roof, facing the office
   const bbTop = -CITY_Y - 16; add(new THREE.Mesh(new THREE.BoxGeometry(38, bbTop, 34), facadeMat('#6E3B2C', 0, .44, bbTop)), BB[0], bbTop / 2, BB[1], city);
-  // a proper New York rooftop billboard (Sembiyan): lattice steel, a catwalk, gooseneck lamps, three messages that cross-fade
-  const bb = new THREE.Group(); bb.position.set(BB[0], bbTop, BB[1]); bb.rotation.y = Math.atan2(-BB[0], -BB[1]); city.add(bb);
-  BILL.face = new THREE.MeshBasicMaterial({ toneMapped: false });
-  add(new THREE.Mesh(new THREE.PlaneGeometry(36, 11), BILL.face), 0, 10.6, 0, bb);
-  add(box(37, 12, .5, M.steel), 0, 10.6, -.3, bb); add(box(37.4, .32, 1, M.brass), 0, 16.75, -.15, bb);
-  [-15, -5, 5, 15].forEach(x => add(box(.45, 4.8, .45, M.steel), x, 2.4, -.6, bb));
-  [-10, 0, 10].forEach(x => [1, -1].forEach(s => { const b = add(box(.2, Math.hypot(10, 4.6), .2, M.steel), x, 2.4, -.6, bb); b.rotation.z = s * Math.atan2(10, 4.6) }));
-  add(box(37, .16, 1.8, M.steel), 0, 4.7, .9, bb); add(box(37, .08, .08, M.brass), 0, 5.75, 1.75, bb);
-  for (let x = -18; x <= 18.01; x += 3) add(box(.08, 1.05, .08, M.steel), x, 5.2, 1.75, bb);
-  BILL.lamp = new THREE.MeshBasicMaterial({ color: '#5A5048', toneMapped: false });
-  [-15, -9, -3, 3, 9, 15].forEach(x => { add(box(.1, 1.7, .1, M.steel), x, 5.55, 1.6, bb); add(box(.1, .1, 1.3, M.steel), x, 6.35, 2.2, bb);
-    add(box(1.1, .32, .5, M.steel), x, 6.35, 2.85, bb); add(box(.9, .06, .3, BILL.lamp), x, 6.5, 2.75, bb) });
   city.updateMatrixWorld(true);
-  BILL.target = bb.localToWorld(new THREE.Vector3(0, 10.6, 0)); BILL.cam = bb.localToWorld(SMALL ? new THREE.Vector3(0, 16, 92) : new THREE.Vector3(6, 14, 50));
+  // two billboards on our own tower, one on each side, facing the people of the city (Hemi's ask; Sembiyan's frame)
+  BILL.face = new THREE.MeshBasicMaterial({ toneMapped: false }); BILL.lamp = new THREE.MeshBasicMaterial({ color: '#5A5048', toneMapped: false }); BILL.boards = [];
+  [[1, Math.PI / 2], [-1, -Math.PI / 2]].forEach(([sd, ry]) => {
+    const bb = new THREE.Group(); bb.position.set(CX + sd * (FW / 2 + 2.1), -11.5, 0); bb.rotation.y = ry; scene.add(bb); BILL.boards.push(bb);
+    add(new THREE.Mesh(new THREE.PlaneGeometry(27, 8.25), BILL.face), 0, 0, .75, bb);
+    add(box(28, 9.2, .5, M.steel), 0, 0, .35, bb); add(box(28.4, .3, .9, M.brass), 0, 4.75, .5, bb); add(box(28.4, .3, .9, M.brass), 0, -4.75, .5, bb);
+    [-11, -3.7, 3.7, 11].forEach(x => { add(box(.12, .12, 1.6, M.steel), x, -5.3, 1.2, bb); add(box(.9, .26, .45, M.steel), x, -5.3, 2.05, bb); add(box(.72, .05, .26, BILL.lamp), x, -5.17, 2, bb) });
+    bb.traverse(o => { o.castShadow = false }) });
+  scene.updateMatrixWorld(true);
+  BILL.target = BILL.boards[0].localToWorld(new THREE.Vector3(0, 0, 0)); BILL.cam = BILL.boards[0].localToWorld(SMALL ? new THREE.Vector3(-6, 8, 78) : new THREE.Vector3(-10, 6, 46));
   // suspension bridges over the East River, cables strung with lights
   const BL = [], stone = mat('#5F574D', { roughness: .8, emissive: '#FFD7A0', emissiveIntensity: .0 }); CITYFX.stone = stone;
   [2450, 1850, -900].forEach(bz => {
@@ -1849,7 +1854,7 @@ const STEPS = [
   zoneStep('arcade', 'Arcade', "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.", [27.8, 5.6, 4.4, 33.8, 1.2, .5], { lift: 4, swing: -4 }),
   zoneStep('console', 'Game room', 'Football on the console, on vintage brown leather couches.', [31.2, 6.4, 15.4, 28.4, 1, 8.8], { lift: 3.5, swing: 5 }),
   { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 14.5, SMALL ? 36 : 21, CX, ROOF_Y + 3.6, -D / 2, 3.2, { lift: 6, swing: -6 }, .015), done: e => e > 5.5 },
-  { k: 'The billboard', txt: 'Across the street: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
+  { k: 'The billboards', txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   { k: "That's the office", txt: 'Drag to look around 360°. Click anyone to meet them, or scroll to walk every floor: the gym, the helipad, even parking.', enter: () => { flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }); drift = 0 }, done: e => e > 6 },
 ];
 let tour = null;

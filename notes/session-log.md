@@ -1,5 +1,8 @@
 # Build log (newest first)
 
+## 2026-12-13: billboards facing the city, smart-glass tower (live)
+- Done: two billboards on our tower's east and west faces facing the city; all four faces are smart glass showing Hemi's website photo as one image. Details in website-docs/21.
+
 ## 2026-12-13: smooth office on every floor, and Hoyte's video tour cover (live)
 - Done: draw only the current floor, no glass transmission pass, faces only up close, lighter shadows, adaptive resolution; 18 s video tour as the HQ cover. Details in website-docs/20.
 - Next: Tamil's voice assistant at the war-room table (Tamil voice team).
