@@ -30,3 +30,6 @@ Arangam, the new department: Rajasimha (3D venue) with Sembiyan (web design), Ku
 
 ## Checks
 - Headless WebGL harness (xvfb + headless-gl + jsdom, sim clock): overview, day, price colours, card, seat views (field box, grandstand with a post in view, wall top), night. 0 page errors.
+
+## Live
+- 13 Dec 2026, 11:15 AM ET, on Hemi's word ("Put it live"): main fast-forwarded to 7807e04; production deployment dpl_ABBZFeKc3yLS1CrWgPJwcETrDLXG READY; hemi5.vercel.app/arena/ serves the new page.
