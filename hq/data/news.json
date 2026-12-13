@@ -1,0 +1,11 @@
+{
+  "updated": "13 Dec 2026",
+  "note": "Kept by the News desk (Tamil AI News). Headlines as the source wrote them; each links to its source page in the desk's brief.",
+  "items": [
+    { "tag": "Sports business", "t": "Five ways AI is transforming the business of sport", "src": "SportsPro", "date": "Dec 11", "url": "https://www.sportspro.com/analysis/technology/ai-sport-business-trends-content-stadiums-personalisation/" },
+    { "tag": "Coaching", "t": "AI Is Changing Golf Instruction, and as a PGA Coach, I Welcome It", "src": "Yahoo Sports", "date": "Dec 10", "url": "https://sports.yahoo.com/golf/articles/ai-changing-golf-instruction-pga-220000831.html" },
+    { "tag": "Sports tech", "t": "Smart tracks set to transform athletics", "src": "Inside the Games", "date": "Dec 8", "url": "https://www.insidethegames.biz/articles/smart-tracks-set-to-transform-athletics" },
+    { "tag": "Sports media", "t": "CAZ Investments bullish on sports as streaming competition intensifies", "src": "Mergermarket", "date": "Dec 10", "url": "https://ionanalytics.com/insights/mergermarket/caz-investments-bullish-on-sports-as-streaming-competition-intensifies/" },
+    { "tag": "AI", "t": "Google Unveils Gemini Minis, AI Co-Workers for Teams", "src": "SQ Magazine", "date": "Dec 10", "url": "https://sqmagazine.co.uk/google-gemini-agent-global-rollout-minis/" }
+  ]
+}
