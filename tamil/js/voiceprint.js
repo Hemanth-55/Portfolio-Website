@@ -41,3 +41,11 @@ export async function embed(pcm16k) {
   state = 'ready';
   return embedding;
 }
+
+/** On-device speech-to-text, used when device dictation isn't available or privacy mode is on. */
+export async function transcribe(pcm16k) {
+  const copy = new Float32Array(pcm16k);
+  const { text } = await call({ type: 'transcribe', pcm: copy }, [copy.buffer]);
+  return text.replace(/^\[.*?\]$/, '').trim(); // drop "[BLANK_AUDIO]" style markers
+}
+export const warmUpTranscriber = () => call({ type: 'load-asr' });

@@ -32,6 +32,7 @@ body{display:flex;flex-direction:column;min-height:100dvh;overflow:hidden;
   background:radial-gradient(120% 70% at 50% 42%,#26091D 0%,#14060F 45%,var(--bg) 75%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;height:56px;flex:none}
@@ -183,9 +184,13 @@ pre.log{font:12px/1.5 var(--mono);white-space:pre-wrap;color:var(--mute);text-al
 
   <div class="label">Listening</div>
   <div class="group">
+    <div class="row"><span class="k">Words by</span>
+      <select id="sttPick" style="width:auto" aria-label="Speech to text"><option value="auto">Device dictation</option><option value="private">On-device only (private)</option></select></div>
     <div class="row"><span class="k">Accent model</span>
       <select id="langPick" style="width:auto" aria-label="Accent model"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select></div>
   </div>
+
+  <p class="fine">Device dictation is fastest. On-device only keeps even the words on this phone (a one-time ~80 MB download) and is used automatically when dictation isn't available.</p>
 
   <div class="label">Brain</div>
   <div class="group">

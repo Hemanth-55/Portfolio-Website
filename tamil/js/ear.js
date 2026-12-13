@@ -47,11 +47,32 @@ async function toMono16k(chunks, rate) {
  */
 export function listen(opts = {}) {
   const { lang = 'en-IN', onInterim = () => {}, maxSec = 14, silenceSec = 1.1, waitSec = 7, transcribe = true } = opts;
+  // Start the audio clock and the recogniser right away, inside the tap, so iPhone allows both.
+  ctx = ctx && ctx.state !== 'closed' ? ctx : new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume?.().catch(() => {});
+  let finalText = '', interimText = '', recDone = !transcribe || !SR, finished = false, recError = null;
+  let rec = null;
+  let maybeFinish = () => {};
+  if (transcribe && SR) {
+    rec = new SR();
+    rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+      }
+      interimText = interim;
+      onInterim((finalText + ' ' + interim).trim());
+    };
+    rec.onerror = e => { recError = e.error || 'error'; recDone = true; maybeFinish(); };
+    rec.onend = () => { recDone = true; maybeFinish(); };
+    try { rec.start(); } catch { recDone = true; recError = 'start-failed'; }
+  }
   let stopFn = () => {};
   const done = new Promise(async (resolve, reject) => {
-    try { await openMic(); } catch (e) { return reject(new Error('Microphone permission is needed. Allow it in the browser and try again.')); }
-    ctx = ctx && ctx.state !== 'closed' ? ctx : new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
+    try { await openMic(); } catch (e) { try { rec?.abort(); } catch { /* ignore */ } return reject(new Error('Microphone permission is needed. Allow it in the browser and try again.')); }
+    if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
     const rate = ctx.sampleRate;
     const source = ctx.createMediaStreamSource(stream);
     const proc = ctx.createScriptProcessor(4096, 1, 1);
@@ -61,25 +82,6 @@ export function listen(opts = {}) {
     const frames = [];            // every frame, so speech edges aren't clipped
     const voiced = [];            // which frames held speech
     let noise = 0.004, started = false, lastVoice = 0, t0 = performance.now();
-    let finalText = '', interimText = '', recDone = !transcribe || !SR, finished = false;
-
-    let rec = null;
-    if (transcribe && SR) {
-      rec = new SR();
-      rec.lang = lang; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-      rec.onresult = e => {
-        let interim = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const r = e.results[i];
-          if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
-        }
-        interimText = interim;
-        onInterim((finalText + ' ' + interim).trim());
-      };
-      rec.onerror = () => { recDone = true; };
-      rec.onend = () => { recDone = true; maybeFinish(); };
-      try { rec.start(); } catch { recDone = true; }
-    }
 
     proc.onaudioprocess = e => {
       const data = new Float32Array(e.inputBuffer.getChannelData(0));
@@ -106,7 +108,7 @@ export function listen(opts = {}) {
     }
     stopFn = stop;
 
-    async function maybeFinish() {
+    maybeFinish = async function () {
       if (!stopped || !recDone || finished) return;
       finished = true;
       // Keep speech frames plus a little padding around them for the voiceprint.
@@ -116,8 +118,8 @@ export function listen(opts = {}) {
       }
       const speechSec = voiced.filter(Boolean).length * 4096 / rate;
       const pcm = await toMono16k(keep, rate);
-      resolve({ text: (finalText || interimText).trim(), pcm, speechSec, heard: started });
-    }
+      resolve({ text: (finalText || interimText).trim(), pcm, speechSec, heard: started, recError });
+    };
   });
   return { done, stop: () => stopFn() };
 }

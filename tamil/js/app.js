@@ -21,7 +21,7 @@ let hiddenAt = 0;
 
 const defaults = () => ({
   profile: core.newProfile(), tasks: [], facts: [], history: [],
-  settings: { voiceName: '', lang: 'en-IN', brain: 'gemini', geminiKey: '', geminiModel: '', ollamaUrl: '' },
+  settings: { voiceName: '', lang: 'en-IN', stt: 'auto', brain: 'gemini', geminiKey: '', geminiModel: '', ollamaUrl: '' },
 });
 
 // ---------------- UI helpers ----------------
@@ -129,7 +129,8 @@ async function startListening() {
   mouth.stop();
   lastActive = Date.now();
   setMode('listening'); setStatus('Listening', 'live'); show('', '');
-  session = ear.listen({ lang: state.settings.lang, onInterim: t => show(t) });
+  const privateWords = state.settings.stt === 'private' || !ear.canTranscribe;
+  session = ear.listen({ lang: state.settings.lang, onInterim: t => show(t), transcribe: !privateWords });
   let heard;
   try { heard = await session.done; }
   catch (e) { setMode('idle'); setStatus('Mic blocked', 'bad'); toast(e.message); return; }
@@ -138,6 +139,11 @@ async function startListening() {
 }
 
 async function handle({ text, pcm, speechSec, heard }) {
+  if (heard && !text && pcm.length) {
+    // Dictation unavailable or blocked (for example in a Home Screen app): transcribe on this device instead.
+    setMode('thinking'); setStatus('Transcribing on device');
+    try { text = await vp.transcribe(pcm); } catch { text = ''; }
+  }
   if (!heard || !text) {
     setMode('idle'); setStatus('Ready');
     show('', heard ? "I didn't catch the words. Try once more?" : '');
@@ -314,6 +320,7 @@ function renderSettings() {
   for (const v of mouth.listVoices()) { const o = document.createElement('option'); o.value = v.name; o.textContent = `${v.name} · ${v.lang}`; pick.appendChild(o); }
   pick.value = s.voiceName;
   $('#langPick').value = s.lang;
+  $('#sttPick').value = s.stt || 'auto';
   $('#brainPick').value = s.brain;
   $('#geminiKey').value = s.geminiKey ? '••••••••••••' : '';
   $('#ollamaUrl').value = s.ollamaUrl || '';
@@ -326,6 +333,7 @@ function renderSettings() {
 $('#voicePick').onchange = async e => { state.settings.voiceName = mouth.useVoice(e.target.value); await persist(); };
 $('#voiceTest').onclick = () => mouth.say("Hi Hemi. I'm Tamil. Let's get to work.");
 $('#langPick').onchange = async e => { state.settings.lang = e.target.value; await persist(); };
+$('#sttPick').onchange = async e => { state.settings.stt = e.target.value; await persist(); if (e.target.value === 'private') { toast('Getting the on-device transcriber ready'); vp.warmUpTranscriber().then(() => toast('On-device transcriber ready')).catch(() => toast('Transcriber could not load')); } };
 $('#brainPick').onchange = async e => { state.settings.brain = e.target.value; await persist(); renderSettings(); };
 $('#geminiKey').onchange = async e => { const v = e.target.value.trim(); if (v && !v.startsWith('•')) { state.settings.geminiKey = v; state.settings.brain = 'gemini'; await persist(); toast(`Brain: ${brainName(state.settings)}`); } };
 $('#ollamaUrl').onchange = async e => { state.settings.ollamaUrl = e.target.value.trim(); await persist(); };
@@ -476,8 +484,18 @@ async function selfTest() {
     const prof = { base: [{ v: embs['1_1'], at: Date.now() }], recent: [] };
     const pass = same1 > core.VOICE.ACCEPT && same2 > core.VOICE.ACCEPT && diff < core.VOICE.ACCEPT
       && core.decide(core.scoreVoice(embs['1_2'], prof), 3) === 'accept' && core.decide(core.scoreVoice(embs['2_1'], prof), 3) === 'confirm';
-    log(pass ? 'SELFTEST PASS' : 'SELFTEST FAIL');
-    document.title = pass ? 'Tamil selftest PASS' : 'Tamil selftest FAIL';
+    log('Loading on-device transcriber…');
+    let t1 = performance.now();
+    const words = await vp.transcribe(await (async () => {
+      const buf = await ac.decodeAudioData(await (await fetch('https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav')).arrayBuffer());
+      const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000);
+      const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+      return (await off.startRendering()).getChannelData(0);
+    })());
+    log(`transcribed in ${((performance.now() - t1) / 1000).toFixed(1)} s: "${words}"`);
+    const asrOk = /ask not what your country/i.test(words);
+    log(pass && asrOk ? 'SELFTEST PASS' : `SELFTEST FAIL (voice ${pass}, words ${asrOk})`);
+    document.title = pass && asrOk ? 'Tamil selftest PASS' : 'Tamil selftest FAIL';
   } catch (e) { log('SELFTEST ERROR ' + e.message); document.title = 'Tamil selftest ERROR'; }
 }
 
