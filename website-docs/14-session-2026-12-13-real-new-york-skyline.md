@@ -18,8 +18,8 @@ Make the city behind the office look like New York when the tour starts: the ico
 ## Checks
 - Headless harness (Three.js 0.160 on headless-gl under xvfb, jsdom, simulated clock): opening shot and skyline views at 1280×800 and 390×844, at night and at sunset. 0 new errors (the one shader message is the glass material on WebGL1; real browsers use WebGL2). Harness colours look washed out; real browsers don't.
 
-## Not live yet
-- Waits on Hemi's yes. To ship: fast-forward main to feat/office-skyline.
+## Shipped
+- Hemi said "Put it live" (13 Dec, 3:23 AM ET) for the skyline and the lights; main fast-forwarded to d3e4cb2, production READY on hemi5.vercel.app.
 
 ## Later the same night: New York lights come alive (Sembiyan)
 - Hemi asked for livelier lights on every floor and a more realistic New York, with Sembiyan trained on stronger palettes and immersive lighting (Sembiyan's playbook: Cric-Secrets company/sembiyan/immersive-lighting-playbook.md).

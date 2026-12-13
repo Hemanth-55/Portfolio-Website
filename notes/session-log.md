@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-13: real New York skyline and living city lights (commit d3e4cb2, live)
+- Done: 13 landmarks at real positions and heights, Central Park in place, tour opens on the skyline, every floor lit at night with mixed colour temperatures and slow window timers. Details in website-docs/14.
+- Next: Hemi's look on a real phone.
+
 ## 2026-12-13: HQ billboard and rooftop logo (commit 24033eb, live)
 - Done: Cric Secrets mark, lit rooftop sign, proper billboard with three messages, two new tour stops. Details in website-docs/13.
 - Live on Hemi's yes (13 Dec, 2:17 AM ET): main fast-forwarded, production deployment dpl_5VmxLGjqAjYyqpZizEnCatLAgj1j READY on hemi5.vercel.app.
