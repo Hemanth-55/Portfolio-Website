@@ -215,7 +215,7 @@ const labels = new CSS2DRenderer({ element: $('#labels') }); labels.setSize(inne
 const W = 40, D = 28, XMAX = 36, CX = (-W / 2 + XMAX) / 2, FW = XMAX + W / 2, CITY_Y = -186, ROOF_Y = 7.45;
 const scene = new THREE.Scene();
 const SKY = { night: { value: 0 }, cloud: { value: 0 }, t: { value: 0 } }, SKYT = { night: 0, cloud: 0 };
-scene.fog = new THREE.Fog('#2A1022', 260, 3600);
+scene.fog = new THREE.Fog('#2A1022', 300, 4400);
 const camera = new THREE.PerspectiveCamera(SMALL ? 52 : 38, innerWidth / innerHeight, .3, 7000);
 const HOME = { tgt: SMALL ? new THREE.Vector3(11, 0, 0) : new THREE.Vector3(8, 0, 1.5) }; HOME.pos = HOME.tgt.clone().add(SMALL ? new THREE.Vector3(26, 50, 34) : new THREE.Vector3(-2, 32, 37));
 camera.position.copy(HOME.pos);
@@ -415,7 +415,7 @@ function billboard(t, n) {
     float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     float road(float v,float per,float w){float f=abs(fract(v/per+.5)-.5)*per;return 1.-smoothstep(w*.5-1.,w*.5,f);}
     void main(){vec3 c=mix(vec3(.09,.075,.09),vec3(.035,.035,.045),night);float land=step(-650.,vP.x)*step(vP.x,1550.),nj=step(vP.x,-1500.),bk=step(1950.,vP.x);
-    float park=step(-300.,vP.x)*step(vP.x,500.)*step(-3300.,vP.z)*step(vP.z,-2100.);
+    float park=step(-650.,vP.x)*step(vP.x,-130.)*step(-5600.,vP.z)*step(vP.z,-1545.);
     float av=road(vP.x+650.,260.,30.),st=road(vP.z,80.,18.),r=max(av,st)*(1.-park);
     float lamp=pow(.5+.5*cos(vP.z*.21),6.)*av+pow(.5+.5*cos(vP.x*.21),6.)*st*(1.-av);
     vec3 lc=c+vec3(1.,.55,.22)*(.08+.22*night)*r+vec3(1.,.7,.38)*lamp*(.12+.5*night)*(1.-park);
@@ -430,42 +430,102 @@ function billboard(t, n) {
   ground.material.uniforms.night = SKY.night; ground.material.uniforms.t = SKY.t; city.add(ground);
   const L = [], R = SMALL ? 2300 : 3300, BB = [-48, -89]; // north-east of the office, clear of our rooftop sign
   const pick = a => a[(rnd() * a.length) | 0];
+  // real New York: landmarks placed by their real latitude and longitude on the Manhattan grid (29° off true north),
+  // heights to scale in metres. Downtown is pulled closer so it still reads through the haze.
+  const O = [40.7521, -73.9815], GA = 29 * Math.PI / 180;
+  const ll = (lat, lon) => { const dy = (lat - O[0]) * 111320, dx = (lon - O[1]) * 111320 * Math.cos(O[0] * Math.PI / 180);
+    let x = dx * Math.cos(GA) - dy * Math.sin(GA), z = -(dx * Math.sin(GA) + dy * Math.cos(GA)); const r = Math.hypot(x, z);
+    if (r > 2400) { const k = (2400 + (r - 2400) * .12) / r; x *= k; z *= k } return [Math.max(x, -1430), z] };
+  const LM = {
+    esb: ll(40.7484, -73.9857), chrysler: ll(40.7516, -73.9755), vanderbilt: ll(40.7530, -73.9785), boa: ll(40.7556, -73.9845),
+    park432: ll(40.7616, -73.9719), cpt: ll(40.7663, -73.9810), steinway: ll(40.7647, -73.9772), citi: ll(40.7584, -73.9701),
+    wtc: ll(40.7127, -74.0134), hy30: ll(40.7539, -74.0011), hy35: ll(40.7546, -74.0022), flatiron: ll(40.7411, -73.9897), woolworth: ll(40.7124, -74.0081),
+  };
+  CITYFX.LM = LM;
+  const nearLM = (px, pz) => Object.values(LM).some(([x, z]) => Math.hypot(px - x, pz - z) < 62);
   const kindFor = (h, d) => { const r = rnd(); if (h > 200) return r < .35 ? 2 : r < .6 ? 3 : 1; if (h > 100) return r < .25 ? 2 : r < .45 ? 3 : r < .75 ? 1 : 0; return r < .62 ? 0 : r < .87 ? 1 : 3 };
-  const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75 || Math.hypot(px - BB[0], pz - BB[1]) < 42) return; const mid = pz < -450 && pz > -2000, down = pz > 2100;
-    let h = dist < 280 ? 30 + rnd() * 120 : (mid || down ? 70 + Math.pow(rnd(), 2.2) * 330 : 28 + Math.pow(rnd(), 2.6) * 210);
-    if (dist > 420 && rnd() < .025) h += 160; h = Math.min(h, 40 + Math.hypot(px, pz) * .36); L.push([px, pz, w, d, h, kindFor(h)]) };
+  const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75 || Math.hypot(px - BB[0], pz - BB[1]) < 42 || nearLM(px, pz)) return; const mid = pz < 900 && pz > -1600, down = pz > 2100;
+    // ordinary blocks stay below the landmarks, so the real skyline reads
+    let h = dist < 280 ? 30 + rnd() * 120 : mid ? 45 + Math.pow(rnd(), 2.3) * 200 : down ? 60 + Math.pow(rnd(), 2.2) * 260 : 26 + Math.pow(rnd(), 2.8) * 150;
+    if (down && rnd() < .03) h += 120; h = Math.min(h, 40 + Math.hypot(px, pz) * .36); L.push([px, pz, w, d, h, kindFor(h)]) };
   for (let ax = -650; ax < 1550; ax += 260) for (let sz = -Math.ceil(R / 80) * 80; sz < R; sz += 80) {
     const x0 = ax + 15, x1 = ax + 245, z0 = sz + 9, z1 = sz + 71, cz = (z0 + z1) / 2, dist = Math.hypot((x0 + x1) / 2, cz);
-    if (dist > R || (ax > -400 && ax < 500 && cz > -3300 && cz < -2100)) continue;
+    if (dist > R || (ax > -700 && ax < -200 && cz > -5600 && cz < -1545)) continue;
     for (let x = x0; x < x1 - 12;) { const w = Math.min(x1 - x, 26 + rnd() * 70); lot(x + w / 2, cz, w - 2, z1 - z0 - (rnd() < .3 ? rnd() * 22 : 0), dist); x += w }
   }
   // New Jersey across the Hudson, Brooklyn and Queens across the East River: low brick and a few towers
   const low = (px, pz) => { const h = (rnd() < .12 ? 60 + rnd() * 90 : 0) + 12 + Math.pow(rnd(), 2) * 70; L.push([px, pz, 20 + rnd() * 40, 20 + rnd() * 40, h, h > 70 ? (rnd() < .5 ? 2 : 1) : (rnd() < .75 ? 0 : 1)]) };
   for (let i = 0; i < (SMALL ? 260 : 520); i++) low(-1560 - rnd() * 1800, (rnd() * 2 - 1) * R);
   for (let i = 0; i < (SMALL ? 220 : 460); i++) low(2010 + rnd() * 1700, (rnd() * 2 - 1) * R);
+  { const L2 = []; L.forEach(([x, z, w, d, h, k]) => { if (h > 150 && k < 2 && rnd() < .7) { const h1 = h * .6, h2 = h * .25; L2.push([x, z, w, d, h1, k, 0], [x, z, w * .76, d * .76, h2, k, h1], [x, z, w * .5, d * .5, h - h1 - h2, k, h1 + h2]) } else L2.push([x, z, w, d, h, k, 0]) }); L.length = 0; L.push(...L2) }
   const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
   const aK = new Float32Array(L.length), aS = new Float32Array(L.length);
   geo.setAttribute('aKind', new THREE.InstancedBufferAttribute(aK, 1)); geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(aS, 1));
   const inst = new THREE.InstancedMesh(geo, facadeMat('#ffffff', 0), L.length); inst.frustumCulled = false;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), KP = [FAC.brick, FAC.lime, FAC.glass, FAC.dark];
   const WT = [], BEA = [];
-  L.forEach(([x, z, w, d, h, k], i) => { m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d)); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(pick(KP[k])));
+  L.forEach(([x, z, w, d, h, k, y0 = 0], i) => { m4.compose(new THREE.Vector3(x, y0, z), q, new THREE.Vector3(w, h, d)); inst.setMatrixAt(i, m4); inst.setColorAt(i, col.set(pick(KP[k])));
     aK[i] = k; aS[i] = rnd();
-    const dd = Math.hypot(x, z); if (k < 2 && h < 140 && dd > 90 && dd < 1500 && rnd() < .3) WT.push([x + (rnd() - .5) * w * .5, h, z + (rnd() - .5) * d * .5]);
-    if (h > 175) BEA.push([x, h + 1.5, z]) });
+    const dd = Math.hypot(x, z); if (!y0 && k < 2 && h < 140 && dd > 90 && dd < 1500 && rnd() < .3) WT.push([x + (rnd() - .5) * w * .5, h, z + (rnd() - .5) * d * .5]);
+    if (y0 + h > 175 && (y0 || h > 175)) BEA.push([x, y0 + h + 1.5, z]) });
   city.add(inst);
   // wooden water tanks on the old brick roofs
   const nWT = Math.min(WT.length, SMALL ? 260 : 800), wtM = mat('#4A3426', { roughness: .9 });
   const tankG = new THREE.CylinderGeometry(2.2, 2.2, 4.4, 10); tankG.translate(0, 3.7, 0); const capG = new THREE.ConeGeometry(2.5, 1.6, 10); capG.translate(0, 6.7, 0);
   [tankG, capG].forEach(g => { const im = new THREE.InstancedMesh(g, wtM, nWT); for (let i = 0; i < nWT; i++) { m4.makeTranslation(WT[i][0], WT[i][1], WT[i][2]); im.setMatrixAt(i, m4) } im.frustumCulled = false; city.add(im) });
-  // landmark towers (generic shapes), floodlit crowns: an Art Deco spire, a downtown supertall, a pencil tower, a slab
-  const tower = (x, z, tiers, spire, color, seed) => { const top = tiers.reduce((s, t) => s + t[2], 0), m = facadeMat(color, 4, seed, top); let y = 0;
-    tiers.forEach(([w, d, h]) => { add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y + h / 2, z, city); y += h });
-    if (spire) { add(new THREE.Mesh(new THREE.ConeGeometry(spire[0], spire[1], 8), SPIRE), x, y + spire[1] / 2, z, city); y += spire[1] } BEA.push([x, y + 1, z]) };
-  tower(520, -900, [[60, 60, 250], [46, 46, 45], [34, 34, 32], [24, 24, 26], [14, 14, 18]], [4, 62], '#A89C88', .11);
-  tower(130, 2900, [[56, 56, 470], [40, 40, 50]], [1.5, 60], '#33404F', .52);
-  tower(320, -1750, [[22, 22, 430]], [1, 8], '#9B9286', .73);
-  tower(-140, 640, [[44, 38, 290], [30, 26, 40]], null, '#3B3F46', .29);
+  // the skyline's landmarks, modelled from their real proportions (Sembiyan and Raman): floodlit crowns after dark
+  const lmGroup = ([x, z]) => { const g = new THREE.Group(); g.position.set(x, 0, z); city.add(g); return g };
+  const fr = (w0, d0, w1, d1, h, tw = 0) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const t = p.getY(i) > 0, w = t ? w1 : w0, d = t ? d1 : d0; let x = p.getX(i) * w, z = p.getZ(i) * d;
+      if (t && tw) { const c = Math.cos(tw), s = Math.sin(tw); [x, z] = [x * c - z * s, x * s + z * c] } p.setXYZ(i, x, (p.getY(i) + .5) * h, z) }
+    g.computeVertexNormals(); return g };
+  const put = (g, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o };
+  const stack = (g, m, tiers, y = 0, align) => { tiers.forEach(([w, d, h, dz = 0]) => { put(g, new THREE.BoxGeometry(w, h, d), m, 0, y + h / 2, dz); y += h }); return y };
+  const sq = (rt, rb, h) => { const c = new THREE.CylinderGeometry(rt * Math.SQRT1_2, rb * Math.SQRT1_2, h, 4, 1); c.rotateY(Math.PI / 4); c.translate(0, h / 2, 0); return c };
+  const needle = (g, y, r, h, m = SPIRE) => { const c = new THREE.ConeGeometry(r, h, 8); c.translate(0, h / 2, 0); put(g, c, m, 0, y, 0); return y + h };
+  const mast = (g, y, r0, r1, h, m = SPIRE) => { const c = new THREE.CylinderGeometry(r1, r0, h, 16); c.translate(0, h / 2, 0); put(g, c, m, 0, y, 0); return y + h };
+  const top = (g, y) => BEA.push([g.position.x, y + 1, g.position.z]);
+  { // Empire State Building: limestone setbacks, the mooring mast and the antenna (443 m)
+    const g = lmGroup(LM.esb), m = facadeMat('#BFB29A', 4, .11, 381);
+    let y = stack(g, m, [[128, 57, 25], [100, 52, 60], [80, 46, 185], [62, 38, 22], [48, 30, 18], [36, 24, 10]]);
+    y = mast(g, y, 9, 7, 40); y = mast(g, y, 5, 4.4, 21); top(g, needle(g, y, 1.4, 62)) }
+  { // Chrysler Building: terraced steel crown and needle (319 m)
+    const g = lmGroup(LM.chrysler), m = facadeMat('#CFC7B8', 4, .37, 280);
+    let y = stack(g, m, [[62, 62, 62], [50, 50, 118], [40, 40, 58]]);
+    [[36, 31], [31, 26], [26, 21], [21, 16], [16, 11], [11, 7]].forEach(([a, b]) => { put(g, sq(b, a, 7), SPIRE, 0, y, 0); y += 7 });
+    top(g, needle(g, y, 2.4, 39)) }
+  { // One Vanderbilt: a tapering glass tower with a spire (427 m)
+    const g = lmGroup(LM.vanderbilt), m = facadeMat('#4A5868', 4, .61, 385); put(g, fr(66, 48, 26, 22, 385), m, 0, 0, 0); top(g, mast(g, 385, 1.2, .6, 42)) }
+  { // Bank of America Tower: faceted glass and its spire (366 m)
+    const g = lmGroup(LM.boa), m = facadeMat('#52667A', 4, .44, 288); put(g, fr(62, 58, 36, 32, 288, .12), m, 0, 0, 0); top(g, needle(g, 288, 2, 78)) }
+  { // 432 Park Avenue: the white concrete grid (426 m)
+    const g = lmGroup(LM.park432), m = facadeMat('#E6E1D6', 4, .73, 426); stack(g, m, [[28.5, 28.5, 426]]); top(g, 426) }
+  { // Central Park Tower: the tallest on Billionaires' Row (472 m)
+    const g = lmGroup(LM.cpt), m = facadeMat('#33414F', 4, .19, 472); top(g, stack(g, m, [[60, 46, 62], [48, 40, 410]])) }
+  { // 111 West 57th: the slender feathered terracotta tower (435 m)
+    const g = lmGroup(LM.steinway), m = facadeMat('#B08A66', 4, .83, 435);
+    top(g, stack(g, m, [[18, 58, 300], [18, 48, 40, -5], [18, 38, 35, -10], [18, 28, 30, -15], [18, 18, 30, -20]])) }
+  { // Citigroup Center: on stilts, with its 45° roof (279 m)
+    const g = lmGroup(LM.citi), m = facadeMat('#C9CED4', 4, .27, 279);
+    [[-20, -20], [20, -20], [-20, 20], [20, 20]].forEach(([x, z]) => put(g, new THREE.BoxGeometry(7, 30, 7), m, x, 15, z)); put(g, new THREE.BoxGeometry(16, 30, 16), m, 0, 15, 0);
+    stack(g, m, [[48, 48, 200]], 30);
+    const sh = new THREE.Shape(); sh.moveTo(-24, 0); sh.lineTo(24, 0); sh.lineTo(24, 49); sh.closePath();
+    const wg = new THREE.ExtrudeGeometry(sh, { depth: 48, bevelEnabled: false }); wg.translate(0, 0, -24); put(g, wg, m, 0, 230, 0); top(g, 279) }
+  { // One World Trade Center: a square that turns into an octagon as it rises, and the spire (541 m)
+    const g = lmGroup(LM.wtc), m = facadeMat('#62788E', 4, .52, 417);
+    stack(g, m, [[61, 61, 57]]); put(g, fr(61, 61, 43, 43, 360, Math.PI / 4), m, 0, 57, 0); top(g, mast(g, 417, 1.6, .8, 124)) }
+  { // Hudson Yards: 30 Hudson Yards with its sky deck, and 35 Hudson Yards
+    const g = lmGroup(LM.hy30), m = facadeMat('#3C4D5E', 4, .91, 387); put(g, fr(58, 46, 46, 38, 387, -.06), m, 0, 0, 0);
+    const deck = new THREE.Shape(); deck.moveTo(0, -12); deck.lineTo(26, 0); deck.lineTo(0, 12); deck.closePath();
+    const dg = new THREE.ExtrudeGeometry(deck, { depth: 2.4, bevelEnabled: false }); dg.rotateX(-Math.PI / 2); put(g, dg, SPIRE, 22, 334, 0); top(g, 387);
+    const g2 = lmGroup(LM.hy35), m2 = facadeMat('#BDB6AA', 4, .66, 308); put(g2, fr(42, 36, 30, 28, 308), m2, 0, 0, 0); top(g2, 308) }
+  { // Flatiron Building: the narrow limestone wedge (87 m)
+    const g = lmGroup(LM.flatiron), m = facadeMat('#CBBBA2', 4, .41, 87);
+    const sh = new THREE.Shape(); sh.moveTo(-13, 0); sh.lineTo(13, 0); sh.lineTo(1.2, 57); sh.lineTo(-1.2, 57); sh.closePath();
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 87, bevelEnabled: false }); fg.rotateX(-Math.PI / 2); fg.translate(0, 0, 28); put(g, fg, m, 0, 0, 0) }
+  { // Woolworth Building: the Gothic tower downtown (241 m)
+    const g = lmGroup(LM.woolworth), m = facadeMat('#DCD2C2', 4, .58, 241);
+    let y = stack(g, m, [[60, 40, 100], [34, 34, 60], [26, 26, 40]]); put(g, sq(4, 30, 30), SPIRE, 0, y, 0); top(g, needle(g, y + 30, 2.2, 11)) }
   // a neighbour with our billboard on its roof, facing the office
   const bbTop = -CITY_Y - 16; add(new THREE.Mesh(new THREE.BoxGeometry(38, bbTop, 34), facadeMat('#6E3B2C', 0, .44, bbTop)), BB[0], bbTop / 2, BB[1], city);
   // a proper New York rooftop billboard (Sembiyan): lattice steel, a catwalk, gooseneck lamps, three messages that cross-fade
@@ -509,7 +569,7 @@ function billboard(t, n) {
   const traffic = new THREE.Points(tG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { night: SKY.night, t: SKY.t },
     vertexShader: `attribute vec4 aL;attribute vec3 aC;uniform float night,t;varying vec3 vC;void main(){float s=aL.z+aL.w*t;vec3 p;
       if(aL.x<.5)p=vec3(aL.y,1.4,mod(s,4800.)-2400.);else p=vec3(mod(s,2200.)-650.,1.4,aL.y);
-      float hide=step(-300.,p.x)*step(p.x,500.)*step(-3300.,p.z)*step(p.z,-2100.);
+      float hide=step(-650.,p.x)*step(p.x,-130.)*step(-5600.,p.z)*step(p.z,-1545.);
       vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vC=aC*(.25+.95*night);gl_PointSize=(1.-hide)*clamp(1700./-mv.z,1.,7.);}`,
     fragmentShader: `varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC*smoothstep(.5,.08,d),1.);}` }));
   traffic.frustumCulled = false; city.add(traffic);
@@ -1146,7 +1206,10 @@ const TALK = [
 ];
 const zoneStep = (zone, k, txt, v, o) => ({ k, txt, enter: () => view(...v, 2.6, o), done: e => (e > 5.2 && zoneHas(zone)) || e > 10 });
 const STEPS = [
-  { k: 'Above Manhattan', txt: 'Cric Secrets HQ sits on the roof of a New York tower. The whole company is heading to the war room for an all-hands.', enter: () => { gather(); cut(V3(CX - 190, 150, 300), V3(CX, 0, 0), () => view(9, 14, 13, 0, .8, -1.5, 6.5, { lift: 30, swing: 40, lead: .1 }, .09)) }, done: e => (e > 8 && allArrived()) || (e > 10 && arrivedShare() > .9) || e > 17 },
+  { k: 'Above Manhattan', txt: 'Cric Secrets HQ sits on a Midtown roof, a few blocks from the Empire State Building. The whole company is heading to the war room for an all-hands.', enter: () => { gather();
+    // open on the real skyline: the Empire State Building, downtown behind it, our roof in the foreground; then glide down to the office
+    cut(V3(CX + 250, 330, -260), V3(CX - 240, 95, 115), () => { drift = .012; setTimeout(() => { if (tour && tour.i === 0) view(9, 14, 13, 0, .8, -1.5, 6.5, { lift: 30, swing: 40, lead: .1 }, .09) }, RM ? 0 : 3000) }) },
+    done: e => (e > 11 && allArrived()) || (e > 13 && arrivedShare() > .9) || e > 20 },
   ...TALK.map((txt, i) => ({ k: 'Tamil · CEO', txt, enter: () => { if (!i) view(7.5, 4.4, -.5, 0, 1.1, -4.3, 3, { lift: 3, swing: -5 }, .035) }, done: e => e > 3.2 + txt.length * .028 })),
   { k: 'After the meeting', txt: 'Back to the desks, or a break: the café, the rest corner, the arcade and the game room.', enter: () => { disperse(); view(12, 17, 15, 6, 0, -1, 2.8, { lift: 7, swing: 4 }, .06) }, done: e => e > 4.5 },
   { k: 'Leadership suites', txt: 'Private rooms by the window for Hemi, Tamil and Kundavai, behind glass and brass.', enter: () => view(13.5, 6.4, -1.2, 13, 1, -9.6, 2.8, { lift: 4, swing: -5 }, .04), done: e => e > 5 },
