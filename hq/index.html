@@ -976,6 +976,8 @@ const hm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opaci
 [[2, 1.9], [5, 9.2], [8, 13.6]].forEach(([wk, v], i) => { const h = .3 + v / 13.6 * 1.1; const b = new THREE.Mesh(new THREE.BoxGeometry(.22, h, .22), hm(['#FF3D7F', '#FF7A5C', '#FFC857'][i])); b.position.set(-.4 + i * .4, -.75 + h / 2, 0); holo.add(b) });
 const hlab = document.createElement('div'); hlab.className = 'tag'; hlab.innerHTML = '<b style="background:#FFC857"></b>20 off 6 · win % with 2 / 5 / 8 wickets left: 1.9 / 9.2 / 13.6'; hlab.style.whiteSpace = 'normal'; hlab.style.maxWidth = '190px'; hlab.style.borderRadius = '12px'; hlab.style.lineHeight = '1.5';
 const hl = new CSS2DObject(hlab); hl.position.set(0, 1.5, 0); holo.add(hl);
+/* Tamil, the AI CEO, as a Jarvis-style core over the war-room table (built by the Tamil voice team: tamil-voice.js + tamil-host.js) */
+let TV = null; import('./tamil-voice.js').then(m => { m.mount({ THREE, scene, camera, renderer, anchor: holo, scale: 2 }); TV = m }).catch(() => {});
 
 // a brass chandelier over the war room
 { const ch = grp(0, WAR.z); [[1.5, 4.55], [.85, 4.85]].forEach(([r, y]) => { const t = add(new THREE.Mesh(new THREE.TorusGeometry(r, .035, 8, 56), M.brass), 0, y, 0, ch); t.rotation.x = Math.PI / 2 });
@@ -2034,6 +2036,7 @@ function loop() {
     ROSTER.forEach(r => { if (frame % 40 === (r.phase * 6 | 0)) { const tx = r.dk.tex, x = tx.userData.x, c = tx.userData.c; x.drawImage(c, 0, -14); x.fillStyle = '#140510'; x.fillRect(0, c.height - 14, c.width, 14); x.fillStyle = DEPTS[r.a.d].color; x.globalAlpha = .4 + Math.random() * .5; x.fillRect(16, c.height - 12, 30 + Math.random() * 180, 6); x.globalAlpha = 1; x.fillRect(0, 0, c.width, 10); tx.needsUpdate = true } });
     if (frame % 2 === 0) ANIM.forEach(tx => { const { x, c, draw } = tx.userData; draw(x, c.width, c.height, t); tx.needsUpdate = true });
   }
+  if (TV && !RM) TV.update(t, dt);
   perfStep(dt);
   renderer.render(scene, camera); labels.render(scene, camera);
 }

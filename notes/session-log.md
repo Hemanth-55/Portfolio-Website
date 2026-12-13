@@ -1,7 +1,7 @@
 # Build log (newest first)
 
 ## 2026-12-13: smooth office on every floor, and Hoyte's video tour cover (live)
-- Done: draw only the current floor, no glass transmission pass, faces only up close, lighter shadows, adaptive resolution; 18 s video tour as the HQ cover. Details in website-docs/19.
+- Done: draw only the current floor, no glass transmission pass, faces only up close, lighter shadows, adaptive resolution; 18 s video tour as the HQ cover. Details in website-docs/20.
 - Next: Tamil's voice assistant at the war-room table (Tamil voice team).
 
 ## 2026-12-13: people, ID cards, human camera, new floors and the Tamil.ai crown (branch feat/office-floors)

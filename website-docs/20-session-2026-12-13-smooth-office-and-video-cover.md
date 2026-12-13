@@ -28,3 +28,7 @@ Many floors lag; make it top quality and smooth forever. If Vercel can't handle 
 
 ## Tamil's voice assistant
 Built by the Tamil voice team; the center spot is the war-room table (`holo`). Proposed interface: `hq/tamil-voice.js` exporting `mount({ THREE, scene, camera, renderer, anchor })` and `update(t, dt)`.
+
+## Tamil in the center (merged from feat/tamil-hq)
+- The Tamil voice team's tamil-voice.js core mounts on the war-room table (`holo`, scale 2) and updates each frame; tamil-host.js adds the chat and voice panel; api/tamil.js answers and sends arrival alerts once its env vars are set (offline answers until then). See website-docs/19.
+- The video tour was re-shot so the core shows in the war-room shot.
