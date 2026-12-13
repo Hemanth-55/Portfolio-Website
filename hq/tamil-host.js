@@ -68,6 +68,7 @@ document.body.appendChild(host);
 const root = host.attachShadow({ mode: 'open' });
 root.innerHTML = `<style>
 :host{all:initial}
+[hidden]{display:none!important}
 *{box-sizing:border-box;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .wrap{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .4s,visibility 0s}
 .wrap.away{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
