@@ -371,6 +371,35 @@ add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), facadeMat('#B6
 add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
 const SPIRE = mat('#D8CDB4', { roughness: .3, metalness: .6, emissive: '#F4E7C8', emissiveIntensity: .2 });
 const CITYFX = [];
+const BILL = { i: 0, k: 0, T: 6, F: .9, off: 0, last: '' };
+const BILLS = [
+  (x, w, h) => { x.fillStyle = '#FFC857'; x.font = `500 26px ${MONO}`; x.fillText('CRIC SECRETS · CRICKET DECISION INTELLIGENCE', 44, 76);
+    x.fillStyle = '#FFF3EA'; fitText(x, 'CHASING 20 OFF 6.', 150, w - 88, DISP); x.fillText('CHASING 20 OFF 6.', 44, 252);
+    x.fillStyle = '#FF7A5C'; fitText(x, 'WHO WALKS OUT NEXT?', 150, w - 88, DISP); x.fillText('WHO WALKS OUT NEXT?', 44, 412) },
+  (x, w, h) => { x.fillStyle = '#FFC857'; x.font = `500 26px ${MONO}`; x.fillText('MODEL 01 · CHASE WIN PROBABILITY · HELD-OUT TEST', 44, 76);
+    x.fillStyle = '#FFF3EA'; fitText(x, 'AUC 0.915', 190, w - 88, DISP); x.fillText('AUC 0.915', 44, 282);
+    x.fillStyle = '#8FE3A1'; fitText(x, 'ON 2,451 CHASES IT NEVER SAW.', 96, w - 88, DISP); x.fillText('ON 2,451 CHASES IT NEVER SAW.', 44, 404) },
+  (x, w, h) => { drawMark(x, 210, h / 2, 132, '#FFC857', '#FF7A5C');
+    x.fillStyle = '#FFF3EA'; fitText(x, 'CRIC SECRETS', 168, w - 470, DISP); x.fillText('CRIC SECRETS', 410, 262);
+    x.fillStyle = '#FFC857'; x.font = `500 30px ${MONO}`; x.fillText('EVERY BALL IS A DECISION.', 414, 340) },
+];
+function drawBill(x, w, h) {
+  x.globalAlpha = 1; x.fillStyle = '#120A10'; x.fillRect(0, 0, w, h);
+  const one = (i, a) => { if (a <= 0) return; x.save(); x.globalAlpha = a; BILLS[i](x, w, h); x.restore() };
+  // a dip, not a cross-dissolve: one message fades out, then the next fades in
+  if (BILL.k < .5) one(BILL.i, 1 - BILL.k * 2); else one((BILL.i + 1) % BILLS.length, BILL.k * 2 - 1);
+  // the gooseneck lamps wash the face from below
+  [1 / 12, 3 / 12, 5 / 12, 7 / 12, 9 / 12, 11 / 12].forEach(f => { const g = x.createRadialGradient(f * w, h + 30, 0, f * w, h + 30, 300); g.addColorStop(0, 'rgba(255,214,150,.13)'); g.addColorStop(1, 'rgba(255,214,150,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
+}
+// slide timing and the night glow, called every frame
+function billboard(t, n) {
+  if (!BILL.tex) return;
+  const cyc = Math.max(0, t - BILL.off) / BILL.T, i = Math.floor(cyc) % BILLS.length, f = (cyc % 1) * BILL.T, k = RM ? 0 : Math.max(0, (f - (BILL.T - BILL.F)) / BILL.F);
+  const key = i + ':' + (k ? Math.round(k * 20) : 0);
+  if (key !== BILL.last) { BILL.last = key; BILL.i = i; BILL.k = k; const { x, c } = BILL.tex.userData; drawBill(x, c.width, c.height); BILL.tex.needsUpdate = true }
+  BILL.face.color.setScalar(.62 + .55 * n); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
+  if (SIGN.face) { SIGN.face.color.setRGB(.86 + .3 * n, .7 + .38 * n, .46 + .48 * n); SIGN.halo.opacity = .55 * n; SIGN.bulbs.color.setRGB(.3 + .7 * n, .26 + .64 * n, .2 + .46 * n) }
+}
 (function buildCity() {
   const city = new THREE.Group(); city.position.set(CX, CITY_Y, 0); city.rotation.y = -1.064; scene.add(city);
   const gGeo = new THREE.PlaneGeometry(14000, 14000); gGeo.rotateX(-Math.PI / 2);
@@ -399,7 +428,7 @@ const CITYFX = [];
     #include <fog_fragment>
     }` }));
   ground.material.uniforms.night = SKY.night; ground.material.uniforms.t = SKY.t; city.add(ground);
-  const L = [], R = SMALL ? 2300 : 3300, BB = [-87, -48];
+  const L = [], R = SMALL ? 2300 : 3300, BB = [-48, -89]; // north-east of the office, clear of our rooftop sign
   const pick = a => a[(rnd() * a.length) | 0];
   const kindFor = (h, d) => { const r = rnd(); if (h > 200) return r < .35 ? 2 : r < .6 ? 3 : 1; if (h > 100) return r < .25 ? 2 : r < .45 ? 3 : r < .75 ? 1 : 0; return r < .62 ? 0 : r < .87 ? 1 : 3 };
   const lot = (px, pz, w, d, dist) => { if (Math.hypot(px, pz) < 75 || Math.hypot(px - BB[0], pz - BB[1]) < 42) return; const mid = pz < -450 && pz > -2000, down = pz > 2100;
@@ -439,11 +468,20 @@ const CITYFX = [];
   tower(-140, 640, [[44, 38, 290], [30, 26, 40]], null, '#3B3F46', .29);
   // a neighbour with our billboard on its roof, facing the office
   const bbTop = -CITY_Y - 16; add(new THREE.Mesh(new THREE.BoxGeometry(38, bbTop, 34), facadeMat('#6E3B2C', 0, .44, bbTop)), BB[0], bbTop / 2, BB[1], city);
-  const bbTex = canvasTex(1024, 320, (x, w, h) => { x.fillStyle = '#120A10'; x.fillRect(0, 0, w, h); x.fillStyle = '#FFC857'; x.font = '500 22px "JetBrains Mono",monospace'; x.fillText('CRIC SECRETS · MODEL 01 · WIN PROBABILITY', 44, 56);
-    x.fillStyle = '#FFF3EA'; x.font = '400 84px Anton,Impact,sans-serif'; x.fillText('CHASING 20 OFF 6.', 44, 168); x.fillStyle = '#FF7A5C'; x.fillText('WHO WALKS OUT NEXT?', 44, 284) });
+  // a proper New York rooftop billboard (Sembiyan): lattice steel, a catwalk, gooseneck lamps, three messages that cross-fade
   const bb = new THREE.Group(); bb.position.set(BB[0], bbTop, BB[1]); bb.rotation.y = Math.atan2(-BB[0], -BB[1]); city.add(bb);
-  add(new THREE.Mesh(new THREE.PlaneGeometry(30, 9.4), new THREE.MeshBasicMaterial({ map: bbTex, color: '#E8E0D8', toneMapped: false })), 0, 8.5, 0, bb);
-  add(box(31, 10.2, .4, M.steel), 0, 8.5, -.25, bb); [-11, 0, 11].forEach(x => add(box(.4, 4, .4, M.steel), x, 2, -.6, bb));
+  BILL.face = new THREE.MeshBasicMaterial({ toneMapped: false });
+  add(new THREE.Mesh(new THREE.PlaneGeometry(36, 11), BILL.face), 0, 10.6, 0, bb);
+  add(box(37, 12, .5, M.steel), 0, 10.6, -.3, bb); add(box(37.4, .32, 1, M.brass), 0, 16.75, -.15, bb);
+  [-15, -5, 5, 15].forEach(x => add(box(.45, 4.8, .45, M.steel), x, 2.4, -.6, bb));
+  [-10, 0, 10].forEach(x => [1, -1].forEach(s => { const b = add(box(.2, Math.hypot(10, 4.6), .2, M.steel), x, 2.4, -.6, bb); b.rotation.z = s * Math.atan2(10, 4.6) }));
+  add(box(37, .16, 1.8, M.steel), 0, 4.7, .9, bb); add(box(37, .08, .08, M.brass), 0, 5.75, 1.75, bb);
+  for (let x = -18; x <= 18.01; x += 3) add(box(.08, 1.05, .08, M.steel), x, 5.2, 1.75, bb);
+  BILL.lamp = new THREE.MeshBasicMaterial({ color: '#5A5048', toneMapped: false });
+  [-15, -9, -3, 3, 9, 15].forEach(x => { add(box(.1, 1.7, .1, M.steel), x, 5.55, 1.6, bb); add(box(.1, .1, 1.3, M.steel), x, 6.35, 2.2, bb);
+    add(box(1.1, .32, .5, M.steel), x, 6.35, 2.85, bb); add(box(.9, .06, .3, BILL.lamp), x, 6.5, 2.75, bb) });
+  city.updateMatrixWorld(true);
+  BILL.target = bb.localToWorld(new THREE.Vector3(0, 10.6, 0)); BILL.cam = bb.localToWorld(SMALL ? new THREE.Vector3(0, 16, 92) : new THREE.Vector3(6, 14, 50));
   // suspension bridges over the East River, cables strung with lights
   const BL = [], stone = mat('#5F574D', { roughness: .8, emissive: '#FFD7A0', emissiveIntensity: .0 }); CITYFX.stone = stone;
   [2450, 1850, -900].forEach(bz => {
@@ -489,6 +527,7 @@ const panels = [-1, 1].map(s => { const p = new THREE.Group(); const gl = new TH
   [-D / 2, D / 2].forEach(z => add(box(PW, .08, .08, M.brass), 0, .04, z, p).castShadow = false);
   p.position.set(CX + s * PW / 2, ROOF_Y + .2 + (s > 0 ? .12 : 0), 0); scene.add(p); return { p, s } });
 const ROOF = { x: 1, v: 0, target: 1 };
+
 
 /* ---------- rain and snow: terminal velocity, wind drift, and they stop at the roof when it's shut ---------- */
 const PRE = { kind: null, wind: 0, n: SMALL ? 600 : 1500 };
@@ -539,6 +578,49 @@ const ANIM = []; const animTex = (w, h, draw) => { const t = canvasTex(w, h, dra
 const FONT = '"Manrope",system-ui,sans-serif', MONO = '"JetBrains Mono",monospace', DISP = 'Anton,Impact,sans-serif';
 const STATIC = [];
 const staticTex = (w, h, draw) => { const t = canvasTex(w, h, draw); STATIC.push(t); return t };
+
+/* ---------- the Cric Secrets mark (Sembiyan): a ball, its seam stitched, and one point on the rim, the next decision ---------- */
+function drawMark(x, cx, cy, r, col, accent) {
+  x.save(); x.translate(cx, cy); x.strokeStyle = x.fillStyle = col; x.lineCap = 'round';
+  const A = -.82, gap = .3; // the rim breaks where the next decision sits
+  x.lineWidth = r * .085; x.beginPath(); x.arc(0, 0, r, A + gap, A - gap + Math.PI * 2); x.stroke();
+  x.save(); x.beginPath(); x.arc(0, 0, r * .8, 0, Math.PI * 2); x.clip(); x.rotate(-.55);
+  const R = r * 1.75, o = r * .13;
+  x.lineWidth = r * .05; [o, -o].forEach(d => { x.beginPath(); x.arc(d - R, 0, R, -.6, .6); x.stroke() });
+  [[o, R + r * .1], [-o, R - r * .1]].forEach(([d, rr]) => { for (let a = -.42; a <= .421; a += .07) { x.beginPath(); x.arc(d - R + Math.cos(a) * rr, Math.sin(a) * rr, r * .024, 0, Math.PI * 2); x.fill() } });
+  x.restore();
+  x.fillStyle = accent || col; x.beginPath(); x.arc(Math.cos(A) * r, Math.sin(A) * r, r * .13, 0, Math.PI * 2); x.fill();
+  x.restore();
+}
+// fit one line of display type into a width
+const fitText = (x, txt, px, maxW, family) => { let s = px; x.font = `400 ${s}px ${family}`; while (x.measureText(txt).width > maxW && s > 20) { s -= 4; x.font = `400 ${s}px ${family}` } return s };
+BILL.tex = staticTex(1536, 470, (x, w, h) => drawBill(x, w, h)); BILL.face.map = BILL.tex; BILL.face.needsUpdate = true;
+
+/* ---------- our name on the roof (Sembiyan): channel letters on a steel scaffold at the north edge, brass by day, lit after dark ---------- */
+const SIGN = {};
+(function buildRoofSign() {
+  const SW = 30, SH = SW * 360 / 2048, base = 1.2;
+  const g = new THREE.Group(); g.position.set(CX, ROOF_Y + .3, -D / 2 - 1); scene.add(g); SIGN.group = g;
+  const parts = [add(box(SW + 1, .18, .18, M.steel), 0, base - .25, -.45, g), add(box(SW + 1, .18, .18, M.steel), 0, base + SH + .15, -.45, g), add(box(SW + 1.4, .1, 1.3, M.steel), 0, base - .35, .15, g)];
+  for (let x = -SW / 2; x <= SW / 2 + .01; x += 3) parts.push(add(box(.16, SH + base + .4, .16, M.steel), x, (SH + base + .4) / 2 - .35, -.45, g));
+  // knee braces under the letters only, so nothing crosses the name
+  for (let x = -SW / 2; x <= SW / 2 + .01; x += 3) { const b = add(box(.07, 1.5, .07, M.steel), x, base - .9, -.05, g); b.rotation.x = -.62; parts.push(b) }
+  parts.forEach(o => { o.castShadow = false });
+  const letters = (glow) => staticTex(2048, 360, (x, w, h) => {
+    if (glow) { x.shadowColor = '#FFB25A'; x.shadowBlur = 46 }
+    drawMark(x, 180, h / 2, 128, glow ? '#FFB25A' : '#FFD27A', glow ? '#FF7A5C' : '#FF8A66');
+    x.fillStyle = glow ? '#FFB25A' : '#FFF4E2'; if ('letterSpacing' in x) x.letterSpacing = '22px';
+    fitText(x, 'CRIC SECRETS', 250, w - 420, DISP); x.textBaseline = 'middle'; x.fillText('CRIC SECRETS', 370, h / 2 + 8);
+    if (glow) { x.shadowBlur = 90; x.globalAlpha = .5; x.fillText('CRIC SECRETS', 370, h / 2 + 8) }
+  });
+  SIGN.face = new THREE.MeshBasicMaterial({ map: letters(false), transparent: true, toneMapped: false, depthWrite: false });
+  SIGN.halo = new THREE.MeshBasicMaterial({ map: letters(true), transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), SIGN.halo), 0, base + SH / 2, -.08, g);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), SIGN.face), 0, base + SH / 2, 0, g);
+  // a row of small work lights along the catwalk
+  SIGN.bulbs = new THREE.MeshBasicMaterial({ color: '#4A4038', toneMapped: false });
+  for (let x = -SW / 2 + 1.5; x < SW / 2; x += 3) add(new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), SIGN.bulbs), x, base - .22, .7, g);
+})();
 
 // the war-room wall: real test results of the win-probability model
 const CAL = [[.03,.03],[.15,.18],[.25,.32],[.35,.40],[.45,.50],[.55,.60],[.65,.68],[.75,.77],[.85,.83],[.98,.98]];
@@ -1074,6 +1156,8 @@ const STEPS = [
   zoneStep('rest', 'Rest corner', 'Massage chairs in the quiet corner, for a proper reset.', [28.6, 5, -5.4, 34.6, 1, -11], { lift: 2.5, swing: 3 }),
   zoneStep('arcade', 'Arcade', "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.", [27.8, 5.6, 4.4, 33.8, 1.2, .5], { lift: 4, swing: -4 }),
   zoneStep('console', 'Game room', 'Football on the console, on vintage brown leather couches.', [31.2, 6.4, 15.4, 28.4, 1, 8.8], { lift: 3.5, swing: 5 }),
+  { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 14.5, SMALL ? 36 : 21, CX, ROOF_Y + 3.6, -D / 2, 3.2, { lift: 6, swing: -6 }, .015), done: e => e > 5.5 },
+  { k: 'The billboard', txt: 'Across the street: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   { k: "That's the office", txt: 'Drag to look around 360°. Click anyone to meet them, or take the Ops floor down to give the agents a job.', enter: () => { flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }); drift = 0 }, done: e => e > 6 },
 ];
 let tour = null;
@@ -1132,6 +1216,7 @@ function loop() {
   // the roof: a critically damped spring toward open or shut
   if (RM) ROOF.x = ROOF.target; else { const k = 7, c = 2 * Math.sqrt(k); ROOF.v += (k * (ROOF.target - ROOF.x) - c * ROOF.v) * dt; ROOF.x += ROOF.v * dt }
   panels.forEach(({ p, s }) => { p.position.x = CX + s * (PW / 2 + ROOF.x * PW * .98) });
+  billboard(t, SKY.night.value);
   precip(dt, t);
   if (tour && STEPS[tour.i].done(t - tour.t0)) nextStep();
   schedule(t);
