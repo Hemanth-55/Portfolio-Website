@@ -1,5 +1,10 @@
 # Build log (newest first)
 
+## 2026-12-13: Tamil voice assistant (branch feat/tamil-voice, preview only)
+- Built `/tamil/`: Jarvis-style assistant locked to Hemi by a Face ID / Touch ID passkey (PRF-encrypted vault) plus an on-device voiceprint on every command, with Face ID fallback and re-learning for illness/age. Free voices (device), free brain (Gemini key or Ollama), encrypted list and spoken reminders.
+- Verified: core unit tests; `?selftest` on the preview (voice match PASS, Whisper PASS). Real Face ID/mic test is Hemi's.
+- Next: Hemi tries it; merge to main only on his yes. Docs: website-docs/16.
+
 ## 2026-12-13: office floors, scroll stops and amenities (commit 73903cc, live)
 - Done: 14 scroll stops across four floors with a floor guide and directions; gym with cricket net, spa washrooms, parking level, helipad, rooftop smoking lounge, quote balloons, earphones on staff; ops floor removed. Details in website-docs/15.
 - Live on Hemi's yes (13 Dec, 4:16 AM ET). Next: his look on a real phone.
