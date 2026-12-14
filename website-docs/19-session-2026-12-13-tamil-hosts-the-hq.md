@@ -23,3 +23,9 @@ Hemi: put Tamil's voice assistant in the centre of the office, like Jarvis. Talk
 
 ## Next
 The office thread places Tamil's figure in the centre and wires a click on it to `TamilHost.open()`. Live only on Hemi's yes.
+
+## Dec 14: every scripted line in Hemi's own voice
+- 45 lines (greetings, motivation, roadmap, office tour narration, ready-made chat replies) are MP3s in `hq/voice/`, made in the private Cric-Secrets repo (voice/lines.json, Tamil voice workflow, Chatterbox Turbo, watermarked).
+- `tamil-host.js` loads `hq/voice/clips.json` (text -> clip) and plays the clip when the text matches exactly; anything else (live AI answers, new lines) uses the visitor's device voice.
+- Tour captions are narrated in his voice; a mute button shows while the tour plays.
+- New line: add it to voice/lines.json, run the workflow, copy the MP3s and clips.json here.
