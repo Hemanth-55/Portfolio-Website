@@ -46,21 +46,8 @@ if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 
 // Tamil's set lines are recorded in Hemi's own voice (cloned with his approval; files in /hq/voice/).
 // Live chat answers use the visitor's device voice.
-const CLIPS = {
-  "Vanakkam. I'm Tamil, the CEO. The team is at work. Tap me if you want to talk.": 'host-greet-work',
-  "Vanakkam. I'm Tamil. The floor is quiet tonight, but I'm here. Tap me to talk.": 'host-greet-night',
-  "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO here. Ask me about Hemi, the team, or what we're building.": 'host-welcome',
-  'Team, one honest test beats ten confident guesses. Run the baseline first.': 'mot-1',
-  "Every ball is a decision. Make today's count.": 'mot-2',
-  'Ship small, ship today. Polish is a habit, not a phase.': 'mot-3',
-  "Athlete first, always. If it doesn't help a player decide better, it waits.": 'mot-4',
-  "Hard work beats talent when talent doesn't work hard. Back to the nets, everyone.": 'mot-5',
-  'Learn it. Build it. Then show it.': 'mot-6',
-  'Good analysts ask one more question before they answer. Ask it.': 'mot-7',
-  'The floor is quiet. Rest is part of the training plan.': 'rest-1',
-  'After hours in New York. The best builders recover, then come back sharper.': 'rest-2',
-  "Team, we're on Phase 2, Proof: a demo and three famous chases. Three chases, told honestly. Let's get them over the line.": 'deadline-now',
-};
+let CLIPS = {}; // text -> clip id, from /hq/voice/clips.json (every line Tamil says, in Hemi's voice)
+fetch('/hq/voice/clips.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
 let clip = null;
 function playClip(id) {
   return new Promise(resolve => {
@@ -103,7 +90,8 @@ root.innerHTML = `<style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .wrap{position:fixed;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .4s,visibility 0s}
-.wrap.away{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.wrap.away{opacity:1;visibility:visible}
+.wrap.away .pill,.wrap.away .cap,.wrap.away .panel{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 @media (max-width:640px){
   .wrap{left:auto;right:12px;transform:none;align-items:flex-end;bottom:calc(30vh + 30px)}
   .pill{width:52px;height:52px;padding:0;justify-content:center}.pill .k,.pill .lbl{display:none}.pill .orb{width:36px;height:36px}
@@ -117,6 +105,8 @@ root.innerHTML = `<style>
 .pill{pointer-events:auto;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:24px;border:1px solid rgba(255,200,190,.18);background:rgba(20,6,16,.82);color:#FFF3EA;cursor:pointer;
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-size:14px;font-weight:600;transition:transform .25s cubic-bezier(.23,1,.32,1)}
 .pill:active{transform:scale(.96)}
+.mute{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,200,190,.18);background:rgba(20,6,16,.82);color:#FFF3EA;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.mute[aria-pressed=true]{color:#8E6F78}
 .pill span.k{color:#C99AA6;font-weight:500}
 .orb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFD98A,#FF3D7F 48%,#4A0C32 85%);box-shadow:0 0 18px rgba(255,61,127,.55);animation:breathe 3.6s ease-in-out infinite;flex:none}
 .orb.talk{animation:talk .5s ease-in-out infinite alternate}.orb.listen{background:radial-gradient(circle at 35% 30%,#C9FFF8,#2EC4B6 50%,#0B3A36 88%);box-shadow:0 0 18px rgba(46,196,182,.6)}
@@ -144,6 +134,7 @@ input:focus{border-color:#FFC857}
 :focus-visible{outline:2px solid #FFC857;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.orb{animation:none!important}.cap{transition:none}}
 </style>
+<button class="mute" id="mute" hidden aria-label="Mute Tamil's narration" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
 <div class="wrap" id="wrap">
   <div class="cap" id="cap" role="status" aria-live="polite"></div>
   <div class="panel" role="dialog" aria-label="Talk to Tamil">
@@ -293,9 +284,21 @@ if (!sessionStorage.getItem('tamil.arrived')) {
   fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'arrive', ref: document.referrer }) }).catch(() => {});
 }
 
-// Step aside while the office tour tells its story (its caption sits in the same place).
+// Step aside while the office tour tells its story (its caption sits in the same place), and narrate it in Hemi's voice.
 const tourCap = document.getElementById('cap');
-if (tourCap) new MutationObserver(() => wrap.classList.toggle('away', tourCap.classList.contains('on') && !wrap.classList.contains('open'))).observe(tourCap, { attributes: true, attributeFilter: ['class'] });
+let lastTour = '';
+if (tourCap) new MutationObserver(() => {
+  const on = tourCap.classList.contains('on');
+  wrap.classList.toggle('away', on && !wrap.classList.contains('open'));
+  $('mute').hidden = !on;
+  const text = (tourCap.querySelector('p')?.textContent || '').trim();
+  if (on && text && text !== lastTour) {
+    lastTour = text;
+    if (localStorage.getItem('tamil.voice') !== 'off' && CLIPS[text]) { voiceOn = true; $('mute').setAttribute('aria-pressed', 'false'); playClip(CLIPS[text]); }
+  }
+  if (!on) { lastTour = ''; }
+}).observe(tourCap, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
+$('mute').onclick = () => { const muting = voiceOn; setVoice(!muting); $('mute').setAttribute('aria-pressed', String(muting)); };
 
 window.TamilHost = { open, close, ask, say: caption, setVoice };
 emit('idle');
