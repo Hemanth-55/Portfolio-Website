@@ -40,3 +40,4 @@ Arangam, the new department: Rajasimha (3D venue) with Sembiyan (web design), Ku
 - Shadows drawn once per game (the sun only moves when the game changes); simpler shadow filter on phones; the city no longer casts shadows.
 - Sharper limits: pixel ratio 1.3 on phones and 1.5 on computers, and it steps down by itself if frames run slow while moving, then back up.
 - Checked in the headless WebGL harness: same views, 0 errors, 0 frames drawn while idle.
+- Live 13 Dec 2026, ~9 PM ET, on Hemi's word ("Put it live").
