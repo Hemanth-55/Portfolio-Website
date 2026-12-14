@@ -1,5 +1,8 @@
 # Build log (newest first)
 
+## 2026-12-14: tour tells Tamil's nine-part story in Hemi's voice; seller terms are the $10 plan (live)
+- Done: merged feat/tamil-knowledge (voice answers, story clips); STORY map in hq/index.html plays story-01..09 at Above New York, Inside HQ, Down the aisles, Model Lab, Meeting cubicles, Café, Rest corner, Arcade and the last stop, with the caption showing the same line; a step waits for its line (16 s cap); caption clips skip story steps. Sports Data App and the MCP connector drop the 85/15 split for the $10 monthly seller plan. Voice details in website-docs/26.
+
 ## 2026-12-14: Andal joins, phone dock and sheets, beta labels, news wall feed (live)
 - Done: Andal (Head of UI/UX & Release) hired and owns deploys; phone dock with one sheet at a time; no floating department names; cover video plays on phones; beta and phase-1 labels with the $10 seller plan; drone pass down the office aisles; `hq:tour` event for narration; news wall reads the weekly Tamil AI News feed. Details in website-docs/25.
 
