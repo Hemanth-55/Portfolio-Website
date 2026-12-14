@@ -1,5 +1,21 @@
 {
   "functions": {
-    "api/mcp.js": { "includeFiles": "store/data/**", "maxDuration": 10 }
-  }
+    "api/mcp.js": {
+      "includeFiles": "store/data/**",
+      "maxDuration": 10
+    }
+  },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "hemanthkumargopi.vercel.app"
+        }
+      ],
+      "destination": "https://hemi5.vercel.app/:path*",
+      "permanent": false
+    }
+  ]
 }
