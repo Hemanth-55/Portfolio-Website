@@ -406,7 +406,7 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
   </div></section>
 
   <section class="block" id="sell"><div class="wrap">
-    <div class="shead"><h3>Sell your model. <span>$10 a month for your own shop.</span></h3><p>Anyone can sell here: a seller plan of $10 a month (planned; nothing is charged during the beta) opens your own shop inside the app. Bring a model you trained, write its model card, pass the proof check and list it. Planned terms: you keep 85% of net sales (after payment fees), the app keeps 15%.</p></div>
+    <div class="shead"><h3>Sell your model. <span>$10 a month for your own shop.</span></h3><p>Anyone can sell here: a seller plan of $10 a month (planned; nothing is charged during the beta) opens your own shop inside the app. Bring a model you trained, write its model card, pass the proof check and list it.</p></div>
     <div class="studio">
       <div class="panel" aria-label="Seller studio">
         <div class="step"><label>1 · Model family</label><div class="seg" id="bFam" role="group" aria-label="Model family"></div></div>
@@ -424,9 +424,9 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
           <div class="sign" id="sfSign"><b id="sfName">Your shop</b><span class="mono" style="opacity:.85">Shop in the app</span></div>
           <div class="floor"><div class="tile" id="sfTile" style="min-height:220px;box-shadow:none"></div><div class="tbl"></div></div>
         </div>
-        <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>You'd keep (85% of net, planned)</small><b id="eYou">$0</b></div><div><small>App fee (15%, planned)</small><b id="eFee">$0</b></div></div>
-        <p class="note" id="earnNote">Illustrative maths, not an earnings estimate. Payment fees are deducted before the split.</p>
-        <p class="note">Planned marketplace terms, subject to a final seller agreement. Payment processing fees not included.</p>
+        <div class="earn" aria-describedby="earnNote"><div><small>Monthly sales</small><b id="eGross">$0</b></div><div><small>Seller plan (planned)</small><b id="eFee">$10</b></div><div><small>You'd keep, after the plan</small><b id="eYou">$0</b></div></div>
+        <p class="note" id="earnNote">Illustrative maths, not an earnings estimate. Sellers pay one flat plan of $10 a month; payment processing fees are not included.</p>
+        <p class="note">Planned seller terms, subject to a final seller agreement. Nothing is charged during the beta.</p>
       </div>
     </div>
   </div></section>
@@ -457,7 +457,7 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
 
 <footer><div class="wrap">
   <p><b>Sports Data App</b> is a preview of a platform in development by <b>Cric Secrets</b>, Hemi's cricket decision-intelligence company: a marketplace to buy and sell trained sports machine learning models. The company's models are trained by a team of AI agents led by Tamil CEO, with Hemi approving anything involving money, contracts or outreach.</p>
-  <p>Prices are planned list prices, not offers. No payments are taken. Marketplace terms (85% to sellers) are a proposal pending a seller agreement reviewed by a lawyer. Results shown as “Verified” come from held-out tests; demo outputs are labelled. Ball-by-ball data from Cricsheet (cricsheet.org), used under ODC-By 1.0, processed and modelled by Cric Secrets.</p>
+  <p>Prices are planned list prices, not offers. No payments are taken. Seller terms (a $10 monthly seller plan) are a proposal pending a seller agreement reviewed by a lawyer. Results shown as “Verified” come from held-out tests; demo outputs are labelled. Ball-by-ball data from Cricsheet (cricsheet.org), used under ODC-By 1.0, processed and modelled by Cric Secrets.</p>
   <p>Match-day use only where the competition's playing conditions allow it, on the team analyst's approved device; never sent to players or the dugout. Models use public data only, never inside information, and are sold to teams for decisions, not for betting or fantasy use. Not affiliated with or endorsed by the NCAA, BCCI, ICC or any league or team named.</p>
   <p><a href="/">Hemi's portfolio</a> · <a href="/hq/">Cric Secrets HQ</a> · <a href="/hq/office/">Cricket office</a></p>
 </div></footer>
@@ -615,7 +615,7 @@ function prev() {
   $('#sfName').textContent = $('#bStore').value.trim() || 'Your shop';
   $('#sfSign').style.background = B.color;
   $('#sfTile').innerHTML = `<div class="top"><div class="ic" style="background:${B.color}">${mono(name)}</div><span class="badge b-planned">In review</span></div><h4>${esc(name)}</h4><p>${esc(job)}</p><div class="meta"><span>${esc(sp.name)} · ${esc(B.level)} · ${esc(f.name)}</span><b>$${price}/mo</b></div>`;
-  $('#eGross').textContent = '$' + gross.toLocaleString(); $('#eYou').textContent = '$' + Math.round(gross * .85).toLocaleString(); $('#eFee').textContent = '$' + Math.round(gross * .15).toLocaleString();
+  $('#eGross').textContent = '$' + gross.toLocaleString(); $('#eYou').textContent = '$' + Math.max(0, gross - 10).toLocaleString(); $('#eFee').textContent = '$10';
 }
 
 /* ---------- events ---------- */

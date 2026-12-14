@@ -325,7 +325,7 @@ if (tourCap) new MutationObserver(() => {
   const text = (tourCap.querySelector('p')?.textContent || '').trim();
   if (on && text && text !== lastTour) {
     lastTour = text;
-    if (localStorage.getItem('tamil.voice') !== 'off' && CLIPS[text]) { voiceOn = true; $('mute').setAttribute('aria-pressed', 'false'); playClip(CLIPS[text]); }
+    if (!tourCap.dataset.story && localStorage.getItem('tamil.voice') !== 'off' && CLIPS[text]) { voiceOn = true; $('mute').setAttribute('aria-pressed', 'false'); playClip(CLIPS[text]); }
   }
   if (!on) { lastTour = ''; }
 }).observe(tourCap, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });

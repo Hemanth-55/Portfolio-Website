@@ -91,7 +91,7 @@ async function callTool(name, args, origin) {
       return { note: NOTE, models: s.agents, agents: s.agents, sportGroups: s.groups, families: Object.entries(d.cat.families).map(([id, f]) => ({ id, name: f.name, job: f.job })),
         byStatus: s.byStatus, firstShelfByCricSecrets: s.firstShelf,
         statusLadder: 'planned → building (model card written) → beta (trained, runs end to end) → verified (a held-out test beats or matches a simple baseline)',
-        plannedSplit: 'Sellers keep 85% of net sales; the app keeps 15% (planned).',
+        plannedSellerPlan: 'Anyone can sell with a seller plan of $10 a month (planned; nothing is charged during the beta). Payment processing fees not included.',
         whatBuyersGet: 'Planned: access by API or over MCP, the full model card, and every retrained version while subscribed.' };
     }
     case 'search_models': {

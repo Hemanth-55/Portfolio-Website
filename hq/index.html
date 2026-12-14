@@ -1946,9 +1946,25 @@ function caption(k, txt) {
   if (!RM && cap.animate) cap.querySelector('p').animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
   [...capr.children].forEach((d, i) => d.classList.toggle('on', tour && i <= tour.i));
 }
+// Tamil's tour story in Hemi's voice (clips by the voice team, hq/voice/story-NN.mp3): nine beats, told in order.
+const STORY = {
+  'Above New York': ['story-01', "Welcome to Cric Secrets. I'm Tamil, and this is the company Hemi is building."],
+  'Inside HQ': ['story-02', 'We build machine learning models for sports problems, starting with the strategic decisions in cricket.'],
+  'Down the aisles': ['story-03', 'Like this one. Chasing twenty off six, a wicket falls. Who should walk out next? Our models answer with a probability, not a gut feeling.'],
+  'Model Lab': ['story-04', 'Cricket is only the start. Our Model Lab is already working on football, basketball, the big US leagues and stadiums.'],
+  'Meeting cubicles': ['story-05', 'Every model is tested on matches it has never seen before it earns the Verified badge.'],
+  'Café': ['story-06', 'Tested models go to the Sports Data App, where people buy and sell trained sports models.'],
+  'Rest corner': ['story-07', "Hemi's own models are the first on the shelf. And anyone can sell theirs, with a seller plan of ten dollars a month."],
+  'Arcade': ['story-08', 'The app is in beta, and everything in phase one is still a work in progress. We build it in the open.'],
+  "That's the office": ['story-09', 'Fifty-four AI agents and one human founder. Thanks for walking through. Tap me anytime to ask a question.'],
+};
 function nextStep() {
   tour.i++; if (tour.i >= STEPS.length) return stopTour();
-  tour.t0 = clock.elapsedTime; const s = STEPS[tour.i]; s.enter(); caption(s.k, s.txt);
+  tour.t0 = clock.elapsedTime; const s = STEPS[tour.i], st = STORY[s.k], me = tour;
+  if (st) cap.dataset.story = st[0]; else delete cap.dataset.story;
+  s.enter(); caption(s.k, st ? st[1] : s.txt);
+  tour.talking = false;
+  if (st && window.TamilHost?.narrate) { tour.talking = true; Promise.resolve(window.TamilHost.narrate(st[0])).catch(() => false).then(() => { if (tour === me) me.talking = false }) }
   window.dispatchEvent(new CustomEvent('hq:tour', { detail: { i: tour.i, k: s.k, txt: s.txt, n: STEPS.length } }));
   const tl = ROSTER.find(r => r.a.id === 'tamil'); tl.el.classList.toggle('on', meeting || selected === 'tamil');
 }
@@ -1971,7 +1987,7 @@ function igStep() { const i = tour ? tour.i : -1, k = i >= 0 ? STEPS[i].k : '', 
   if (on && a) { const t = `${a.handle} · followers: ${a.followers == null ? 'not connected yet' : Number(a.followers).toLocaleString('en-US')}`; if (L.dataset.t !== t) { L.dataset.t = t; L.innerHTML = '<i></i><span></span>'; L.lastChild.textContent = t } }
   L.classList.toggle('on', on && !!a) }
 function stopTour() {
-  if (!tour) return; $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
+  if (!tour) return; window.TamilHost?.stop?.(); delete cap.dataset.story; $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
   if (meeting) disperse(WALK); schedT = clock.elapsedTime;
 }
 $('#tour').onclick = () => tour ? stopTour() : startTour();
@@ -2126,7 +2142,7 @@ function loop() {
   panels.forEach(({ p, s }) => { p.position.x = CX + s * (PW / 2 + ROOF.x * PW * .98) });
   billboard(t, SKY.night.value); extras(t, dt, SKY.night.value);
   precip(dt, t);
-  if (tour && STEPS[tour.i].done(t - tour.t0)) nextStep();
+  if (tour && STEPS[tour.i].done(t - tour.t0) && (!tour.talking || t - tour.t0 > 16)) nextStep();
   schedule(t);
   ROSTER.forEach(r => {
     if (r.state === 'walk') { step(r, dt); return }
