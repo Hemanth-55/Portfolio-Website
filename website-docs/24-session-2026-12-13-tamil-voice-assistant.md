@@ -38,3 +38,6 @@ Hemi wants Tamil to work like Jarvis: listen to his voice, answer out loud in En
 1. Hemi tries the preview on iPhone (Safari) and Mac.
 2. On his yes, merge to main → https://hemi5.vercel.app/tamil/ (passkey and voice are set up again there, since passkeys belong to a web address).
 3. Later: sync his real task list and calendar; optional Piper neural voice.
+
+## Live · Dec 14, 2026
+Merged into `main` on Hemi's word ("merge all that we worked together in the one original hemi's website link"). Now at hemi5.vercel.app/tamil/. The passkey is tied to the web address, so the first visit there sets Tamil up fresh (Face ID, then the voice enrolment).
