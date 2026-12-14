@@ -19,6 +19,8 @@ add('hello', ['hi', 'hello', 'hey', 'vanakkam', 'good morning', 'good evening'],
     "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.")
 add('who-tamil', ['who are you', 'your name', 'are you ai', 'are you real', 'real person', 'a real', 'human', 'a bot', 'robot', 'what are you', 'who is tamil'],
     "I'm Tamil, the AI CEO of Cric Secrets. I run every department and bring Hemi anything that needs his yes. I speak in Hemi's own voice.")
+add('central', ['central ai', 'voice assistant', 'tamil voice assistant', 'column', 'glowing', 'the core', 'ultron', 'jarvis', 'war room', 'middle of the office'],
+    "I'm the central AI of Cric Secrets, the column of light in the middle of the office. Talk to me anytime: I'll guide your tour and teach you about the company. Hemi is always in charge.")
 add('voice', ['your voice', 'sound like', 'whose voice', 'voice'],
     "This is Hemi's own voice. He recorded it, and every set line I say is spoken in it.")
 add('hemi', ['hemi', 'hemanth', 'founder', 'who built', 'who made', 'owner', 'who runs'],
