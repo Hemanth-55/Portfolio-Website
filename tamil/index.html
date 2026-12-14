@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tamil</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Tamil, Hemi's private voice assistant. Locked to one person by Face ID and voice.">
+<meta name="theme-color" content="#0B0409">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tamil">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+:root{
+  --bg:#0B0409; --panel:rgba(255,240,235,.05); --panel2:rgba(255,240,235,.08); --line:rgba(255,220,210,.12);
+  --text:#FFF3EA; --mute:#B9939C; --faint:#7E626A;
+  --rose:#FF3D7F; --gold:#FFC857; --teal:#2EC4B6; --danger:#FF6B6B;
+  --ease:cubic-bezier(.23,1,.32,1);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100dvh;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(120% 70% at 50% 42%,#26091D 0%,#14060F 45%,var(--bg) 75%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;height:56px;flex:none}
+.mark{font:600 13px/1 var(--display);letter-spacing:.32em;text-transform:uppercase;color:var(--text);opacity:.9}
+.mark i{font-style:normal;color:var(--gold)}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:20px;color:var(--mute);transition:background .2s,color .2s,transform .2s var(--ease)}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+.hdr-right{display:flex;gap:4px}
+
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 24px}
+.stage{position:relative;width:min(72vw,320px);aspect-ratio:1;display:grid;place-items:center}
+canvas#orb{position:absolute;inset:-30%;width:160%;height:160%}
+.orb-btn{position:absolute;inset:18%;border-radius:50%;z-index:2}
+.orb-btn:active{transform:scale(.97)}
+.status{margin-top:18px;font:500 13px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);height:14px;transition:color .3s}
+.status.live{color:var(--teal)} .status.warn{color:var(--gold)} .status.bad{color:var(--danger)}
+.said{margin-top:22px;max-width:560px;text-align:center;min-height:52px}
+.said .you{color:var(--mute);font-size:15px;transition:opacity .3s}
+.said .tamil{margin-top:8px;font:500 clamp(19px,4.6vw,24px)/1.4 var(--display);letter-spacing:-.01em;color:var(--text)}
+.hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:var(--faint);font-size:13px}
+.hint kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute)}
+
+/* Sheets */
+.sheet{position:fixed;inset:auto 0 0 0;max-height:86dvh;z-index:20;background:rgba(24,9,19,.92);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);
+  border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));overflow:auto;
+  transform:translateY(105%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;max-width:640px;margin:0 auto}
+.sheet.open{transform:none;visibility:visible;transition:transform .5s var(--ease)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font:600 22px/1.2 var(--display);margin:4px 0 4px;letter-spacing:-.01em}
+.sheet p.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-weight:500}
+.row .v{color:var(--mute);font-size:14px;text-align:right}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin:0 0 18px}
+.label{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:18px 4px 8px}
+select,input[type=text],input[type=password],input[type=url]{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px}
+select{appearance:none;-webkit-appearance:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:25px;font-weight:600;transition:transform .2s var(--ease),opacity .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--text);color:#12060F;width:100%}
+.btn.ghost{background:var(--panel2);color:var(--text)}
+.btn.danger{background:rgba(255,107,107,.12);color:var(--danger)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btns{display:flex;gap:10px;margin-top:16px}
+.btns .btn{flex:1}
+.fine{color:var(--faint);font-size:13px;margin-top:12px;line-height:1.5}
+.fine a{color:var(--mute)}
+
+/* Tasks */
+.task{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.check{flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid var(--faint);margin-top:1px;transition:background .2s,border-color .2s}
+.task.done .check{background:var(--teal);border-color:var(--teal)}
+.task.done .t{color:var(--faint);text-decoration:line-through}
+.task .when{font-size:13px;color:var(--mute)}
+.task .when.late{color:var(--gold)}
+.task .del{margin-left:auto;color:var(--faint);font-size:13px;padding:4px 8px}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+.add .btn{height:46px;padding:0 16px}
+
+/* Onboarding */
+.onboard{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 26px calc(28px + env(safe-area-inset-bottom));text-align:center;
+  background:radial-gradient(120% 70% at 50% 30%,#26091D 0%,#14060F 45%,var(--bg) 75%)}
+.onboard.on{display:flex}
+.onboard h1{font:600 clamp(28px,7vw,40px)/1.1 var(--display);letter-spacing:-.02em;margin:18px 0 10px}
+.onboard p{color:var(--mute);max-width:420px;margin:0 auto}
+.onboard .btn.primary{max-width:360px;margin-top:28px}
+.step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.step-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s var(--ease),background .3s}
+.step-dots i.on{width:18px;background:var(--gold)}
+.phrase{margin:26px auto 0;max-width:440px;font:500 22px/1.35 var(--display);color:var(--text);min-height:60px}
+.meter{display:flex;gap:6px;justify-content:center;margin-top:18px}
+.meter i{width:28px;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.meter i.ok{background:var(--teal)} .meter i.now{background:var(--gold)}
+.mini-orb{width:120px;height:120px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 30%,#FFD98A,#FF3D7F 45%,#5A0F3C 80%);box-shadow:0 0 80px rgba(255,61,127,.35);transition:transform .15s}
+.progress{width:min(320px,80vw);height:4px;border-radius:2px;background:var(--line);margin:18px auto 0;overflow:hidden}
+.progress b{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+
+/* Confirm card */
+.confirm{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:25;width:min(420px,calc(100% - 32px));
+  background:rgba(30,11,24,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:22px;padding:18px;visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.confirm.on{transform:translate(-50%,0);visibility:visible;transition:transform .45s var(--ease)}
+.confirm .q{font-weight:600}
+.confirm .s{color:var(--mute);font-size:14px;margin-top:4px}
+.toast{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);opacity:0;z-index:40;background:rgba(30,11,24,.95);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;transition:all .35s var(--ease);pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+pre.log{font:12px/1.5 var(--mono);white-space:pre-wrap;color:var(--mute);text-align:left;max-width:640px;margin:20px auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-label="Tamil">Tam<i>i</i>l</div>
+  <div class="hdr-right">
+    <button class="icon-btn" id="btnTasks" aria-label="Your list" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnLock" aria-label="Lock Tamil" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="orb" aria-hidden="true"></canvas>
+    <button class="orb-btn" id="orbBtn" aria-label="Unlock Tamil"></button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite">Locked</div>
+  <div class="said" aria-live="polite">
+    <div class="you" id="you"></div>
+    <div class="tamil" id="reply"></div>
+  </div>
+  <div class="hint" id="hint">Tap to unlock with Face ID or Touch ID</div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="tasksSheet" aria-label="Your list" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h2>On your plate</h2>
+  <p class="sub">Tamil watches these and reminds you when they're due.</p>
+  <div class="group" id="taskList"></div>
+  <form class="add" id="addTask"><input type="text" id="newTask" placeholder="Add something, like 'Mets application Friday at 5'" aria-label="New task"><button class="btn ghost" type="submit">Add</button></form>
+</section>
+
+<section class="sheet" id="settingsSheet" aria-label="Settings" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <h2>Settings</h2>
+  <p class="sub">Everything here stays encrypted on this device.</p>
+
+  <div class="label">Tamil's voice</div>
+  <div class="group">
+    <div class="row"><select id="voicePick" aria-label="Tamil's voice"></select></div>
+    <div class="row"><button class="btn ghost" id="voiceTest" style="width:100%">Hear this voice</button></div>
+  </div>
+  <p class="fine">Best on iPhone and Mac: download a Premium or Enhanced English voice in Settings › Accessibility › Spoken Content › Voices, then pick it here. Free and offline.</p>
+
+  <div class="label">Listening</div>
+  <div class="group">
+    <div class="row"><span class="k">Words by</span>
+      <select id="sttPick" style="width:auto" aria-label="Speech to text"><option value="auto">Device dictation</option><option value="private">On-device only (private)</option></select></div>
+    <div class="row"><span class="k">Accent model</span>
+      <select id="langPick" style="width:auto" aria-label="Accent model"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select></div>
+  </div>
+
+  <p class="fine">Device dictation is fastest. On-device only keeps even the words on this phone (a one-time ~80 MB download) and is used automatically when dictation isn't available.</p>
+
+  <div class="label">Brain</div>
+  <div class="group">
+    <div class="row"><select id="brainPick" aria-label="Brain"><option value="gemini">Gemini, free tier (your key)</option><option value="ollama">Ollama on your Mac</option><option value="offline">Offline: list and reminders only</option></select></div>
+    <div class="row" id="geminiRow"><input type="password" id="geminiKey" placeholder="Paste your Gemini API key" autocomplete="off" aria-label="Gemini API key"></div>
+    <div class="row" id="ollamaRow" hidden><input type="url" id="ollamaUrl" placeholder="http://localhost:11434" aria-label="Ollama address"></div>
+  </div>
+  <p class="fine">Get a free key at aistudio.google.com › Get API key. Your words go to Google only when Gemini answers; your voice audio and voiceprint never leave this device.</p>
+
+  <div class="label">Voice lock</div>
+  <div class="group">
+    <div class="row"><span class="k">Voice samples</span><span class="v" id="voiceInfo">–</span></div>
+    <div class="row"><span class="k">Last match</span><span class="v" id="lastScore">–</span></div>
+    <div class="row"><button class="btn ghost" id="addSamples" style="width:100%">Teach my voice again</button></div>
+  </div>
+  <p class="fine">Tamil answers when your voice matches. If it doesn't (a cold, a noisy room, years from now), it asks for Face ID or Touch ID, then learns that version of your voice for two weeks.</p>
+
+  <div class="label">This device</div>
+  <div class="group">
+    <div class="row"><span class="k">Encryption</span><span class="v" id="encInfo">–</span></div>
+    <div class="row"><button class="btn danger" id="resetAll" style="width:100%">Erase Tamil from this device</button></div>
+  </div>
+</section>
+
+<div class="confirm" id="confirm" role="alertdialog" aria-labelledby="cq">
+  <div class="q" id="cq">Your voice sounded different.</div>
+  <div class="s" id="cs">Confirm it's you and I'll carry on.</div>
+  <div class="btns"><button class="btn ghost" id="cNo">Not me</button><button class="btn primary" id="cYes" style="width:auto;flex:1.4">Use Face ID</button></div>
+</div>
+
+<div class="onboard" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="step-dots" id="obDots"><i></i><i></i><i></i><i></i></div>
+  <div id="obBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
