@@ -48,18 +48,47 @@ if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 // Live chat answers use the visitor's device voice.
 let CLIPS = {}; // text -> clip id, from /hq/voice/clips.json (every line Tamil says, in Hemi's voice)
 fetch('/hq/voice/clips.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
-let clip = null;
+// One audio element, reused for every clip. iPhone and Android only let a page play sound after a tap,
+// and they remember that per element, so the first tap anywhere unlocks this one for the whole visit.
+const player = new Audio();
+player.preload = 'auto';
+let unlocked = false, playing = null;
+function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  if (playing) return; // a clip is already starting from this tap
+  player.muted = true;
+  player.src = '/hq/voice/host-welcome.mp3';
+  player.play().then(() => { if (!playing) player.pause(); player.muted = false; }).catch(() => { player.muted = false; unlocked = false; });
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+
 function playClip(id) {
   return new Promise(resolve => {
-    clip?.pause();
-    const a = clip = new Audio(`/hq/voice/${id}.mp3`);
-    let pulse = 0;
-    const done = ok => { clearInterval(pulse); if (clip === a) clip = null; emit('idle'); resolve(ok); };
-    a.onplay = () => { emit('speaking'); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
-    a.onended = () => done(true);
-    a.onerror = () => done(false);
-    a.play().catch(() => done(false));
+    if (playing) playing(false);
+    let pulse = 0, settled = false;
+    const done = ok => { if (settled) return; settled = true; clearInterval(pulse); player.onplay = player.onended = player.onerror = null; if (playing === done) playing = null; emit('idle'); resolve(ok); };
+    playing = done;
+    player.pause();
+    player.muted = false;
+    player.onplay = () => { emit('speaking'); clearInterval(pulse); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
+    player.onended = () => done(true);
+    player.onerror = () => done(false);
+    player.src = `/hq/voice/${id}.mp3`;
+    player.play().catch(() => done(false));
   });
+}
+function stopClip() { player.pause(); if (playing) playing(false); }
+
+// The office tour calls this for each story beat: TamilHost.narrate('story-03') or narrate(text).
+// Resolves true when the line has finished playing, false if it couldn't play (muted, no tap yet, missing clip),
+// so the tour can wait for the voice or carry on with captions only.
+async function narrate(idOrText) {
+  if (localStorage.getItem('tamil.voice') === 'off') return false;
+  const id = CLIPS[idOrText] || (Object.values(CLIPS).includes(idOrText) ? idOrText : null);
+  if (!id) return false;
+  synth?.cancel();
+  return playClip(id);
 }
 
 async function speak(text) {
@@ -183,7 +212,7 @@ function setVoice(on) {
   voiceOn = on;
   localStorage.setItem('tamil.voice', on ? 'on' : 'off');
   $('vo').setAttribute('aria-pressed', String(on));
-  if (!on) { synth?.cancel(); clip?.pause(); }
+  if (!on) { synth?.cancel(); stopClip(); }
 }
 
 function open() {
@@ -198,7 +227,7 @@ function open() {
   }
   setTimeout(() => $('q').focus(), 50);
 }
-function close() { wrap.classList.remove('open'); synth?.cancel(); clip?.pause(); emit('idle'); }
+function close() { wrap.classList.remove('open'); synth?.cancel(); stopClip(); emit('idle'); }
 
 async function ask(text) {
   text = String(text || '').trim().slice(0, 400);
@@ -300,5 +329,5 @@ if (tourCap) new MutationObserver(() => {
 }).observe(tourCap, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
 $('mute').onclick = () => { const muting = voiceOn; setVoice(!muting); $('mute').setAttribute('aria-pressed', String(muting)); };
 
-window.TamilHost = { open, close, ask, say: caption, setVoice };
+window.TamilHost = { open, close, ask, say: caption, setVoice, narrate, stop: stopClip };
 emit('idle');

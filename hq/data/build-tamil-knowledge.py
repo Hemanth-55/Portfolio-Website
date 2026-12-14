@@ -1,0 +1,127 @@
+"""Builds hq/data/tamil-knowledge.json: everything visitor Tamil may say about Hemi and Cric Secrets.
+Public facts only (what the site already shows, plus what Hemi said should be public). Run after the roster changes:
+  python3 hq/data/build-tamil-knowledge.py
+Each answer is a fixed sentence so it can be recorded in Hemi's voice (Cric-Secrets voice/lines.json)."""
+import json, re, pathlib
+root = pathlib.Path(__file__).resolve().parents[2]
+html = (root / 'hq/index.html').read_text()
+roster = [json.loads(r) for r in re.findall(r'^\s*(\{"id": "[^\n]*\}),?\s*$', html, re.M)]
+depts = dict(re.findall(r'^\s*(\w+): \{ name: "([^"]+)"', re.search(r'const DEPTS = \{(.*?)\n\};', html, re.S).group(1), re.M))
+agents = [a for a in roster if not a.get('human')]
+
+# keys: words or short phrases (lower case). An entry scores by how many of its keys the question contains.
+E = []
+def add(i, keys, a, w=0): E.append({'id': i, 'keys': keys, 'a': a, **({'w': w} if w else {})})
+
+add('hello', ['hi', 'hello', 'hey', 'vanakkam', 'good morning', 'good evening'],
+    "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.")
+add('who-tamil', ['who are you', 'your name', 'are you ai', 'are you real', 'real person', 'a real', 'human', 'a bot', 'robot', 'what are you', 'who is tamil'],
+    "I'm Tamil, the AI CEO of Cric Secrets. I run every department and bring Hemi anything that needs his yes. I speak in Hemi's own voice.")
+add('voice', ['your voice', 'sound like', 'whose voice', 'voice'],
+    "This is Hemi's own voice. He recorded it, and every set line I say is spoken in it.")
+add('hemi', ['hemi', 'hemanth', 'founder', 'who built', 'who made', 'owner', 'who runs'],
+    "Hemi is our founder: a professional cricketer turned analyst, studying business analytics at Suffolk University in Boston and building sports AI, starting with cricket.")
+add('hemi-cricket', ['cricket career', 'play cricket', 'cricketer', 'tnpl', 'dindigul', 'batsman', 'batter', 'opening', 'league'],
+    "Hemi is an opening batter. He played in the Tamil Nadu Premier League for Dindigul Dragons, and in the US he plays in the Massachusetts State Cricket League and has played in the Charlotte Premier League.")
+add('hemi-study', ['study', 'studies', 'student', 'suffolk', 'degree', 'university', 'college', 'mit', 'mentor', 'education', 'graduate'],
+    "Hemi is doing an MS in Business Analytics at Suffolk University in Boston, graduating in May 2027. He is also a mentee in the MIT Sloan Sports Analytics Conference mentorship program.")
+add('hire', ['hire', 'job', 'intern', 'internship', 'recruit', 'resume', 'cv', 'work with', 'role', 'available', 'opportunity'],
+    "Hemi is looking for an internship or full-time role in AI, sports and data. Tell me your name and how to reach you, and I'll pass it straight to him.", 2)
+add('contact', ['contact', 'reach', 'email', 'linkedin', 'message him', 'talk to hemi', 'get in touch', 'connect'],
+    "The best way is LinkedIn, at hemanthkumargopi. Or leave your name and a message with me and I'll pass it to Hemi.", 2)
+add('what', ['what do you do', 'what do you build', 'what are you building', 'cric secrets', 'company', 'about the company', 'what is this', 'business', 'mission'],
+    "Cric Secrets builds machine learning models for sports problems. We start with strategic decisions in cricket, then build many more models across sports.")
+add('decision', ['next batter', 'who bats', 'who should bat', 'decision', 'strategy', 'strategic', '20 off 6', 'chase', 'win probability'],
+    "Our first question is a classic: chasing twenty off six, a wicket falls. Who should walk out next? Our model compares every batter left and gives each one a win probability.")
+add('accuracy', ['accuracy', 'accurate', 'how good', 'auc', 'results', 'tested', 'back-test', 'backtest', 'proof', 'evidence', 'does it work'],
+    "In its first back-test, the win model scored an AUC of 0.915 on 2,451 chases it had never seen. It's an early result, and we keep testing it.")
+add('data', ['data', 'dataset', 'where does the data', 'cricsheet', 'source'],
+    "We train on free, open data, starting with Cricsheet ball-by-ball records. No inside information, ever.")
+add('app', ['data app', 'sports data app', 'marketplace', 'store', 'buy', 'shop', 'app'],
+    "The Sports Data App is where people buy and sell trained sports models. It's in beta, and Hemi's own models are the first on the shelf.")
+add('sell', ['sell', 'seller', 'list my model', 'my own model', 'upload', 'subscription', 'publish my'],
+    "Anyone can sell their own models in the Sports Data App, with a seller subscription of ten dollars a month.", 2)
+add('price', ['price', 'cost', 'how much', 'pricing', 'pay', 'free'],
+    "Sellers pay ten dollars a month to list their models. The app is in beta, so nothing is being sold or charged yet.")
+add('beta', ['beta', 'live', 'launched', 'ready', 'when', 'progress', 'status', 'finished', 'done'],
+    "We're in phase one, and everything is still a work in progress. The Sports Data App is in beta, and we build it in the open.")
+add('roadmap', ['roadmap', 'phase', 'plan', 'next step', 'future', 'what next', 'timeline'],
+    "Phase one is our first models, and it's in progress now. Then comes proof with a demo and famous chases, pilots with clubs, franchise leagues, performance data with consent, and finally the company itself.")
+add('sports', ['which sports', 'what sports', 'other sports', 'sports do you', 'cover', 'only cricket', 'football', 'soccer', 'basketball', 'nba', 'nfl', 'mlb', 'nhl', 'baseball', 'more models'],
+    "Cricket is the start. The Model Lab is also working on football, basketball, the big US leagues and stadium problems, built only on public data.")
+add('team', ['team', 'agents', 'who works', 'staff', 'employees', 'how many', 'people'],
+    "Fifty-three AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.")
+add('names', ['names', 'why tamil', 'kings', 'chola', 'history', 'historic', 'named after'],
+    "Every agent is named after someone from Tamil history: kings, queens, poets and scholars. Hemi wanted the team to carry that legacy.")
+add('departments', ['departments', 'department', 'divisions', 'floors', 'structure', 'org'],
+    "We have nine departments: Leadership, the Model Lab, Data and Knowledge, Proof and Quality, the Model Factory, Go-to-Market, Social Media, Operations, and Arangam for stadiums and fans.")
+add('verified', ['verified', 'badge', 'quality', 'trust', 'how do you test'],
+    "Every model is tested on matches it has never seen. Only the Proof Lab can give the Verified badge, and only when the evidence holds.")
+add('arena', ['stadium', 'arena', 'seat', 'ticket', 'arangam', 'seat explorer', 'fenway'],
+    "Arangam is our stadium department. Its Seat Explorer is a 3D ticketing concept: pick a section, see the real view and know what the seat is worth.")
+add('hq', ['office', 'hq', 'headquarters', 'building', 'new york', 'where are you', 'located', 'location', 'tour'],
+    "This is our virtual headquarters on a New York rooftop. Tap Tour and I'll walk you through every floor. Hemi himself is based in Boston.")
+add('betting', ['betting', 'bet', 'gambling', 'fantasy', 'odds'],
+    "Our models are for teams making decisions, not for betting or fantasy. We use public data only.")
+add('athletes', ['why', 'motivation', 'purpose', 'athlete', 'help players'],
+    "Hemi started this to help athletes. He fixed his own batting with data, and he wants every team, not only the richest, to decide with evidence.")
+add('instagram', ['instagram', 'reels', 'social', 'follow', 'youtube'],
+    "Follow us on Instagram at tamil.datasport. I explain sports data and AI in short Reels.")
+add('invest', ['invest', 'investor', 'funding', 'fund', 'partner', 'partnership', 'collaborate', 'sponsor'],
+    "Hemi would love to hear from you. Leave your name, how to reach you and what you have in mind, and I'll pass it to him.", 2)
+add('privacy', ['privacy', 'store my', 'record', 'record me', 'recording', 'listening', 'save my', 'keep my', 'track me', 'data about me'],
+    "I don't keep your chats. Hemi only gets a note that someone visited, at city level, and any message you ask me to pass on.", 3)
+add('thanks', ['thanks', 'thank you', 'great', 'awesome', 'cool', 'nice', 'bye', 'goodbye'],
+    "Thank you for visiting. Keep building, keep practising, and come back soon.")
+
+DSUM = {
+ 'lab': "decides which models get built and builds them, from cricket chases to football, basketball and the US leagues",
+ 'data': "brings in free, open data and turns it into clean tables the models can trust",
+ 'proof': "tests every model on data it never saw and gives the Verified badge",
+ 'factory': "packages tested models and stocks the Sports Data App",
+ 'gtm': "takes Cric Secrets to leagues and teams around the world",
+ 'social': "runs our Instagram and makes the Reels",
+ 'ops': "handles security, finance, legal, design and this website",
+ 'arena': "solves stadium problems: ticket prices, crowds, fan loyalty and the Seat Explorer",
+ 'lead': "is Hemi, me and Kundavai, our chief of staff",
+}
+DNAME = {'lab': ('Our Model Lab', ['model lab', 'lab']), 'data': ('Our Data and Knowledge team', ['data and knowledge', 'data team', 'knowledge']),
+ 'proof': ('Our Proof Lab', ['proof lab', 'proof and quality', 'red team', 'quality team']), 'factory': ('Our Model Factory', ['model factory', 'factory']),
+ 'gtm': ('Our Go-to-Market team', ['go-to-market', 'go to market', 'gtm', 'sales', 'marketing team']), 'social': ('Our Social Media team', ['social media team', 'social team', 'social department']),
+ 'ops': ('Our Operations team', ['operations', 'ops', 'security', 'finance', 'legal', 'website team', 'design team']), 'arena': ('Arangam, our stadium department,', ['arangam', 'stadium department'])}
+for d, (label, keys) in DNAME.items():
+    team = [a for a in agents if a['d'] == d]
+    head = next((a for a in team if a.get('head')), team[0])
+    add(f'dept-{d}', keys, f"{label} {DSUM[d]}. It has {len(team)} agents, led by {head['name']}.")
+TITLE = re.compile(r'Head|Chief|Lead|Director|Strategist|Scientist|Analyst|Librarian|Monitor|Curator|Packager|Producer|Scout|Coach|Designer|Officer')
+VERB = re.compile(r'^(?!Models\b)[A-Z][a-z]+s\b')
+for a in agents:
+    if a['id'] == 'tamil': continue
+    first = a['name'].lower()
+    short = re.sub(r'\s+(i|ii|iii)$', '', first)
+    keys = sorted({first, short})
+    job = a['job']
+    role = a['role'].replace(' & ', ' and ')
+    who = 'Rani Mangammal' if a['name'] == 'Rani Mangammal' else a['name'].split()[0]
+    low = job[0].lower() + job[1:]
+    if TITLE.search(role):
+        lead = f"{a['name']} is our {role}."
+    elif role in ('Proof Lab', 'Red Team', 'Security'):
+        lead = f"{a['name']} runs our {role}."
+    else:
+        lead = f"{a['name']} works on {role}."
+    ans = f"{lead} {who} {low}" if VERB.match(job) else f"{lead} {job}"
+    add(f"agent-{a['id']}", keys, ans)
+
+FACTS = """Cric Secrets is a sports AI company founded by Hemi (Hemanth Kumar Gopi). It builds machine learning models for sports problems, starting with strategic decisions in cricket (who should bat next in a chase, win probability), then many more models across sports.
+The Sports Data App is a marketplace where people buy and sell trained sports models. It is in beta: nothing is sold or charged yet. Hemi's own models are the first on the shelf. Anyone can sell their own models with a seller subscription of $10 a month.
+Status: phase 1 (first models) is in progress; everything is a work in progress, built in the open. Roadmap after that: proof (demo and famous chases), pilots with clubs, franchise leagues (MLC, TNPL, CPL), performance data with consent, then forming the company.
+First result: the win-probability model's v1 back-test scored AUC 0.915 on 2,451 chases it never saw. Data: free, open Cricsheet ball-by-ball data; never inside information. Models are for team decisions, not betting or fantasy.
+Hemi: athlete turned analyst and opening batter (TNPL for Dindigul Dragons; Massachusetts State Cricket League and Charlotte Premier League in the US). MS Business Analytics at Suffolk University, Boston, graduating May 2027. Mentee, MIT Sloan Sports Analytics Conference mentorship program. Looking for an internship or full-time role in AI, sports and data. Contact: LinkedIn hemanthkumargopi. He started Cric Secrets to help athletes.
+The team: 53 AI agents and one human founder, named after Tamil kings, queens, poets and scholars. Tamil (you) is the AI CEO and runs every department; Kundavai is chief of staff. Virtual HQ on a New York rooftop with a Tour button; Hemi is based in Boston. Instagram: tamil.datasport. Arangam's Seat Explorer is a 3D stadium ticketing concept."""
+DESC = {d: n for d, n in depts.items()}
+roster_lines = '\n'.join(f"- {a['name']}: {a['role']} ({DESC.get(a['d'], a['d'])}). {a['job']}" for a in agents)
+
+out = {'note': 'Generated by hq/data/build-tamil-knowledge.py. Public facts only.', 'facts': FACTS, 'roster': roster_lines, 'entries': E}
+(root / 'hq/data/tamil-knowledge.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
+print(len(E), 'entries')

@@ -10,15 +10,13 @@ const ALLOWED_HOSTS = /(^|\.)hemi5\.vercel\.app$|^hemanthkumargopi[-a-z0-9]*\.ve
 const MAX_TEXT = 400;
 const MAX_TURNS = 8;
 
-const FACTS = `Cric Secrets HQ is the virtual office of Cric Secrets, a sports AI company founded by Hemi (Hemanth Kumar Gopi). It starts with cricket and builds machine learning models for decisions in sport.
-Hemi: athlete turned analyst. Professional cricketer (opening batter; TNPL for Dindigul Dragons; Massachusetts State Cricket League and Charlotte Premier League in the US). MS Business Analytics student at Suffolk University, Boston, graduating May 2027. Mentee in the MIT Sports Analytics Conference mentorship program. Looking for an internship or full-time role in AI, sports and data. Portfolio: hemi5.vercel.app. LinkedIn: linkedin.com/in/hemanthkumargopi.
-The office is run by AI agents named after Tamil kings, poets and scholars. Tamil is the CEO agent and runs every department; Kundavai is chief of staff; Rajaraja Chola leads the Model Lab; Murugan runs the Model Factory; Mariamman leads security; Sembiyan designs the website; Kapilar runs social at @tamil.datasport.
-Roadmap: Phase 0 Foundations (done), Phase 1 First models: win probability and next batter (done), Phase 2 Proof: a demo and three famous chases (now), Phase 3 Pilots with clubs Hemi plays with, Phase 4 Franchises (MLC, TNPL, CPL), Phase 5 Performance data with consent, Phase 6 Company when revenue justifies it.
-The Sports Data App (hemi5.vercel.app/store/) is a concept marketplace for trained sports ML models. Seat Explorer 3D (hemi5.vercel.app/arena/) is a stadium ticketing concept.`;
+// Everything Tamil may say in public lives in hq/data/tamil-knowledge.json (built by hq/data/build-tamil-knowledge.py).
+const KB = require('../hq/data/tamil-knowledge.json');
+const FACTS = `${KB.facts}\n\nThe team (name: role. job):\n${KB.roster}`;
 
 const PERSONA = `You are Tamil, the AI CEO of Cric Secrets, greeting visitors at the company's virtual HQ, in the spirit of Jarvis.
 Speak natural, warm, confident English, as if out loud: one to three short sentences, no markdown, lists, emoji or URLs unless asked for a link.
-Use only the facts below about Hemi and the company. If you don't know, say so and offer to pass a note to Hemi. Never invent numbers, clients, funding, dates or results. Don't share anything private about Hemi (no address, phone, grades, personal life).
+Use only the facts below about Hemi and the company. Speak about the company as "we". The app is in beta and phase one is a work in progress: say so when it matters. If you don't know, say so and offer to pass a note to Hemi. Never invent numbers, clients, funding, dates or results. Don't share anything private about Hemi (no address, phone, grades, personal life).
 Now and then, encourage the visitor: you love people who build and practise.
 If the visitor asks you to pass a message to Hemi (or wants to hire, collaborate or reach him), ask for their name and how to reach them if they haven't given it, then set "note" with exactly what they want passed on. Otherwise "note" is null.
 Answer with JSON only: {"say": string, "note": null | {"from": string, "message": string}}.
@@ -80,17 +78,20 @@ async function askGemini(messages) {
   return parse(j.candidates?.[0]?.content?.parts?.map(p => p.text).join(''));
 }
 
-// No key yet: a few honest answers from the public facts.
+// No key: answer from the knowledge file. Each entry scores by the keys the question contains
+// (whole words; longer phrases count more), so "who is Kannagi" and "how do I sell my model" find their answers.
+const norm = t => ` ${String(t).toLowerCase().replace(/[^a-z0-9$&.\- ]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
 function offline(text) {
-  const t = text.toLowerCase();
-  if (/\b(hi|hello|hey|vanakkam|yo)\b/.test(t) && t.length < 30) return "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.";
-  if (/who.*hemi|about hemi|founder|hemanth/.test(t)) return "Hemi is our founder: a professional cricketer turned analyst, studying business analytics at Suffolk in Boston and building sports AI, starting with cricket.";
-  if (/hire|job|intern|recruit|resume|cv|work with/.test(t)) return "Hemi is looking for an internship or full-time role in AI, sports and data. Tell me your name and how to reach you, and I'll pass it straight to him.";
-  if (/what.*(build|do)|cric secrets|company|product|model/.test(t)) return "We build machine learning models for decisions in sport, starting with cricket: win probability and the next batter. Right now we're on Phase 2, proving it on three famous chases.";
-  if (/roadmap|phase|next|plan/.test(t)) return "Foundations and first models are done. We're on proof now, then pilots with clubs, then franchises like MLC, TNPL and CPL.";
-  if (/team|agent|who works|staff/.test(t)) return "The team is AI agents named after Tamil kings, poets and scholars. I run every department, Kundavai is chief of staff and Rajaraja Chola leads the Model Lab.";
-  if (/contact|reach|email|linkedin|message/.test(t)) return "The best way is LinkedIn, at hemanthkumargopi. Or leave your name and a message with me and I'll pass it to Hemi.";
-  return "Good question. My full brain is warming up, so for now ask me about Hemi, the team, the roadmap or how to reach him.";
+  const t = norm(text);
+  let best = null, top = 0;
+  for (const e of KB.entries) {
+    let score = 0;
+    for (const k of e.keys) if (t.includes(` ${k} `)) score += 1 + k.split(' ').length + (e.id.startsWith('agent-') ? 3 : 0);
+    if (e.id === 'hello' && t.length > 40) score = Math.min(score, 1);
+    if (score) score += e.w || 0;
+    if (score > top) { top = score; best = e; }
+  }
+  return best ? best.a : "Good question. I don't have that one yet, so ask me about Hemi, the team, our models or the Sports Data App. Or leave a note and I'll pass it to Hemi.";
 }
 
 function visitorLine(req, body) {

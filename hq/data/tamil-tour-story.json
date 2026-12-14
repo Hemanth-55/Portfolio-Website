@@ -1,0 +1,11 @@
+[
+ {"id":"story-01","text":"Welcome to Cric Secrets. I'm Tamil, and this is the company Hemi is building."},
+ {"id":"story-02","text":"We build machine learning models for sports problems, starting with the strategic decisions in cricket."},
+ {"id":"story-03","text":"Like this one. Chasing twenty off six, a wicket falls. Who should walk out next? Our models answer with a probability, not a gut feeling.","say":"Like this one. Chasing twenty off six, a wicket falls. Who should walk out next? Our models answer with a probability, not a gut feeling."},
+ {"id":"story-04","text":"Cricket is only the start. Our Model Lab is already working on football, basketball, the big US leagues and stadiums."},
+ {"id":"story-05","text":"Every model is tested on matches it has never seen before it earns the Verified badge."},
+ {"id":"story-06","text":"Tested models go to the Sports Data App, where people buy and sell trained sports models."},
+ {"id":"story-07","text":"Hemi's own models are the first on the shelf. And anyone can sell theirs, with a seller plan of ten dollars a month."},
+ {"id":"story-08","text":"The app is in beta, and everything in phase one is still a work in progress. We build it in the open."},
+ {"id":"story-09","text":"Fifty-three AI agents and one human founder. Thanks for walking through. Tap me anytime to ask a question."}
+]
