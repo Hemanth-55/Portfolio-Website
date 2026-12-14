@@ -95,6 +95,7 @@ root.innerHTML = `<style>
 @media (max-width:820px){
   .wrap{left:auto;right:12px;transform:none;align-items:flex-end;bottom:calc(88px + env(safe-area-inset-bottom))}
   .wrap.away{bottom:calc(30vh + 30px)}
+  .mute{right:12px;top:calc(12px + env(safe-area-inset-top));bottom:auto}
   .pill{width:52px;height:52px;padding:0;justify-content:center}.pill .k,.pill .lbl{display:none}.pill .orb{width:36px;height:36px}
   .cap{max-width:calc(100vw - 88px);text-align:left}
   .wrap.open{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));align-items:stretch}.panel{width:auto;max-height:75dvh}
