@@ -6,13 +6,18 @@
       "platform": "Instagram",
       "handle": "@tamil.datasport",
       "note": "Main account (focus)",
-      "followers": null
+      "followers": null,
+      "status": "restarting",
+      "reach_28d": null,
+      "sends_per_reach": null,
+      "saves_per_reach": null
     },
     {
       "platform": "Instagram",
       "handle": "@hemi.05",
       "note": "Hemi's own account",
-      "followers": null
+      "followers": null,
+      "status": "not connected yet"
     },
     {
       "platform": "LinkedIn",
@@ -35,7 +40,7 @@
     },
     {
       "reel": "Every ball, written down",
-      "status": "in production · Tamil voice 7 of 9 lines",
+      "status": "in production \u00b7 Tamil voice 7 of 9 lines",
       "date": "Sun 20 Dec"
     },
     {
@@ -51,7 +56,9 @@
   ],
   "insights": [
     "Watch time comes first, then sends: a Reel shared in DMs reaches the most new people.",
-    "About 65% of a Reel's views arrive in its first 3 days, so we post 3–4 days apart.",
-    "Only Reels up to 3 minutes are shown to non-followers."
+    "About 65% of a Reel's views arrive in its first 3 days, so we post 3\u20134 days apart.",
+    "Only Reels up to 3 minutes are shown to non-followers.",
+    "Original beats reposted: other apps' watermarks and reposts get less reach.",
+    "Data-led and 'everyone says X, here's the data' Reels earn the most saves and watch time."
   ]
 }

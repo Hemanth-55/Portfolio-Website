@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-14: drone tour into Hemi's photo, Instagram card in the office (preview)
+- Done: tour opens with a drone over New York, an orbit of the smart-glass tower, a push into the photo that opens into the office; Instagram card during the office tour. Details in website-docs/22.
+- Next: live on Hemi's yes.
+
 ## 2026-12-13: billboards facing the city, smart-glass tower (live)
 - Done: two billboards on our tower's east and west faces facing the city; all four faces are smart glass showing Hemi's website photo as one image. Details in website-docs/21.
 
