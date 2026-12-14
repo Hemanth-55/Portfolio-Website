@@ -1,7 +1,7 @@
 # Build log (newest first)
 
 ## 2026-12-14: Andal joins, phone dock and sheets, beta labels, news wall feed (live)
-- Done: Andal (Head of UI/UX & Release) hired and owns deploys; phone dock with one sheet at a time; no floating department names; cover video plays on phones; beta and phase-1 labels with the $10 seller plan; drone pass down the office aisles; `hq:tour` event for narration; news wall reads the weekly Tamil AI News feed. Details in website-docs/24.
+- Done: Andal (Head of UI/UX & Release) hired and owns deploys; phone dock with one sheet at a time; no floating department names; cover video plays on phones; beta and phase-1 labels with the $10 seller plan; drone pass down the office aisles; `hq:tour` event for narration; news wall reads the weekly Tamil AI News feed. Details in website-docs/25.
 
 ## 2026-12-14: sports brand screens across the city, blinking tower fixed (live)
 - Done: ~520 brand screens in one draw call; smart glass moved 60 cm off the facade with a depth offset so it no longer flickers. Details in website-docs/23.
