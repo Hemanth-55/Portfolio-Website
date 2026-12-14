@@ -197,17 +197,20 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
 } catch (e) { $('nogl').classList.add('on'); $('intro').classList.add('off'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.6 : 1.8));
+let dprMax = Math.min(devicePixelRatio || 1, PHONE ? 1.3 : 1.5);
+renderer.setPixelRatio(dprMax);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // the sun only moves when the game changes, so shadows are drawn once per game
 
 const labelRenderer = new CSS2DRenderer({ element: $('labels') });
 labelRenderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();
+let awake = 0; // frames left to draw (see wake())
 const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.3, 4000);
 
 /* ---------- helpers ---------- */
@@ -249,7 +252,7 @@ const M = {
   ground: new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 1 }),
   lamp: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4d6, emissiveIntensity: 0 }),
   brick: new THREE.MeshStandardMaterial({ color: 0x7a3b2e, roughness: .95 }),
-  seat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7 }),
+  seat: new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
 };
 /* Mowing stripes, drawn once. */
 (() => {
@@ -350,10 +353,11 @@ for (const p of [P_LF, polar(-45, 302)]) { const m = new THREE.Mesh(new THREE.Cy
 /* ---------- seating bowls ---------- */
 // Seat model, facing +z (back at -z). Merged pan + back + arm-free.
 const seatGeo = (() => {
-  const pan = new THREE.BoxGeometry(1.55 * FT, .16 * FT, 1.35 * FT); pan.translate(0, 1.4 * FT, .1 * FT);
-  const back = new THREE.BoxGeometry(1.55 * FT, 1.25 * FT, .18 * FT); back.translate(0, 2.0 * FT, -.55 * FT);
-  const leg = new THREE.BoxGeometry(.25 * FT, 1.3 * FT, .25 * FT); leg.translate(0, .65 * FT, -.2 * FT);
-  return mergeGeometries([pan, back, leg]);
+  // A folded plate: seat pan + seat back, 4 triangles (was 36). Faces the field (+z).
+  const w = .78 * FT, y1 = 1.45 * FT, y2 = 2.65 * FT, zf = .75 * FT, zb = -.6 * FT;
+  const pos = [-w, y1, zf, w, y1, zf, w, y1, zb, -w, y1, zb, -w, y1, zb, w, y1, zb, w, y2, zb - .15 * FT, -w, y2, zb - .15 * FT];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); g.computeVertexNormals(); return g;
 })();
 
 const seats = []; // {x,y,z,yaw,sec,row}
@@ -527,7 +531,7 @@ function tower(x, z, h, faceX = 0, faceZ = 60 * FT) {
     o.position.set(x, 0, z); o.scale.set(w, h, d); o.rotation.y = Math.round(rng() * 3) * Math.PI / 2 + .05; o.updateMatrix(); city.setMatrixAt(k, o.matrix);
     city.setColorAt(k, col.set(tall ? 0x4c5560 : palette[Math.floor(rng() * palette.length)])); k++;
   }
-  city.castShadow = true; city.receiveShadow = true; scene.add(city);
+  city.castShadow = false; city.receiveShadow = false; scene.add(city);
 })();
 
 /* ---------- sky and light ---------- */
@@ -564,6 +568,7 @@ const GAMES = [
 let game = GAMES[0];
 
 function applyLight(g) {
+  renderer.shadowMap.needsUpdate = true; wake(60);
   const night = g.light === 'night';
   if (night) {
     skyMat.uniforms.top.value.set(0x060914); skyMat.uniforms.horizon.value.set(0x24203a); scene.fog.color.set(0x0d0d18);
@@ -663,7 +668,7 @@ function paint() {
     if (showPick && picked !== null && s !== picked && !cache[s]) c = tmpC.copy(c).lerp(COL.dim, .35);
     seatMesh.setColorAt(i, c);
   }
-  seatMesh.instanceColor.needsUpdate = true;
+  seatMesh.instanceColor.needsUpdate = true; wake(3);
   const lg = $('legend');
   if (colorMode === 'seats') lg.classList.remove('on');
   else {
@@ -733,12 +738,12 @@ canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clie
 addEventListener('pointerup', (e) => { pinch.delete(e.pointerId); if (drag && drag.id === e.pointerId && drag.moved < 6 && mode === 'overview') pick(e); drag = null; });
 addEventListener('pointermove', (e) => {
   if (pinch.has(e.pointerId)) { const prev = pinch.get(e.pointerId); pinch.set(e.pointerId, e);
-    if (mode === 'seat' && pinch.size === 2) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (drag && drag.pd) look.fov = THREE.MathUtils.clamp(look.fov * drag.pd / d, 22, 64); if (drag) drag.pd = d; return; }
+    if (mode === 'seat' && pinch.size === 2) { const [a, b] = [...pinch.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (drag && drag.pd) { look.fov = THREE.MathUtils.clamp(look.fov * drag.pd / d, 22, 64); wake(20); } if (drag) drag.pd = d; return; }
     if (drag && drag.id === e.pointerId) { const dx = e.clientX - prev.clientX, dy = e.clientY - prev.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-      if (mode === 'seat') { look.yaw = THREE.MathUtils.clamp(look.yaw + dx * .0042 * look.fov / 52, -1.4, 1.4); look.pitch = THREE.MathUtils.clamp(look.pitch + dy * .0035 * look.fov / 52, -.55, .6); } } }
+      if (mode === 'seat') { look.yaw = THREE.MathUtils.clamp(look.yaw + dx * .0042 * look.fov / 52, -1.4, 1.4); look.pitch = THREE.MathUtils.clamp(look.pitch + dy * .0035 * look.fov / 52, -.55, .6); wake(3); } } }
   else if (mode === 'overview' && e.pointerType === 'mouse') hoverAt(e);
 });
-canvas.addEventListener('wheel', (e) => { if (mode === 'seat') { e.preventDefault(); look.fov = THREE.MathUtils.clamp(look.fov * (1 + e.deltaY * .001), 22, 64); } }, { passive: false });
+canvas.addEventListener('wheel', (e) => { if (mode === 'seat') { e.preventDefault(); look.fov = THREE.MathUtils.clamp(look.fov * (1 + e.deltaY * .001), 22, 64); wake(20); } }, { passive: false });
 
 /* ---------- picking ---------- */
 const ndc = new THREE.Vector2();
@@ -814,23 +819,35 @@ function buildJump() {
 /* ---------- resize + loop ---------- */
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight); wake(3);
 });
+// Render only when something changes (camera, colours, light, look-around); idle = zero GPU work.
+let lastT = 0, slow = 0, fast = 0;
+function wake(frames = 30) { awake = Math.max(awake, frames); }
+controls.addEventListener('change', () => wake(4));
+addEventListener('pointermove', () => { if (mode === 'seat' && drag) wake(4); });
 function frame(now) {
-  if (tween) tween(now);
+  requestAnimationFrame(frame);
+  if (tween) { tween(now); wake(2); }
   else if (mode === 'overview') controls.update();
   else if (mode === 'seat') {
     const y = look.baseYaw + look.yaw, p = look.basePitch - look.pitch;
     const dir = new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p));
     camera.lookAt(camera.position.clone().add(dir));
-    if (Math.abs(camera.fov - look.fov) > .01) { camera.fov = lerp(camera.fov, look.fov, .2); camera.updateProjectionMatrix(); }
+    if (Math.abs(camera.fov - look.fov) > .01) { camera.fov = lerp(camera.fov, look.fov, .2); camera.updateProjectionMatrix(); wake(2); }
   }
+  if (awake <= 0) { lastT = 0; return; }
+  awake--;
+  // Adaptive sharpness: if frames run slow while moving, draw fewer pixels; recover when fast.
+  if (lastT) { const dt = now - lastT; if (dt > 26) slow++; else if (dt < 17) fast++;
+    if (slow > 20 && renderer.getPixelRatio() > .75) { renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() - .25)); renderer.setSize(innerWidth, innerHeight); slow = fast = 0; }
+    if (fast > 240 && renderer.getPixelRatio() < dprMax) { renderer.setPixelRatio(Math.min(dprMax, renderer.getPixelRatio() + .25)); renderer.setSize(innerWidth, innerHeight); slow = fast = 0; } }
+  lastT = now;
   renderer.render(scene, camera); labelRenderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
 
 buildGames(); buildJump(); applyLight(game); computeModel(); paint();
-window.__arena = { camera, scene, shadeCasters, seatMesh, seats: seats.length, sections: sections.length, posts: posts.length, sectionsData: sections, computeModel, GAMES, setGame: (i) => { game = GAMES[i]; applyLight(game); computeModel(); } };
+window.__arena = { renderer, camera, scene, shadeCasters, seatMesh, seats: seats.length, sections: sections.length, posts: posts.length, sectionsData: sections, computeModel, GAMES, setGame: (i) => { game = GAMES[i]; applyLight(game); computeModel(); } };
 requestAnimationFrame(frame);
 // Opening glide from high above the city down to the overview.
 camera.position.set(-260, 260, -380);

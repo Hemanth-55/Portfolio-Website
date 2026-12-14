@@ -33,3 +33,11 @@ Arangam, the new department: Rajasimha (3D venue) with Sembiyan (web design), Ku
 
 ## Live
 - 13 Dec 2026, 11:15 AM ET, on Hemi's word ("Put it live"): main fast-forwarded to 7807e04; production deployment dpl_ABBZFeKc3yLS1CrWgPJwcETrDLXG READY; hemi5.vercel.app/arena/ serves the new page.
+
+## Speed round (13 Dec, evening; Hemi: "the ball park ... has some lags")
+- Draws only when something changes (camera move, look-around, colours, game switch); when still, the GPU does nothing. Before: every frame, ~60 times a second.
+- Seats are a 4-triangle folded plate (was 36 triangles): about 134,000 triangles per frame, down from about 867,000; draw calls 61, down from 98.
+- Shadows drawn once per game (the sun only moves when the game changes); simpler shadow filter on phones; the city no longer casts shadows.
+- Sharper limits: pixel ratio 1.3 on phones and 1.5 on computers, and it steps down by itself if frames run slow while moving, then back up.
+- Checked in the headless WebGL harness: same views, 0 errors, 0 frames drawn while idle.
+- Live 13 Dec 2026, ~9 PM ET, on Hemi's word ("Put it live").
