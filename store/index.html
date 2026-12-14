@@ -298,6 +298,7 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
 .hero h2 span{display:block;font-size:.56em;font-weight:500;line-height:1.2;margin-top:12px;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
 .shead h3{font-size:clamp(24px,2.8vw,34px);letter-spacing:-.015em}
 .gate-copy h1{font-size:clamp(34px,5.6vw,68px);letter-spacing:-.02em}
+.betatag{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 8px;border-radius:999px;border:1px solid currentColor;font:600 10px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 </style>
 </head>
 <body>
@@ -309,17 +310,17 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
     <div class="logo3d"><svg class="mark" viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC857"/><stop offset=".55" stop-color="#FF7A5C"/><stop offset="1" stop-color="#FF3D7F"/></linearGradient></defs>
       <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#mg)"/><circle cx="32" cy="32" r="7" fill="#fff"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M32 13v8M32 43v8M13 32h8M43 32h8"/></g><g fill="#fff"><circle cx="32" cy="12" r="3.4"/><circle cx="32" cy="52" r="3.4"/><circle cx="12" cy="32" r="3.4"/><circle cx="52" cy="32" r="3.4"/></g></svg></div></div></div>
   <div class="gate-copy">
-    <div class="mono">Cric Secrets presents · concept demo</div>
-    <h1>Sports Data App</h1>
+    <div class="mono">Cric Secrets presents · beta</div>
+    <h1>Sports Data App <span class="betatag">Beta</span></h1>
     <p>A marketplace for trained sports machine learning models. Buy one that has been tested, or sell the one you trained.</p>
     <button class="enter" id="enter" type="button">Step inside <span aria-hidden="true">→</span></button>
     <button class="skipin" id="skipin" type="button">Skip the entrance</button>
   </div>
 </div>
 
-<div class="banner">A concept demo of what Hemi is building. <a href="/">← Hemi's portfolio</a></div>
+<div class="banner"><b>Beta.</b> Phase 1 is a work in progress: the first cricket models, the shop and the seller studio. No payments are taken yet. <a href="/">← Hemi's portfolio</a></div>
 <header class="nav"><div class="wrap">
-  <a class="brand" href="#top" aria-label="Sports Data App home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Data App</a>
+  <a class="brand" href="#top" aria-label="Sports Data App home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSym"/></svg>Sports Data App <span class="betatag">Beta</span></a>
   <nav aria-label="App sections"><a href="#shelf">First shelf</a><a href="#why" class="hide-s">Why</a><a href="#cric">Cric Secrets</a><a href="#avenue">Sports</a><a href="#families" class="hide-s">Families</a><a href="#sell">Sell</a><a href="#mcp" class="hide-s">Connector</a></nav>
   <button class="bagbtn" id="bagBtn" type="button" aria-label="Open your bag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN"></b></button>
 </div></header>
@@ -405,7 +406,7 @@ h1,h2,h3,.disp{font-family:var(--disp);letter-spacing:-.02em}
   </div></section>
 
   <section class="block" id="sell"><div class="wrap">
-    <div class="shead"><h3>Sell your model. <span>Planned: 85% to you.</span></h3><p>Sellers open their own shop inside the app. Bring a model you trained, write its model card, pass the proof check and list it. Planned terms: you keep 85% of net sales (after payment fees), the app keeps 15%.</p></div>
+    <div class="shead"><h3>Sell your model. <span>$10 a month for your own shop.</span></h3><p>Anyone can sell here: a seller plan of $10 a month (planned; nothing is charged during the beta) opens your own shop inside the app. Bring a model you trained, write its model card, pass the proof check and list it. Planned terms: you keep 85% of net sales (after payment fees), the app keeps 15%.</p></div>
     <div class="studio">
       <div class="panel" aria-label="Seller studio">
         <div class="step"><label>1 · Model family</label><div class="seg" id="bFam" role="group" aria-label="Model family"></div></div>
