@@ -1,4 +1,4 @@
-# Session 25 · Dec 14, 2026 · Tamil knows the company, and tells its story on the tour
+# Session 26 · Dec 14, 2026 · Tamil knows the company, and tells its story on the tour
 
 **Ask (Hemi):** Tamil's voice assistant couldn't answer many questions; give it all the knowledge Tamil CEO has. While touring, Tamil should explain what the company builds: machine learning models for sports problems, starting with cricket strategic decisions, supplied to the Sports Data App where people buy and sell them; Hemi's models first; anyone can sell with a $10 monthly subscription; the app is beta and phase 1 is a work in progress.
 

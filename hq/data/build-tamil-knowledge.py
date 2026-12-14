@@ -8,6 +8,8 @@ html = (root / 'hq/index.html').read_text()
 roster = [json.loads(r) for r in re.findall(r'^\s*(\{"id": "[^\n]*\}),?\s*$', html, re.M)]
 depts = dict(re.findall(r'^\s*(\w+): \{ name: "([^"]+)"', re.search(r'const DEPTS = \{(.*?)\n\};', html, re.S).group(1), re.M))
 agents = [a for a in roster if not a.get('human')]
+WORDS = {50: 'Fifty', 51: 'Fifty-one', 52: 'Fifty-two', 53: 'Fifty-three', 54: 'Fifty-four', 55: 'Fifty-five', 56: 'Fifty-six', 57: 'Fifty-seven', 58: 'Fifty-eight', 59: 'Fifty-nine', 60: 'Sixty'}
+N = WORDS.get(len(agents), str(len(agents)))
 
 # keys: words or short phrases (lower case). An entry scores by how many of its keys the question contains.
 E = []
@@ -50,7 +52,7 @@ add('roadmap', ['roadmap', 'phase', 'plan', 'next step', 'future', 'what next', 
 add('sports', ['which sports', 'what sports', 'other sports', 'sports do you', 'cover', 'only cricket', 'football', 'soccer', 'basketball', 'nba', 'nfl', 'mlb', 'nhl', 'baseball', 'more models'],
     "Cricket is the start. The Model Lab is also working on football, basketball, the big US leagues and stadium problems, built only on public data.")
 add('team', ['team', 'agents', 'who works', 'staff', 'employees', 'how many', 'people'],
-    "Fifty-three AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.")
+    f"{N} AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.")
 add('names', ['names', 'why tamil', 'kings', 'chola', 'history', 'historic', 'named after'],
     "Every agent is named after someone from Tamil history: kings, queens, poets and scholars. Hemi wanted the team to carry that legacy.")
 add('departments', ['departments', 'department', 'divisions', 'floors', 'structure', 'org'],
@@ -113,12 +115,12 @@ for a in agents:
     ans = f"{lead} {who} {low}" if VERB.match(job) else f"{lead} {job}"
     add(f"agent-{a['id']}", keys, ans)
 
-FACTS = """Cric Secrets is a sports AI company founded by Hemi (Hemanth Kumar Gopi). It builds machine learning models for sports problems, starting with strategic decisions in cricket (who should bat next in a chase, win probability), then many more models across sports.
+FACTS = f"""Cric Secrets is a sports AI company founded by Hemi (Hemanth Kumar Gopi). It builds machine learning models for sports problems, starting with strategic decisions in cricket (who should bat next in a chase, win probability), then many more models across sports.
 The Sports Data App is a marketplace where people buy and sell trained sports models. It is in beta: nothing is sold or charged yet. Hemi's own models are the first on the shelf. Anyone can sell their own models with a seller subscription of $10 a month.
 Status: phase 1 (first models) is in progress; everything is a work in progress, built in the open. Roadmap after that: proof (demo and famous chases), pilots with clubs, franchise leagues (MLC, TNPL, CPL), performance data with consent, then forming the company.
 First result: the win-probability model's v1 back-test scored AUC 0.915 on 2,451 chases it never saw. Data: free, open Cricsheet ball-by-ball data; never inside information. Models are for team decisions, not betting or fantasy.
 Hemi: athlete turned analyst and opening batter (TNPL for Dindigul Dragons; Massachusetts State Cricket League and Charlotte Premier League in the US). MS Business Analytics at Suffolk University, Boston, graduating May 2027. Mentee, MIT Sloan Sports Analytics Conference mentorship program. Looking for an internship or full-time role in AI, sports and data. Contact: LinkedIn hemanthkumargopi. He started Cric Secrets to help athletes.
-The team: 53 AI agents and one human founder, named after Tamil kings, queens, poets and scholars. Tamil (you) is the AI CEO and runs every department; Kundavai is chief of staff. Virtual HQ on a New York rooftop with a Tour button; Hemi is based in Boston. Instagram: tamil.datasport. Arangam's Seat Explorer is a 3D stadium ticketing concept."""
+The team: {len(agents)} AI agents and one human founder, named after Tamil kings, queens, poets and scholars. Tamil (you) is the AI CEO and runs every department; Kundavai is chief of staff. Virtual HQ on a New York rooftop with a Tour button; Hemi is based in Boston. Instagram: tamil.datasport. Arangam's Seat Explorer is a 3D stadium ticketing concept."""
 DESC = {d: n for d, n in depts.items()}
 roster_lines = '\n'.join(f"- {a['name']}: {a['role']} ({DESC.get(a['d'], a['d'])}). {a['job']}" for a in agents)
 
