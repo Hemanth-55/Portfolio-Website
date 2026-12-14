@@ -611,7 +611,7 @@ body.flying .herocopy>*:nth-child(4){transition-delay:1.12s}body.flying .herocop
 .portal:hover img,.portal:focus-visible img{transform:scale(1.045);filter:saturate(1.15)}
 .portal .ptour{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s var(--eo),transform 1.2s var(--eo);z-index:0}
 .portal .ptour.on{opacity:1}.portal:hover .ptour,.portal:focus-visible .ptour{transform:scale(1.045)}
-@media (prefers-reduced-motion:reduce){.portal .ptour{display:none}}
+@media (prefers-reduced-motion:reduce){.portal .ptour{opacity:1}}
 .pglow{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(18,6,15,.85));pointer-events:none}
 .pcta{position:absolute;left:24px;bottom:22px;display:flex;flex-direction:column;gap:6px}
 .pcta b{display:inline-flex;align-self:flex-start;padding:14px 22px;border-radius:999px;background:var(--sunset);color:#12060F;font:700 15px var(--body);letter-spacing:.02em;box-shadow:0 14px 40px -14px rgba(255,61,127,.8)}
@@ -721,7 +721,7 @@ const CONTENT = {
     layers:[
       { n:"01", k:"The model", t:"Next-batter engine", s:"v1 back-tested", p:"A ball-by-ball win-probability model for T20 chases, built the Nate Silver way: probabilistic, calibrated and updated with every ball. It compares the win chance of sending each available batter." },
       { n:"02", k:"The factory", t:"AI agents that build models", s:"Building", p:"A team of AI agents, led by Tamil CEO and supervised by me, that turns free, public sports data into new models. Every model is tested on games it has never seen before it ships." },
-      { n:"03", k:"The market", t:"Sports Data App", s:"Concept demo", url:"/store/", p:"A marketplace where teams buy, and analysts sell, trained sports models. Live as a concept demo, connected to this site and to Claude through a custom MCP connector." },
+      { n:"03", k:"The market", t:"Sports Data App", s:"Beta · phase 1", url:"/store/", p:"A marketplace where teams buy, and analysts sell, trained sports models; anyone can open a seller shop for $10 a month. Live as a beta, connected to this site and to Claude through a custom MCP connector." },
       { n:"04", k:"The audience", t:"tamil.datasport", s:"Started", url:"https://www.instagram.com/tamil.datasport/", p:"Short Instagram lessons on why sport needs data and AI, and how to build it, explained by Tamil, the company's AI narrator." }
     ],
     long:"The long game: start with one cricket decision, then build the models, the factory that makes them and the market that distributes them, so every team, not only the richest, can decide with evidence." },
@@ -764,7 +764,7 @@ const CONTENT = {
       approach:"A ball-by-ball win-probability model for chases, trained on matches before 2024 and tested once on 2024 onward, then a next-batter recommender that compares the win chance of sending each available batter. The company itself runs on a team of AI agents (strategy, data, models, product, partnerships, security) that I supervise through Tamil CEO.",
       tools:"Python · pandas · scikit-learn (gradient boosting, logistic regression) · Cricsheet open data · AI agents · Three.js (the HQ)",
       outcome:"v1 back-test. Win probability: AUC 0.915 on 2,451 chases it never saw (0.973 in the last 4 overs), and well calibrated. Next batter: teams already send its top pick 60% of the time; when they don't, its pick is worth +1.9 win-percentage points on average. A decision aid, not an oracle yet.",
-      links:[{label:"Walk into the HQ (3D office)",url:"/hq/"},{label:"Sports Data App (concept demo)",url:"/store/"},{label:"Seat Explorer 3D (stadium ticketing concept)",url:"/arena/"}] },
+      links:[{label:"Walk into the HQ (3D office)",url:"/hq/"},{label:"Sports Data App (beta)",url:"/store/"},{label:"Seat Explorer 3D (stadium ticketing concept)",url:"/arena/"}] },
     { id:"firstcv", act:"II", cat:"sports", viz:"cv", title:"First Computer Vision Project", status:"Computer vision · 2026",
       problem:"Highlights show the big moments but not how an innings was built. Can a computer watch a cricket broadcast and rebuild the innings, ball by ball and stroke by stroke?",
       approach:"OCR reads the on-screen scoreboard every half second. The video is split into 45 camera shots, and YOLO11 finds the batter in the main delivery camera and estimates his 17-point pose in every frame. Each stroke is scaled to his height so camera zoom doesn't matter.",
@@ -1037,10 +1037,10 @@ scene('hq','Cric Secrets HQ',`<div class="wide">
   <div class="mono kick rv">Act III · Inside the company</div>
   <h2 class="rv">Walk into the company I'm building</h2>
   <p class="rv">Cric Secrets runs on a team of AI agents led by Tamil CEO, with me as the one human founder. Step inside the office, meet every agent, then scroll from floor to floor: the gym and cricket net, the pool and spa, the stadium lab, the sport floors and the sky terrace with its helipad.</p>
-  <a class="portal rv" href="/hq/" aria-label="Enter Cric Secrets HQ, a 3D office"><img src="media/hq.webp" alt="3D office of Cric Secrets at sunset: agents at their desks around a war-room table" loading="lazy"><video class="ptour" muted loop playsinline preload="none" poster="media/hq-tour.webp" aria-hidden="true" data-src-mp4="media/hq-tour.mp4" data-src-webm="media/hq-tour.webm"></video><span class="pglow"></span><span class="pcta"><b>Enter the HQ</b><small class="mono">3D · drag to look around · tap a desk</small></span></a>
-  <a class="hqops rv" href="/store/" aria-label="Visit the Sports Data App, a concept demo of the model marketplace Cric Secrets is building"><span class="mono">The market</span><b>Sports Data App →</b><small data-mcp-count>250 models · 25 sports · concept demo</small></a>
+  <a class="portal rv" href="/hq/" aria-label="Enter Cric Secrets HQ, a 3D office"><img src="media/hq.webp" alt="3D office of Cric Secrets at sunset: agents at their desks around a war-room table" loading="lazy"><video class="ptour" muted loop playsinline webkit-playsinline disablepictureinpicture preload="none" poster="media/hq-tour.webp" aria-hidden="true" data-src-mp4="media/hq-tour.mp4" data-src-webm="media/hq-tour.webm"></video><span class="pglow"></span><span class="pcta"><b>Enter the HQ</b><small class="mono">3D · drag to look around · tap a desk</small></span></a>
+  <a class="hqops rv" href="/store/" aria-label="Visit the Sports Data App, the beta of the model marketplace Cric Secrets is building"><span class="mono">The market</span><b>Sports Data App →</b><small data-mcp-count>Beta · phase 1 in progress · sell your models for $10 a month</small></a>
   <a class="hqops rv" href="/store/#mcp" aria-label="How this site connects to Cric Secrets: a custom MCP connector"><span class="mono">Custom MCP connector</span><b>Cric Secrets MCP →</b><small data-mcp-status>Connects this site, the data app and Claude</small></a>
-  <div class="hqstats rv"><div><b>53</b><span>AI agents, one human founder</span></div><div><b>0.915</b><span>Win-probability AUC on unseen chases (v1 back-test)</span></div><div><b>1 / 6</b><span>Roadmap phase: first models done, demo next</span></div></div>
+  <div class="hqstats rv"><div><b>53</b><span>AI agents, one human founder</span></div><div><b>0.915</b><span>Win-probability AUC on unseen chases (v1 back-test)</span></div><div><b>Phase 1</b><span>Work in progress: first models, the Sports Data App beta and the agent team</span></div></div>
 </div>`,{tone:'dawn',act:'III',place:B.place,shape:'network',ox:0,s:1.45,tilt:.3,a:.28});
 
 /* the record: résumé after the story, each entry tagged with its act */
@@ -1719,7 +1719,7 @@ requestAnimationFrame(loop);
     var go = function () {
       call(1, 'tools/call', { name: 'app_overview', arguments: {} }).then(function (j) {
         var o = j && j.result && j.result.structuredContent; if (!o) return;
-        document.querySelectorAll('[data-mcp-count]').forEach(function (e) { e.textContent = (o.models || o.agents) + ' models · ' + o.sportGroups + ' sports · concept demo' });
+        document.querySelectorAll('[data-mcp-count]').forEach(function (e) { e.textContent = 'Beta · ' + (o.models || o.agents) + ' models · ' + o.sportGroups + ' sports · phase 1 in progress' });
         document.querySelectorAll('[data-mcp-status]').forEach(function (e) { e.textContent = '● Live · ' + (o.byStatus.verified + o.byStatus.beta + o.byStatus.building) + ' models in work, served over MCP' });
       }).catch(function () {});
     };
@@ -1729,10 +1729,18 @@ requestAnimationFrame(loop);
 </script>
 <script>
 /* HQ cover: Hoyte's video tour, loaded only when the card comes into view, paused when it leaves */
-(function init(n){try{var v=document.querySelector('.portal .ptour');if(!v){if((n|0)<20)setTimeout(function(){init((n|0)+1)},500);return}if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;var ready=false;
-function load(){if(ready)return;ready=true;var a=document.createElement('source');a.src=v.dataset.srcWebm;a.type='video/webm';var b=document.createElement('source');b.src=v.dataset.srcMp4;b.type='video/mp4';v.append(a,b);v.load();v.addEventListener('playing',function(){v.classList.add('on')},{once:true})}
-new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(ready)v.pause()})},{rootMargin:'200px'}).observe(v)}catch(e){}})(0);
+(function init(n){try{var v=document.querySelector('.portal .ptour');if(!v){if((n|0)<20)setTimeout(function(){init((n|0)+1)},500);return}
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,c=navigator.connection,slow=c&&/(^|-)2g/.test(c.effectiveType||'');
+/* iOS and Android only autoplay a video that is muted as a property, not just as markup */
+v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');
+if(rm||slow){v.preload='none';v.classList.add('on');return}/* a still frame of the tour, no motion */
+var ready=false;function load(){if(ready)return;ready=true;var b=document.createElement('source');b.src=v.dataset.srcMp4;b.type='video/mp4';var a=document.createElement('source');a.src=v.dataset.srcWebm;a.type='video/webm';v.append(b,a);v.load();
+ var show=function(){v.classList.add('on')};v.addEventListener('playing',show,{once:true});v.addEventListener('loadeddata',show,{once:true})}
+function play(){var p=v.play();if(p&&p.catch)p.catch(function(){v.classList.add('on')})}
+if(!('IntersectionObserver' in window)){load();play();return}
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){load();play()}else if(ready)v.pause()})},{rootMargin:'300px'}).observe(v);
+/* Low Power Mode on iPhone blocks autoplay until the first touch: try again then */
+document.addEventListener('touchstart',function t(){if(ready&&v.paused)play();document.removeEventListener('touchstart',t)},{passive:true})}catch(e){}})(0);
 </script>
 </body>
 </html>
