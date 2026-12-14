@@ -44,7 +44,39 @@ function pickVoice() {
 }
 if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 
-function speak(text) {
+// Tamil's set lines are recorded in Hemi's own voice (cloned with his approval; files in /hq/voice/).
+// Live chat answers use the visitor's device voice.
+const CLIPS = {
+  "Vanakkam. I'm Tamil, the CEO. The team is at work. Tap me if you want to talk.": 'host-greet-work',
+  "Vanakkam. I'm Tamil. The floor is quiet tonight, but I'm here. Tap me to talk.": 'host-greet-night',
+  "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO here. Ask me about Hemi, the team, or what we're building.": 'host-welcome',
+  'Team, one honest test beats ten confident guesses. Run the baseline first.': 'mot-1',
+  "Every ball is a decision. Make today's count.": 'mot-2',
+  'Ship small, ship today. Polish is a habit, not a phase.': 'mot-3',
+  "Athlete first, always. If it doesn't help a player decide better, it waits.": 'mot-4',
+  "Hard work beats talent when talent doesn't work hard. Back to the nets, everyone.": 'mot-5',
+  'Learn it. Build it. Then show it.': 'mot-6',
+  'Good analysts ask one more question before they answer. Ask it.': 'mot-7',
+  'The floor is quiet. Rest is part of the training plan.': 'rest-1',
+  'After hours in New York. The best builders recover, then come back sharper.': 'rest-2',
+  "Team, we're on Phase 2, Proof: a demo and three famous chases. Three chases, told honestly. Let's get them over the line.": 'deadline-now',
+};
+let clip = null;
+function playClip(id) {
+  return new Promise(resolve => {
+    clip?.pause();
+    const a = clip = new Audio(`/hq/voice/${id}.mp3`);
+    let pulse = 0;
+    const done = ok => { clearInterval(pulse); if (clip === a) clip = null; emit('idle'); resolve(ok); };
+    a.onplay = () => { emit('speaking'); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
+    a.onended = () => done(true);
+    a.onerror = () => done(false);
+    a.play().catch(() => done(false));
+  });
+}
+
+async function speak(text) {
+  if (voiceOn && text && CLIPS[text]) { synth?.cancel(); if (await playClip(CLIPS[text])) return; }
   return new Promise(resolve => {
     if (!voiceOn || !synth || !text) return resolve();
     synth.cancel();
@@ -160,7 +192,7 @@ function setVoice(on) {
   voiceOn = on;
   localStorage.setItem('tamil.voice', on ? 'on' : 'off');
   $('vo').setAttribute('aria-pressed', String(on));
-  if (!on) synth?.cancel();
+  if (!on) { synth?.cancel(); clip?.pause(); }
 }
 
 function open() {
@@ -175,7 +207,7 @@ function open() {
   }
   setTimeout(() => $('q').focus(), 50);
 }
-function close() { wrap.classList.remove('open'); synth?.cancel(); emit('idle'); }
+function close() { wrap.classList.remove('open'); synth?.cancel(); clip?.pause(); emit('idle'); }
 
 async function ask(text) {
   text = String(text || '').trim().slice(0, 400);
