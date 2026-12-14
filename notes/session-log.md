@@ -1,5 +1,8 @@
 # Build log (newest first)
 
+## 2026-12-14: sports brand screens across the city, blinking tower fixed (live)
+- Done: ~520 brand screens in one draw call; smart glass moved 60 cm off the facade with a depth offset so it no longer flickers. Details in website-docs/23.
+
 ## 2026-12-14: drone tour into Hemi's photo, Instagram card in the office (preview)
 - Done: tour opens with a drone over New York, an orbit of the smart-glass tower, a push into the photo that opens into the office; Instagram card during the office tour. Details in website-docs/22.
 - Next: live on Hemi's yes.

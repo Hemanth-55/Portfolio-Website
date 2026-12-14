@@ -403,10 +403,10 @@ add(new THREE.Mesh(new THREE.BoxGeometry(FW + 4, TOWER_H, D + 4), facadeMat('#B6
 /* smart glass (Hemi's ask): every window of the tower is one pane of a screen, and together they show one picture,
    the photo from the front page of his website. One-sided, facing out, so the floors inside still look out at the city. */
 const GLASS = { mat: [] };
-{ const tl = new THREE.TextureLoader(), yc = CITY_Y + TOWER_H / 2, faces = [['wide', FW + 4, CX, D / 2 + 2.06, 0], ['wide', FW + 4, CX, -D / 2 - 2.06, Math.PI], ['side', D + 4, CX + FW / 2 + 2.06, 0, Math.PI / 2], ['side', D + 4, CX - FW / 2 - 2.06, 0, -Math.PI / 2]];
+{ const tl = new THREE.TextureLoader(), yc = CITY_Y + TOWER_H / 2, OFF = 2.6, faces = [['wide', FW + 5.2, CX, D / 2 + OFF, 0], ['wide', FW + 5.2, CX, -D / 2 - OFF, Math.PI], ['side', D + 5.2, CX + FW / 2 + OFF, 0, Math.PI / 2], ['side', D + 5.2, CX - FW / 2 - OFF, 0, -Math.PI / 2]];
   const tex = {}; ['wide', 'side'].forEach(k => { const url = `./media/tower-glass-${k}.webp`, o = window.__texOverride && window.__texOverride[url];
     const t = o ? new THREE.DataTexture(o.data, o.w, o.h) : tl.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (o) { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true } tex[k] = t });
-  faces.forEach(([k, w, x, z, ry]) => { const m = new THREE.MeshBasicMaterial({ map: tex[k], toneMapped: false, color: '#9A8C88' }); GLASS.mat.push(m);
+  faces.forEach(([k, w, x, z, ry]) => { const m = new THREE.MeshBasicMaterial({ map: tex[k], toneMapped: false, color: '#9A8C88', polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); GLASS.mat.push(m);
     const pl = add(new THREE.Mesh(new THREE.PlaneGeometry(w, TOWER_H), m), x, yc, z); pl.rotation.y = ry; pl.castShadow = pl.receiveShadow = false }) }
 add(box(FW + 4.4, .5, D + 4.4, M.brass), CX, -.55, 0).castShadow = false;
 const SPIRE = mat('#D8CDB4', { roughness: .3, metalness: .6, emissive: '#F4E7C8', emissiveIntensity: .2 });
@@ -437,7 +437,7 @@ function billboard(t, n) {
   const cyc = Math.max(0, t - BILL.off) / BILL.T, i = Math.floor(cyc) % BILLS.length, f = (cyc % 1) * BILL.T, k = RM ? 0 : Math.max(0, (f - (BILL.T - BILL.F)) / BILL.F);
   const key = i + ':' + (k ? Math.round(k * 20) : 0);
   if (key !== BILL.last) { BILL.last = key; BILL.i = i; BILL.k = k; const { x, c } = BILL.tex.userData; drawBill(x, c.width, c.height); BILL.tex.needsUpdate = true }
-  BILL.face.color.setScalar(.62 + .55 * n); GLASS.mat.forEach(m => m.color.setScalar(.8 + .25 * n)); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
+  BILL.face.color.setScalar(.62 + .55 * n); GLASS.mat.forEach(m => m.color.setScalar(.8 + .25 * n)); if (CITYFX.brands) CITYFX.brands.color.setScalar(.62 + .45 * n); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
   if (SIGN.face) { SIGN.face.color.setRGB(.86 + .3 * n, .7 + .38 * n, .46 + .48 * n); SIGN.halo.opacity = .55 * n; SIGN.bulbs.color.setRGB(.3 + .7 * n, .26 + .64 * n, .2 + .46 * n) }
 }
 (function buildCity() {
@@ -509,6 +509,34 @@ function billboard(t, n) {
     const dd = Math.hypot(x, z); if (!y0 && k < 2 && h < 140 && dd > 90 && dd < 1500 && rnd() < .3) WT.push([x + (rnd() - .5) * w * .5, h, z + (rnd() - .5) * d * .5]);
     if (y0 + h > 175 && (y0 || h > 175)) BEA.push([x, y0 + h + 1.5, z]) });
   city.add(inst);
+  /* the city's own screens (Hemi's ask): sports brands from the real world, as plain wordmarks on a screen near the top of
+     each Manhattan building, facing our tower. One texture atlas, one instanced draw; each screen changes brand every few seconds. */
+  { const BR = [['NIKE', '#111111', '#FFFFFF'], ['adidas', '#000000', '#FFFFFF'], ['PUMA', '#1A1A1A', '#E8E8E8'], ['UNDER ARMOUR', '#1D1D1D', '#E21D38'], ['NEW BALANCE', '#C8102E', '#FFFFFF'], ['ASICS', '#001E62', '#FFFFFF'],
+      ['REEBOK', '#E41D1B', '#FFFFFF'], ['GATORADE', '#F26A21', '#FFFFFF'], ['WILSON', '#D50032', '#FFFFFF'], ['SPALDING', '#E35205', '#111111'], ['RAWLINGS', '#7A1F2B', '#F4EDE0'], ['MIZUNO', '#00205B', '#FFFFFF'],
+      ['CONVERSE', '#111111', '#FFFFFF'], ['YONEX', '#00843D', '#FFFFFF'], ['KOOKABURRA', '#B5121B', '#FFFFFF'], ['SS', '#0B2A5B', '#F5C518'], ['GRAY-NICOLLS', '#1F3A2D', '#F0E6D0'], ['OAKLEY', '#151515', '#E5E5E5'],
+      ['LULULEMON', '#D22030', '#FFFFFF'], ['FILA', '#002D62', '#FFFFFF'], ['CHAMPION', '#1E2A78', '#FFFFFF'], ['UMBRO', '#111111', '#FFFFFF'], ['KAPPA', '#1A1A1A', '#FFFFFF'], ['BABOLAT', '#0D2C54', '#F5D000']];
+    const CW = 512, CH = 256, GX = 4, GY = 6;
+    const tex = canvasTex(CW * GX, CH * GY, (x) => { BR.forEach(([n, bg, fg], i) => { const cx = (i % GX) * CW, cy = Math.floor(i / GX) * CH;
+      x.fillStyle = bg; x.fillRect(cx, cy, CW, CH); const g = x.createLinearGradient(cx, cy, cx, cy + CH); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(0,0,0,.25)'); x.fillStyle = g; x.fillRect(cx, cy, CW, CH);
+      x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 120; x.font = `400 ${fs}px Anton,Impact,sans-serif`; while (x.measureText(n).width > CW - 70 && fs > 40) { fs -= 4; x.font = `400 ${fs}px Anton,Impact,sans-serif` }
+      x.fillText(n, cx + CW / 2, cy + CH / 2 + 4); x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 10; x.strokeRect(cx + 5, cy + 5, CW - 10, CH - 10) }); x.textAlign = 'start'; x.textBaseline = 'alphabetic' });
+    tex.anisotropy = 4; CITYFX.brandTex = tex;
+    const S = []; L.forEach(([x, z, w, d, h, k, y0 = 0]) => { const top = y0 + h, dd = Math.hypot(x, z);
+      if (y0 || h < 38 || dd < 70 || dd > (SMALL ? 1500 : 2400) || x < -650 || x > 1550 || nearLM(x, z) || S.length >= (SMALL ? 240 : 520)) return;
+      // the face that looks most towards our tower (the city group's origin)
+      const sx = Math.abs(x) * d > Math.abs(z) * w, face = sx ? w : d, side = sx ? d : w, sw = Math.min(side * .82, 46), sh = sw * .5;
+      if (sw < 12 || top - sh - 6 < 8) return; const nx = sx ? -Math.sign(x) : 0, nz = sx ? 0 : -Math.sign(z);
+      S.push([x + nx * (face / 2 + .6), top - sh / 2 - 5, z + nz * (face / 2 + .6), Math.atan2(nx, nz), sw, sh]) });
+    const g = new THREE.PlaneGeometry(1, 1), aC = new Float32Array(S.length), aP = new Float32Array(S.length);
+    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(aC, 1)); g.setAttribute('aPh', new THREE.InstancedBufferAttribute(aP, 1));
+    const mt = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#B8AAA4', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), U = { uT: SKY.t };
+    mt.customProgramCacheKey = () => 'brands'; mt.onBeforeCompile = sh => { sh.uniforms.uT = U.uT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCell;attribute float aPh;uniform float uT;')
+        .replace('#include <uv_vertex>', `#include <uv_vertex>
+        float c=mod(aCell+floor(uT/7.+aPh*7.),${BR.length}.);vMapUv=(uv+vec2(mod(c,${GX}.),${GY - 1}.-floor(c/${GX}.)))/vec2(${GX}.,${GY}.);`) };
+    const im = new THREE.InstancedMesh(g, mt, S.length), e = new THREE.Euler(), qq = new THREE.Quaternion();
+    S.forEach(([x, y, z, ry, w, h], i) => { m4.compose(new THREE.Vector3(x, y, z), qq.setFromEuler(e.set(0, ry, 0)), new THREE.Vector3(w, h, 1)); im.setMatrixAt(i, m4); aC[i] = (i * 7) % BR.length; aP[i] = rnd() });
+    im.frustumCulled = false; im.castShadow = im.receiveShadow = false; city.add(im); CITYFX.brands = mt }
   // wooden water tanks on the old brick roofs
   const nWT = Math.min(WT.length, SMALL ? 260 : 800), wtM = mat('#4A3426', { roughness: .9 });
   const tankG = new THREE.CylinderGeometry(2.2, 2.2, 4.4, 10); tankG.translate(0, 3.7, 0); const capG = new THREE.ConeGeometry(2.5, 1.6, 10); capG.translate(0, 6.7, 0);
@@ -675,6 +703,7 @@ const ANIM = []; const animTex = (w, h, draw) => { const t = canvasTex(w, h, dra
 const FONT = '"Manrope",system-ui,sans-serif', MONO = '"JetBrains Mono",monospace', DISP = 'Anton,Impact,sans-serif';
 const STATIC = [];
 const staticTex = (w, h, draw) => { const t = canvasTex(w, h, draw); STATIC.push(t); return t };
+if (CITYFX.brandTex) STATIC.push(CITYFX.brandTex);
 
 /* ---------- the Cric Secrets mark (Sembiyan): a ball, its seam stitched, and one point on the rim, the next decision ---------- */
 function drawMark(x, cx, cy, r, col, accent) {
