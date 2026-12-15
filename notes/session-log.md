@@ -1,8 +1,8 @@
 # Build log (newest first)
 
-## 2026-12-14: war room becomes Tamil voice assistant, the central AI column (preview)
-- Done: merged feat/central-ai; the column (hq/tamil-central.js) stands at floor level in the room's centre; table and floating rings retired, chairs kept as the ring, chandelier crowns it. Renamed everywhere visitors see it; the button flies to the column and opens Tamil's chat. Voice team's notes in website-docs/27.
-- Next: live on Hemi's yes.
+## 2026-12-14: Central AI room on floor 53, locked; war room back on floor 60 (preview)
+- Done: chakravyuham of server racks, tesseract around Tamil voice assistant's column, armed guards at every gate; lock by password (env var HQ_VAULT_PASSWORD) or passkey (HQ_VAULT_PASSKEY). Details in website-docs/28.
+- Next: Hemi sets the password env var; live on his yes.
 
 ## 2026-12-14: tour tells Tamil's nine-part story in Hemi's voice; seller terms are the $10 plan (live)
 - Done: merged feat/tamil-knowledge (voice answers, story clips); STORY map in hq/index.html plays story-01..09 at Above New York, Inside HQ, Down the aisles, Model Lab, Meeting cubicles, Café, Rest corner, Arcade and the last stop, with the caption showing the same line; a step waits for its line (16 s cap); caption clips skip story steps. Sports Data App and the MCP connector drop the 85/15 split for the $10 monthly seller plan. Voice details in website-docs/26.

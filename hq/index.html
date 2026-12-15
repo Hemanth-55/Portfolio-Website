@@ -161,11 +161,11 @@ body.cine #guide{opacity:0;pointer-events:none}
     <div class="wip mono"><i></i>Beta · phase 1 is a work in progress</div>
     <div class="wx mono" id="wx"><span id="wxt">New York</span><button id="roofbtn" type="button">Close roof</button></div>
   </div>
-  <div class="acts"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Data App</a><button class="btn" id="tour" type="button" aria-pressed="false" aria-label="Tour the office: the team gathers for an all-hands, then you visit every corner">Tour</button><button class="btn" id="warroom" type="button" aria-label="Tamil voice assistant: fly to the central AI and talk to it">Tamil voice assistant</button></div>
+  <div class="acts"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Data App</a><button class="btn" id="tour" type="button" aria-pressed="false" aria-label="Tour the office: the team gathers for an all-hands, then you visit every corner">Tour</button><button class="btn" id="warroom" type="button">War room</button></div>
 </header>
 
 <nav id="dock" aria-label="Office menu"><button type="button" data-s="floors">Floors</button><button type="button" data-s="team">Team</button><button type="button" id="dtour">Tour</button><button type="button" data-s="more">More</button></nav>
-<div id="more" class="sheet" aria-label="More"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Data App · Beta</a><button class="btn" type="button" id="mwar">Tamil voice assistant</button></div>
+<div id="more" class="sheet" aria-label="More"><a class="btn" href="/#work">← Portfolio</a><a class="btn" href="/store/">Data App · Beta</a><button class="btn" type="button" id="mwar">War room</button></div>
 <nav id="dir" aria-label="Staff directory"><h2><span id="dirh">Staff directory</span></h2><ul id="dirl"></ul></nav>
 
 <aside id="panel" aria-live="polite" aria-label="Agent details"><button class="x" id="px" type="button" aria-label="Close">×</button><div id="pbody"></div></aside>
@@ -196,7 +196,7 @@ const DEPTS = {
 };
 const AGENTS = [
   {"id": "hemi", "name": "Hemi", "role": "Founder", "d": "lead", "human": true, "job": "Makes the calls the agents can't: cricket judgment, approvals, relationships. Professional cricketer, MS Business Analytics student.", "owns": "Every approval: money, outreach, what goes public", "lore": "", "now": "Checking whether the models' picks make cricket sense before anything goes out."},
-  {"id": "tamil", "name": "Tamil", "role": "CEO", "d": "lead", "job": "Runs every department, creates new employees and brings Hemi anything that needs a yes.", "owns": "What gets built, shipped or put on the app's shelf", "lore": "Named for the language itself: one of the world's oldest living classical languages, now learning sport.", "now": "Keeping every department on one plan, and running the all-hands around Tamil voice assistant, the central AI."},
+  {"id": "tamil", "name": "Tamil", "role": "CEO", "d": "lead", "job": "Runs every department, creates new employees and brings Hemi anything that needs a yes.", "owns": "What gets built, shipped or put on the app's shelf", "lore": "Named for the language itself: one of the world's oldest living classical languages, now learning sport.", "now": "Keeping every department on one plan, and running the all-hands in the war room."},
   {"id": "kundavai", "name": "Kundavai", "role": "Chief of Staff", "d": "lead", "walker": true, "job": "Plans the week, hands out work, tracks progress and keeps the approval queue.", "owns": "Who works on what this week", "lore": "The Chola princess and trusted adviser to her brother Rajaraja I.", "now": "Planning the new roster's first week."},
   {"id": "rajaraja", "name": "Rajaraja Chola I", "role": "Head of the Model Lab", "d": "lab", "head": true, "job": "Decides which machine learning models get built, in what order and to what standard, across every sport.", "owns": "The model roadmap", "lore": "Built the great Brihadisvara temple at Thanjavur and had the lands of his kingdom surveyed and recorded.", "now": "Setting the build order: cricket first, then basketball and football."},
   {"id": "ramanujan", "name": "Ramanujan", "role": "Chief Modelling Scientist", "d": "lab", "job": "The maths behind every model: features, methods, baselines and calibration, tested on data the model never saw.", "owns": "Which method a model uses", "lore": "The self-taught mathematician from Erode whose notebooks still inspire mathematicians today.", "now": "Win probability: AUC 0.915 on 2,451 held-out chases."},
@@ -1030,10 +1030,11 @@ add(new THREE.Mesh(new THREE.PlaneGeometry(6, .95), new THREE.MeshBasicMaterial(
 const bat = add(box(.11, .9, .04, M.wood), 15.4, .55, -9.9); bat.rotation.z = .25; const handle = add(new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .36, 8), mat('#1A0E0C')), 15.53, 1.12, -9.9); handle.rotation.z = .25;
 add(new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), mat('#C8102E', { roughness: .4 })), 14.9, .87, -9.7);
 
-// Tamil voice assistant (was the war room): the central AI column at the centre of the office, where the all-hands happens.
+// war room: round table, holographic win-probability rings. The centre of the office, where the all-hands happens.
 const WAR = new THREE.Vector3(0, 0, -1.5);
 const war = grp(WAR.x, WAR.z);
-// Dec 14: the table gave way to the central AI column (hq/tamil-central.js); the chairs stay as the ring around it.
+add(cyl(2.4, 2.4, .1, M.desk, 48), 0, .78, 0, war);
+add(cyl(.3, .4, .78, M.leg), 0, .39, 0, war);
 const WAR_CHAIRS = [];
 for (let i = 0; i < 8; i++) { if (i === 6) continue; const a = i / 8 * Math.PI * 2; chair(Math.cos(a) * 3, Math.sin(a) * 3, Math.atan2(Math.cos(a), Math.sin(a)), war); WAR_CHAIRS.push(a) }
 const holo = grp(0, 0, 0, war); holo.position.y = 1.6;
@@ -1042,10 +1043,9 @@ const hm = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opaci
 [[2, 1.9], [5, 9.2], [8, 13.6]].forEach(([wk, v], i) => { const h = .3 + v / 13.6 * 1.1; const b = new THREE.Mesh(new THREE.BoxGeometry(.22, h, .22), hm(['#FF3D7F', '#FF7A5C', '#FFC857'][i])); b.position.set(-.4 + i * .4, -.75 + h / 2, 0); holo.add(b) });
 const hlab = document.createElement('div'); hlab.className = 'tag'; hlab.innerHTML = '<b style="background:#FFC857"></b>20 off 6 · win % with 2 / 5 / 8 wickets left: 1.9 / 9.2 / 13.6'; hlab.style.whiteSpace = 'normal'; hlab.style.maxWidth = '190px'; hlab.style.borderRadius = '12px'; hlab.style.lineHeight = '1.5';
 const hl = new CSS2DObject(hlab); hl.position.set(0, 1.5, 0); holo.add(hl);
-/* Tamil voice assistant: the central AI column in the middle of floor 60 (built by the Tamil voice team: tamil-central.js + tamil-host.js).
-   It replaces the floating rings and the table; Hemi stays in charge, the column guides and answers. */
-holo.visible = false;
-let TV = null; import('./tamil-central.js').then(m => { m.mount({ THREE, scene, camera, renderer, anchor: war, scale: 1 }); TV = m }).catch(() => {});
+/* The central AI (Tamil voice assistant, built by the Tamil voice team: tamil-central.js + tamil-host.js) has its own locked room on floor 53;
+   it is mounted there, after that floor is built. The war room keeps its table and the win-probability rings. */
+let TV = null;
 
 // a brass chandelier over the war room
 { const ch = grp(0, WAR.z); [[1.5, 4.55], [.85, 4.85]].forEach(([r, y]) => { const t = add(new THREE.Mesh(new THREE.TorusGeometry(r, .035, 8, 56), M.brass), 0, y, 0, ch); t.rotation.x = Math.PI / 2 });
@@ -1163,7 +1163,7 @@ add(new THREE.PointLight('#FFD2A8', 22, 10, 2), 28.6, 3, 10.4); add(new THREE.Po
 
 // floor signs: departments and the break wing
 const DSIGN = { lead: [13, -5.4], gtm: [-15, -4.4], data: [-12, -1], proof: [10.5, -1], lab: [-1.5, 3.3], factory: [-12, 7.6], ops: [0, 7.6], social: [12, 7.6] };
-const ZSIGN = [['Tamil voice assistant', 0, -5.9], ['Café', 23.2, -6.4], ['Rest corner', 33.6, -7.9], ['Cubicles', 26.7, 1.5], ['Arcade', 33.4, 4], ['Game room', 24.4, 12.9]];
+const ZSIGN = [['War room', 0, -5.9], ['Café', 23.2, -6.4], ['Rest corner', 33.6, -7.9], ['Cubicles', 26.7, 1.5], ['Arcade', 33.4, 4], ['Game room', 24.4, 12.9]];
 const signTag = (txt, x, z) => { const el = document.createElement('div'); el.className = 'tag dept'; el.textContent = txt; const o = new CSS2DObject(el); o.position.set(x, .1, z); scene.add(o) };
 // each department gets a small lit board hung over its desks (Sembiyan's design: a dark panel, the department colour on the edge, the name in display type)
 const DBOARD = {};
@@ -1182,7 +1182,7 @@ ZSIGN.forEach(([t, x, z]) => signTag(t, x, z));
 /* ================= more floors, a sky terrace and life around the tower (Sembiyan designs, Tamil adds the sports) =================
    Roof: sky terrace with the VIP helipad and a separate smoking lounge · 60: the office · 59: gym, cricket net and spa washrooms · P1: parking.
    Every floor keeps its own labels; the floor guide (right) and the scroll wheel walk visitors through each place. */
-const FY = { roof: ROOF_Y + .15, office: 0, gym: -7.2, park: -14.4, pool: -21.6, stadium: -28.8, bball: -36, football: -43.2, usl: -50.4 }, FH = 6.4;
+const FY = { roof: ROOF_Y + .15, office: 0, gym: -7.2, park: -14.4, pool: -21.6, stadium: -28.8, bball: -36, football: -43.2, usl: -50.4, core: -57.6 }, FH = 6.4;
 const FTAG = (txt, x, y, z, floor, cls = 'tag dept') => { const el = document.createElement('div'); el.className = cls; el.textContent = txt; const o = new CSS2DObject(el); o.position.set(x, y, z); o.userData.floor = floor; scene.add(o); return o };
 const noShadow = o => { o.traverse(c => { c.castShadow = false }); return o };
 const LIGHTS = {};
@@ -1554,6 +1554,61 @@ const GYMERS = [];
     GYMERS.push({ p, kind, ph: i * 1.3, id: a.id });
   });
 })();
+/* ---------- floor 53: the Central AI room (Hemi only: password or Face ID / Touch ID, see hq/vault.js) ----------
+   Laid out as a chakravyuham: seven rings of data-centre racks, each ring's one opening turned a little further round,
+   so the only way to the centre is a spiral. At the centre stands Tamil voice assistant, the company's central AI,
+   inside a turning tesseract of light (an original design inspired by the idea of a 4D room). Armed security at every gate.
+   Draw calls stay low: racks, rack lights and each guard part are instanced; the tesseract and the floor rings are line sets. */
+const CORE = new THREE.Vector3(8, FY.core, 0);
+{ const y = FY.core;
+  room(y, -20, 36, -14, 14, { floor: mat('#07070B', { roughness: .25, metalness: .6 }), wall: mat('#0B0B12', { roughness: .8 }), lights: false });
+  LIGHTS.core = new THREE.PointLight('#9FE8FF', 0, 40, 1.4); LIGHTS.core.position.set(CORE.x, y + 5.4, 0); scene.add(LIGHTS.core);
+  LIGHTS.core2 = new THREE.HemisphereLight('#3A4A66', '#050508', 0); scene.add(LIGHTS.core2);
+  const RINGS = 7, R0 = 3.1, DR = 1.7, W = .64, racks = [];
+  for (let k = 0; k < RINGS; k++) { const r = R0 + k * DR, n = Math.floor(2 * Math.PI * r / (W + .06)), gap = 2.1 + k * 0.92, gw = 1.25 / r;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; let d = Math.abs(((a - gap) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI); if (d < gw) continue;
+      const x = CORE.x + Math.cos(a) * r, z = Math.sin(a) * r; if (x < -19.4 || x > 35.4 || Math.abs(z) > 13.4) continue; racks.push([x, z, -a + Math.PI / 2]) } }
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s1 = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3();
+  const rackM = new THREE.InstancedMesh(new THREE.BoxGeometry(W, 2.3, .7), mat('#121319', { roughness: .8, metalness: .35 }), racks.length);
+  const ledTex = canvasTex(128, 512, (x, w, h) => { x.fillStyle = '#05060A'; x.fillRect(0, 0, w, h); for (let r = 0; r < 40; r++) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(6, r * 12.8 + 2, w - 12, 9);
+      for (let c = 0; c < 9; c++) if (((r * 7 + c * 13) % 5) < 2) { x.fillStyle = ['#2EC4B6', '#5FD1FF', '#FFC857', '#2EC4B6', '#FFFFFF'][(r + c) % 5]; x.fillRect(12 + c * 12, r * 12.8 + 5, 5, 3) } } });
+  ledTex.wrapT = THREE.RepeatWrapping;
+  const ledM = new THREE.InstancedMesh(new THREE.PlaneGeometry(W - .08, 2.1), new THREE.MeshBasicMaterial({ map: ledTex, toneMapped: false, side: THREE.DoubleSide }), racks.length * 2);
+  racks.forEach(([x, z, ry], i) => { q.setFromAxisAngle(up, ry); m4.compose(pos.set(x, y + 1.15, z), q, s1); rackM.setMatrixAt(i, m4);
+    [-.355, .355].forEach((o, j) => { m4.compose(pos.set(x - Math.sin(ry) * o, y + 1.18, z - Math.cos(ry) * o), q, s1); ledM.setMatrixAt(i * 2 + j, m4) }) });
+  scene.add(rackM, ledM); rackM.castShadow = false;
+  // the seven rings drawn on the floor, and a cold grid of light overhead: the tesseract's room
+  const lp = [];
+  for (let k = 0; k <= RINGS; k++) { const r = R0 - .85 + k * DR; for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2, b = (i + 1) / 96 * Math.PI * 2; lp.push(CORE.x + Math.cos(a) * r, y + .02, Math.sin(a) * r, CORE.x + Math.cos(b) * r, y + .02, Math.sin(b) * r) } }
+  for (let gx = -18; gx <= 34; gx += 2) lp.push(gx, y + FH - .05, -13.6, gx, y + FH - .05, 13.6);
+  for (let gz = -13; gz <= 13; gz += 2) lp.push(-19.6, y + FH - .05, gz, 35.6, y + FH - .05, gz);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: '#2F7FA0', transparent: true, opacity: .55, toneMapped: false })));
+  // the tesseract: a 4D cube turning in two planes at once, projected around the column
+  const V4 = []; for (let i = 0; i < 16; i++) V4.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+  const E = []; for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) { const j = i ^ (1 << b); if (j > i) E.push(i, j) }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(E.length * 3), 3));
+  const tess = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: '#FFD9A0', transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  tess.position.set(CORE.x, y + 2.25, 0); tess.frustumCulled = false; scene.add(tess);
+  const tp = tg.attributes.position.array, P3 = [];
+  const tesseract = t => { const a = t * .23, b = t * .17, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    for (let i = 0; i < 16; i++) { let [x0, y0, z0, w0] = V4[i]; const x1 = x0 * ca - w0 * sa, w1 = x0 * sa + w0 * ca, y1 = y0 * cb - z0 * sb, z1 = y0 * sb + z0 * cb, k = 1.15 / (2.4 - w1 * .7); P3[i] = [x1 * k, y1 * k * .95, z1 * k] }
+    for (let e = 0; e < E.length; e++) { const p = P3[E[e]]; tp[e * 3] = p[0]; tp[e * 3 + 1] = p[1]; tp[e * 3 + 2] = p[2] } tg.attributes.position.needsUpdate = true };
+  tesseract(0);
+  // security: guards in tactical black at every gate of the chakravyuham, rifles held ready
+  const G = []; for (let k = 0; k < RINGS; k++) { const r = R0 + k * DR + .85, gap = 2.1 + k * 0.92, x = CORE.x + Math.cos(gap) * r, z = Math.sin(gap) * r; if (Math.abs(z) < 13 && x > -19 && x < 35) G.push([x, z, Math.atan2(Math.cos(gap), Math.sin(gap))]) }
+  G.push([-16.6, -3.6, Math.PI / 2], [-16.6, -8.4, Math.PI / 2]);
+  const parts = [[new THREE.BoxGeometry(.34, .9, .22), mat('#1C1F26', { roughness: .7 }), 0, .45, 0], [new THREE.BoxGeometry(.46, .62, .26), mat('#20232B', { roughness: .7 }), 0, 1.21, 0],
+    [new THREE.BoxGeometry(.52, .44, .32), mat('#454835', { roughness: .85 }), 0, 1.22, .01], [new THREE.SphereGeometry(.12, 12, 10), mat('#7A5038', { roughness: .7 }), 0, 1.63, 0],
+    [new THREE.SphereGeometry(.145, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#0E0F12', { roughness: .5, metalness: .3 }), 0, 1.66, 0], [new THREE.BoxGeometry(.2, .045, .03), glow('#2EC4B6'), 0, 1.64, .115],
+    [new THREE.BoxGeometry(.5, .11, .3), mat('#16181E', { roughness: .8 }), 0, 1.13, .2], [new THREE.BoxGeometry(.07, .13, .62), mat('#0A0A0C', { roughness: .4, metalness: .6 }), .09, 1.13, .34],
+    [new THREE.CylinderGeometry(.018, .018, .34, 8).rotateX(Math.PI / 2), mat('#0A0A0C', { roughness: .4, metalness: .6 }), .09, 1.15, .8], [new THREE.BoxGeometry(.05, .17, .07), mat('#0A0A0C'), .09, .98, .3]];
+  parts.forEach(([geo, m, ox, oy, oz]) => { const im = new THREE.InstancedMesh(geo, m, G.length);
+    G.forEach(([x, z, ry], i) => { q.setFromAxisAngle(up, ry); m4.compose(pos.set(x + Math.sin(ry) * oz + Math.cos(ry) * ox, y + oy, z + Math.cos(ry) * oz - Math.sin(ry) * ox), q, s1); im.setMatrixAt(i, m4) }); scene.add(im) });
+  FTAG('Central AI · 53', CORE.x, y + 4.6, -10, 'core', 'tag');
+  lift(y, -19.8, -6, Math.PI / 2, '53', 'core');
+  MOREX.push((t, dt) => { if (FLOOR !== 'core') return; tesseract(t); ledTex.offset.y = (t * .02) % 1 }) }
+{ const anchor = grp(CORE.x, CORE.z); anchor.position.y = FY.core; import('./tamil-central.js').then(m => { m.mount({ THREE, scene, camera, renderer, anchor, scale: 1 }); TV = m }).catch(() => {}) }
 const FLOORS = {
   roof: { n: 'Roof', name: 'Sky terrace', maxD: 70, min: new THREE.Vector3(-48, 0, -16), max: new THREE.Vector3(36, 12, 16), pmin: .35, pmax: 1.4 },
   office: { n: '60', name: 'The office', maxD: 80, min: BOUND_MIN, max: BOUND_MAX, pmin: .35, pmax: 1.32 },
@@ -1563,13 +1618,14 @@ const FLOORS = {
   bball: { n: '56', name: 'Basketball', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.bball + .5, -12.5), max: new THREE.Vector3(34, FY.bball + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   football: { n: '55', name: 'Football', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.football + .5, -12.5), max: new THREE.Vector3(34, FY.football + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   usl: { n: '54', name: 'US leagues', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.usl + .5, -12.5), max: new THREE.Vector3(34, FY.usl + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
+  core: { n: '53', name: 'Central AI', room: [-20, 36, -14, 14], maxD: 14, min: new THREE.Vector3(-18, FY.core + .5, -12.5), max: new THREE.Vector3(34, FY.core + 4.5, 12.5), pmin: .9, pmax: 1.55 },
   park: { n: 'P1', name: 'Parking', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.park + .5, -12.5), max: new THREE.Vector3(34, FY.park + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
 };
 let FLOOR = 'office';
 function setFloor(f) {
   FLOOR = f; const F = FLOORS[f]; camera.near = F.room ? .12 : .3; camera.updateProjectionMatrix(); controls.minPolarAngle = F.pmin; controls.maxPolarAngle = F.pmax;
   scene.traverse(o => { if (o.isCSS2DObject) { const of = o.userData.floor || 'office'; o.visible = of === f || (f === 'roof' && of === 'office') || (f === 'office' && of === 'roof') } });
-  LIGHTS.gym.intensity = f === 'gym' ? 70 : 0; LIGHTS.spa.intensity = f === 'gym' ? 26 : 0; LIGHTS.park.intensity = f === 'park' ? 120 : 0; LIGHTS.park2.intensity = f === 'park' ? 90 : 0; LIGHTS.parkAmb.intensity = f === 'park' ? .9 : 0;
+  LIGHTS.gym.intensity = f === 'gym' ? 70 : 0; LIGHTS.spa.intensity = f === 'gym' ? 26 : 0; LIGHTS.park.intensity = f === 'park' ? 120 : 0; LIGHTS.park2.intensity = f === 'park' ? 90 : 0; LIGHTS.parkAmb.intensity = f === 'park' ? .9 : 0; LIGHTS.core.intensity = f === 'core' ? 26 : 0; LIGHTS.core2.intensity = f === 'core' ? .9 : 0;
   const nf = ['pool', 'stadium', 'bball', 'football', 'usl'].includes(f); LIGHTS.flA.intensity = nf ? 110 : 0; LIGHTS.flB.intensity = nf ? 70 : 0; LIGHTS.flAmb.intensity = nf ? .75 : 0;
   if (nf) { LIGHTS.flA.position.set(4, FY[f] + 5.4, -2); LIGHTS.flB.position.set(24, FY[f] + 5.4, 4) }
 }
@@ -1692,10 +1748,10 @@ const ringDock = (x, z) => { const lane = z < WAR.z ? -5.3 : 3.3; return [[x, la
 const r3 = v => +v.toFixed(3);
 const MEET_TAMIL = { zone: 'meet', x: 0, z: WAR.z - 3, rot: Math.PI, pose: 'stand', y: 0, label: 'Leading the all-hands', place: 'the all-hands', dock: [[0, -5.3], [0, WAR.z - 3]], by: null, lead: true };
 const MEET_SEATS = WAR_CHAIRS.map(a => { const x = r3(Math.cos(a) * 2.95), z = r3(WAR.z + Math.sin(a) * 2.95), x4 = r3(Math.cos(a) * 3.9), z4 = r3(WAR.z + Math.sin(a) * 3.9);
-  return { zone: 'meet', x, z, rot: Math.atan2(Math.cos(a), Math.sin(a)), pose: 'sit', y: .5, label: 'At the all-hands around Tamil voice assistant', place: 'the all-hands', dock: [...ringDock(x4, z4), [x, z]], by: null, ang: a } });
+  return { zone: 'meet', x, z, rot: Math.atan2(Math.cos(a), Math.sin(a)), pose: 'sit', y: .5, label: 'At the all-hands in the war room', place: 'the all-hands', dock: [...ringDock(x4, z4), [x, z]], by: null, ang: a } });
 const MEET_RING = [];
 [[4.1, 20, 0], [5.05, ROSTER.length - 1 - SEATED.length - 20, .5]].forEach(([rad, n, off]) => { for (let i = 0; i < n; i++) { const a = (i + off) / n * Math.PI * 2 + .08, x = r3(Math.cos(a) * rad), z = r3(WAR.z + Math.sin(a) * rad);
-  MEET_RING.push({ zone: 'meet', x, z, rot: Math.atan2(x, z - WAR.z), pose: 'stand', y: 0, label: 'At the all-hands around Tamil voice assistant', place: 'the all-hands', dock: ringDock(x, z), by: null, ang: Math.atan2(z - WAR.z, x) }) } });
+  MEET_RING.push({ zone: 'meet', x, z, rot: Math.atan2(x, z - WAR.z), pose: 'stand', y: 0, label: 'At the all-hands in the war room', place: 'the all-hands', dock: ringDock(x, z), by: null, ang: Math.atan2(z - WAR.z, x) }) } });
 MEET.push(MEET_TAMIL, ...MEET_SEATS, ...MEET_RING);
 
 /* ---------- path graph ---------- */
@@ -1862,7 +1918,7 @@ function portrait(a) { const L = LOOK[a.id] || (LOOK[a.id] = lookFor(a, 0)), dp 
   if (L.glasses) { x.strokeStyle = '#121216'; x.lineWidth = 3; [-1, 1].forEach(sd => x.strokeRect(120 + sd * 20 - 13, 111, 26, 19)); x.beginPath(); x.moveTo(113, 118); x.lineTo(127, 118); x.stroke() }
   return c.toDataURL() }
 const ACCESS = a => { const lead = a.d === 'lead', base = ['Office · 60', 'Gym & spa · 59', 'Pool & spa · 58', 'Sky terrace', 'Café', 'Parking · P1'];
-  return a.human ? ['All floors', 'Helipad', 'Tamil voice assistant', ...base.slice(1)] : lead || a.head ? [...base, 'Tamil voice assistant', 'Helipad'] : base };
+  return a.human ? ['All floors', 'Helipad', 'War room', ...base.slice(1)] : lead || a.head ? [...base, 'War room', 'Helipad'] : base };
 /* staff numbers follow company/roster.json order; new hires join the end so numbers never change */
 const STAFF_NO = 'hemi tamil kundavai rajaraja ramanujan narasimha pari nalli meenakshi agathiyar athiyaman ori kari ay pegan karikala tholkappiyar nachinarkiniyar kannagi nakkeerar nedunjeliyan seethalai murugan mayan kaniyan mangammal kumanan rajendra avvaiyar manimekalai vandiyathevan senguttuvan velu bharathiyar valluvar kapilar poonguzhali kambar kanakkayanar ilango mariamman manuneedhi perunthachan nolan sembiyan hoyte raman mahendravarman kulothunga kopperuncholan sekkizhar kuyili thirumalai rajasimha andal'.split(' ');
 function idCard(a) { const dp = DEPTS[a.d], k = STAFF_NO.indexOf(a.id), no = 'CS-' + String(k >= 0 ? k + 1 : STAFF_NO.length + 1 + AGENTS.indexOf(a)).padStart(3, '0'), lvl = a.human ? 'Founder · all access' : a.d === 'lead' ? 'Level 5' : a.head ? 'Level 4' : 'Level 3';
@@ -1886,7 +1942,7 @@ function select(id) {
 function close() { selected = null; $('#panel').classList.remove('open'); ROSTER.forEach(x => { x.el.classList.toggle('on', meeting && x.a.id === 'tamil'); x.p.userData.ring.material.opacity = 0 }); document.querySelectorAll('#dir button').forEach(b => b.setAttribute('aria-pressed', false)) }
 const home = (d = 1.6) => flyTo(HOME.pos.clone(), HOME.tgt.clone(), d);
 $('#px').onclick = () => { close(); home() };
-$('#warroom').onclick = () => { stopTour(); close(); $('#dir').classList.add('min'); setFloor('office'); flyTo(new THREE.Vector3(SMALL ? 5.2 : 7.6, SMALL ? 2.9 : 3.2, SMALL ? 4.6 : 3.4), new THREE.Vector3(0, 2.2, WAR.z)); setTimeout(() => window.TamilHost?.open(), 1400) };
+$('#warroom').onclick = () => { stopTour(); close(); $('#dir').classList.add('min'); flyTo(new THREE.Vector3(SMALL ? 7 : -6.5, 4.2, SMALL ? 0 : -.6), new THREE.Vector3(-W / 2, 3.7, SMALL ? 0 : -.6)) };
 addEventListener('keydown', e => { if (e.key === 'Escape') { stopTour(); close(); home() } });
 
 // directory
@@ -1919,7 +1975,7 @@ const STEPS = [
     const P = $('#portal'), me = tour; setTimeout(() => { if (tour !== me) return; P.classList.remove('out'); P.classList.add('in') }, RM ? 0 : 2200);
     setTimeout(() => { if (tour !== me) return; fly = null; camera.position.set(9.5, 12.5, 12.5); controls.target.set(0, .8, -1.5); lastPos.copy(camera.position);
       P.classList.add('out'); setTimeout(() => P.classList.remove('in', 'out'), 1600) }, RM ? 300 : 3300) }, done: e => e > (RM ? .8 : 3.6) },
-  { k: 'Inside HQ', txt: 'Floor 60, a Midtown roof. The whole company is gathering around Tamil voice assistant, our central AI, for an all-hands.', enter: () => view(9, 14, 13, 0, .8, -1.5, 5.5, { lift: 6, swing: 18, lead: .1 }, .09),
+  { k: 'Inside HQ', txt: 'Floor 60, a Midtown roof. The whole company is heading to the war room for an all-hands.', enter: () => view(9, 14, 13, 0, .8, -1.5, 5.5, { lift: 6, swing: 18, lead: .1 }, .09),
     done: e => (e > 8 && allArrived()) || (e > 10 && arrivedShare() > .9) || e > 16 },
   ...TALK.map((txt, i) => ({ k: 'Tamil · CEO', txt, enter: () => { if (!i) view(7.5, 4.4, -.5, 0, 1.1, -4.3, 3, { lift: 3, swing: -5 }, .035) }, done: e => e > 3.2 + txt.length * .028 })),
   { k: 'Down the aisles', txt: 'Low through the floor: the Model Lab rows, the department boards overhead, the café by the window.', enter: () => { drift = 0; const me = tour;
@@ -2006,7 +2062,7 @@ document.addEventListener('click', e => { if (innerWidth <= 820 && e.target.clos
 /* ---------- explore: scroll, arrow keys or the floor guide walk visitors through every place, floor by floor ---------- */
 const PLACES = [
   { f: 'office', k: 'Arrival', d: 'Floor 60 · the office. Scroll down to walk through every floor.', home: true },
-  { f: 'office', k: 'Tamil voice assistant', d: 'Floor 60 · centre. The central AI: tap the column to talk to Tamil. All-hands meetings happen around it.', v: [7.6, 3.2, 3.4, 0, 2.2, -1.5] },
+  { f: 'office', k: 'War room', d: 'Floor 60 · centre. All-hands meetings happen around this table.', v: [7.5, 4.4, -.5, 0, 1.1, -4.3] },
   { f: 'office', k: 'Model Lab', d: 'Floor 60 · south desks, where the models are built and tested.', v: [-1, 7.5, 16, -4, 1, 5.5] },
   { f: 'office', k: 'Leadership suites', d: "Floor 60 · north windows: Hemi's, Tamil's and Kundavai's offices.", v: [13.5, 6.4, -1.2, 13, 1, -9.6] },
   { f: 'office', k: 'Café', d: 'Floor 60 · east wing, by the sunset window. Filter coffee and chai.', v: [30.6, 4.6, -3.4, 25.4, 1, -10.6] },
@@ -2026,12 +2082,18 @@ const PLACES = [
   { f: 'bball', k: 'Basketball', d: 'Floor 56 · the basketball team, a half court and its models.', v: [12, FY.bball + 1.8, 4, 22, FY.bball + 2, -6] },
   { f: 'football', k: 'Football', d: 'Floor 55 · the football team and a five-a-side pitch.', v: [6, FY.football + 1.8, 5, 20, FY.football + .6, -2] },
   { f: 'usl', k: 'US leagues', d: 'Floor 54 · baseball, American football and hockey models.', v: [12, FY.usl + 1.8, 4, 22, FY.usl + .5, -5] },
+  { f: 'core', k: 'Central AI', lock: true, d: 'Floor 53 · restricted, Hemi only. Seven rings of servers in a chakravyuham, guarded at every gate, with Tamil voice assistant at the centre.', v: [CORE.x + 8.5, FY.core + 4.2, 7.5, CORE.x, FY.core + 1.8, 0] },
   { f: 'park', k: 'Parking', d: 'P1 · take the lift down. EV charging along the north wall.', v: [30, FY.park + 3, 6, 6, FY.park + .8, -6] },
 ];
 const EX = { i: 0, last: 0, acc: 0 };
 const camFor = p => { if (p.home) return [HOME.pos.clone(), HOME.tgt.clone()]; const [px, py, pz, tx, ty, tz] = p.v, t = V3(tx, ty, tz); return [V3(px, py, pz).sub(t).multiplyScalar(SMALL && p.f !== 'gym' && p.f !== 'park' ? 1.4 : 1).add(t), t] };
+let VAULT_OPEN = false;
+// scrolling and arrows walk past the locked room; only a direct tap on it asks for the lock
+const stepTo = d => { let j = EX.i + d; while (PLACES[j] && PLACES[j].lock && !VAULT_OPEN) j += d; return Math.max(0, Math.min(PLACES.length - 1, j)) };
 function goPlace(i) {
-  i = Math.max(0, Math.min(PLACES.length - 1, i)); if (tour) stopTour(); close();
+  i = Math.max(0, Math.min(PLACES.length - 1, i));
+  if (PLACES[i].lock && !VAULT_OPEN) { import('./vault.js').then(v => v.openVault(() => { VAULT_OPEN = true; goPlace(i) })).catch(() => {}); return }
+  if (tour) stopTour(); close();
   const p = PLACES[i], prev = PLACES[EX.i], [pos, tgt] = camFor(p); EX.i = i;
   const changed = p.f !== FLOOR && !(p.f === 'roof' && FLOOR === 'office') && !(p.f === 'office' && FLOOR === 'roof');
   if (changed) { setFloor(p.f); cut(pos, tgt) } else { setFloor(p.f); flyTo(pos, tgt, 1.6, { lift: p.f === 'roof' ? 8 : 3, swing: 4 }) }
@@ -2042,18 +2104,18 @@ const GUIDE = document.createElement('nav'); GUIDE.id = 'guide'; GUIDE.setAttrib
 GUIDE.innerHTML = `<button class="gh" id="gtoggle" type="button" aria-expanded="false"><span class="mono">Floor guide</span><b id="gnow"></b></button><p id="gdir"></p><div id="gfl"></div>
   <div class="gnav"><button type="button" id="gup" aria-label="Previous place">↑</button><span class="mono" id="gpos"></span><button type="button" id="gdn" aria-label="Next place">↓</button></div><p class="ghint mono">Scroll or use ↑ ↓ to explore</p>`;
 document.body.appendChild(GUIDE);
-{ const order = ['roof', 'office', 'gym', 'pool', 'stadium', 'bball', 'football', 'usl', 'park'], gfl = $('#gfl');
+{ const order = ['roof', 'office', 'gym', 'pool', 'stadium', 'bball', 'football', 'usl', 'core', 'park'], gfl = $('#gfl');
   order.forEach(f => { const F = FLOORS[f], sec = document.createElement('div'); sec.className = 'gf'; sec.innerHTML = `<span class="mono gn">${F.n}</span><div class="gp"></div>`;
     PLACES.forEach((p, i) => { if (p.f !== f) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = p.k; b.dataset.i = i; b.onclick = () => goPlace(i); sec.querySelector('.gp').appendChild(b) }); gfl.appendChild(sec) }) }
 function guideUI() { const p = PLACES[EX.i]; $('#gnow').textContent = `${FLOORS[p.f].n} · ${p.k}`; $('#gdir').textContent = p.d; if (p.link) { const l = document.createElement('a'); l.href = p.link[0]; l.className = 'glink'; l.textContent = p.link[1] + ' →'; $('#gdir').append(' ', l) } $('#gpos').textContent = `${EX.i + 1} / ${PLACES.length}`;
   GUIDE.querySelectorAll('#gfl button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === EX.i ? 'true' : 'false')) }
-$('#gup').onclick = () => goPlace(EX.i - 1); $('#gdn').onclick = () => goPlace(EX.i + 1);
+$('#gup').onclick = () => goPlace(stepTo(-1)); $('#gdn').onclick = () => goPlace(stepTo(1));
 $('#gtoggle').onclick = () => { const o = GUIDE.classList.toggle('open'); $('#gtoggle').setAttribute('aria-expanded', o ? 'true' : 'false') };
 controls.enableZoom = false; // the wheel walks through places instead of zooming
 canvas.addEventListener('wheel', e => { e.preventDefault(); EX.acc += e.deltaY; const now = performance.now();
-  if (Math.abs(EX.acc) > 40 && now - EX.last > 700) { goPlace(EX.i + Math.sign(EX.acc)); EX.acc = 0; EX.last = now } }, { passive: false });
+  if (Math.abs(EX.acc) > 40 && now - EX.last > 700) { goPlace(stepTo(Math.sign(EX.acc))); EX.acc = 0; EX.last = now } }, { passive: false });
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
-  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goPlace(EX.i + 1) } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goPlace(EX.i - 1) } });
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goPlace(stepTo(1)) } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goPlace(stepTo(-1)) } });
 guideUI();
 // Sembiyan's layout rule: the guide takes only the space nothing else is using.
 // Desktop: the right column between the header buttons and the agent card. Phone: a bar just above the staff directory.
@@ -2162,7 +2224,7 @@ function loop() {
     ROSTER.forEach(r => { if (frame % 40 === (r.phase * 6 | 0)) { const tx = r.dk.tex, x = tx.userData.x, c = tx.userData.c; x.drawImage(c, 0, -14); x.fillStyle = '#140510'; x.fillRect(0, c.height - 14, c.width, 14); x.fillStyle = DEPTS[r.a.d].color; x.globalAlpha = .4 + Math.random() * .5; x.fillRect(16, c.height - 12, 30 + Math.random() * 180, 6); x.globalAlpha = 1; x.fillRect(0, 0, c.width, 10); tx.needsUpdate = true } });
     if (frame % 2 === 0) ANIM.forEach(tx => { const { x, c, draw } = tx.userData; draw(x, c.width, c.height, t); tx.needsUpdate = true });
   }
-  if (TV && !RM) TV.update(t, dt);
+  if (TV && !RM && FLOOR === 'core') TV.update(t, dt);
   if (frame % 15 === 0) igStep();
   perfStep(dt);
   renderer.render(scene, camera); labels.render(scene, camera);
