@@ -101,3 +101,9 @@
 - Done: added CLAUDE.md, notes/, session skills, a quality-reviewer agent and a SessionStart hook. Added .vercelignore so these stay off the live site.
 - State: site is live at hemanthkumargopi.vercel.app; latest feature is the First Computer Vision Project case study and innings-vision lab.
 - Next: pick the first build task from backlog.md.
+
+## 2026-12-15 — Glass elevator, news room, all-glass office (live on Hemi's "put it live", 03:19Z)
+- Glass elevator: capsule in a U-shaped glass tunnel from the office's south-west corner up and over to the roof terrace beside the helipad; rides every ~16 s; tour step "Glass elevator" follows it.
+- Agents room renamed News room, moved beside the elevator (-33.2, 11); smoking lounge moved west (-44.3, 9.5).
+- Office: steel posts, beams and mullions removed; frameless glass north, south and east; gable glass roof whose panels glide down to the eaves to open.
+- Rooftop CRIC SECRETS signs face the city. Bug: cloning a half-turned group gave the south sign rotation (π, 0, π), so setting y = 0 left it facing the office; fixed with rotation.set(0, 0, 0). Sign posts replaced with glass fins.
