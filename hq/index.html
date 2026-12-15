@@ -342,20 +342,21 @@ const add = (o, x = 0, y = 0, z = 0, p = scene) => { o.position.set(x, y, z); p.
 const grp = (x, z, r = 0, p = scene) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; p.add(g); return g };
 const flat = (w, d, m, x, z, y = .012) => { const o = add(new THREE.Mesh(new THREE.PlaneGeometry(w, d), m), x, y, z); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; return o };
 
+const CLEAR0 = new THREE.MeshStandardMaterial({ color: '#D9E8F4', emissive: '#7FA6C4', emissiveIntensity: .05, transparent: true, opacity: .13, roughness: .03, metalness: .08, side: THREE.DoubleSide, depthWrite: false });
 const floor = add(box(FW, .4, D, M.floor), CX, -.2, 0); floor.castShadow = false;
 // floor inlay: a cricket pitch running through the office
 const pitch = add(new THREE.Mesh(new THREE.PlaneGeometry(3, 20.12 * .7), mat('#C9A27E', { roughness: .9 })), 0, .01, 2); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true;
 [-1, 1].forEach(s => { const c = add(new THREE.Mesh(new THREE.PlaneGeometry(3.2, .06), mat('#FFF3EA')), 0, .02, 2 + s * 6.2); c.rotation.x = -Math.PI / 2 });
 // south: the roof edge, a glass balustrade with a brass rail, so the camera sees in
-add(new THREE.Mesh(new THREE.PlaneGeometry(FW, 1.1), M.glass), CX, .55, D / 2); add(box(FW, .08, .12, M.brass), CX, 1.12, D / 2);
-add(box(.4, 7, D, M.wall), XMAX, 3.5, 0);                  // east wall of the break wing
+// (Dec 15) floor-to-roof frameless glass here too: no rail, no posts
+add(new THREE.Mesh(new THREE.PlaneGeometry(FW, ROOF_Y), CLEAR0), CX, ROOF_Y / 2, D / 2);
+{ const p = add(new THREE.Mesh(new THREE.PlaneGeometry(D, ROOF_Y), CLEAR0), XMAX, ROOF_Y / 2, 0); p.rotation.y = Math.PI / 2; p.userData.pane = true } // east: glass too (the news wall hangs on it)
 add(box(.4, 7, D, M.wall), -W / 2, 3.5, 0);                // west wall carries the big screen
 // library walls either side of the big screen
 [-10.3, 10.3].forEach(z => { const b = add(new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.2), M.books), -W / 2 + .22, 3.2, z); b.rotation.y = Math.PI / 2; add(box(.3, .12, 6.8, M.brass), -W / 2 + .3, 6.35, z) });
 // north: floor-to-ceiling glass onto the sunset and the Hudson
-for (let x = -W / 2; x <= XMAX; x += 4) add(box(.14, 7, .14, M.brass), x, 3.5, -D / 2);
-add(box(FW, .2, .3, M.steel), CX, 7, -D / 2); add(box(FW, .3, .3, M.steel), CX, .15, -D / 2);
-add(new THREE.Mesh(new THREE.PlaneGeometry(FW, 7), M.glass), CX, 3.5, -D / 2 + .05);
+add(new THREE.Mesh(new THREE.PlaneGeometry(FW, ROOF_Y), CLEAR0), CX, ROOF_Y / 2, -D / 2 + .05); // one frameless pane run, no mullions or rails
+add(box(FW, .06, .16, M.brass), CX, .03, -D / 2 + .05).castShadow = false; // a low brass sill at the floor only
 
 /* ---------- the sky: sunset over the Hudson by day, stars by night ---------- */
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: SKY,
@@ -670,16 +671,22 @@ function billboard(t, n) {
 })();
 
 /* ---------- a glass roof that opens and closes with New York's weather (spring-damped, by Raman) ---------- */
-const roofFrame = new THREE.Group(); scene.add(roofFrame);
-add(box(FW, .22, .22, M.steel), CX, ROOF_Y, -D / 2, roofFrame); add(box(FW, .22, .22, M.steel), CX, ROOF_Y, D / 2, roofFrame);
-[-W / 2, CX, XMAX].forEach(x => add(box(.22, .22, D, M.steel), x, ROOF_Y, 0, roofFrame));
-[-W / 2, -6, 8, 22, XMAX].forEach(x => add(box(.18, ROOF_Y, .18, M.steel), x, ROOF_Y / 2, D / 2, roofFrame));
-const panelGlass = new THREE.MeshStandardMaterial({ color: '#C9DCF2', transparent: true, opacity: .12, roughness: .05, metalness: .2, side: THREE.DoubleSide, depthWrite: false });
-const PW = FW / 2, NB = Math.round(PW / 4);
-const panels = [-1, 1].map(s => { const p = new THREE.Group(); const gl = new THREE.Mesh(new THREE.PlaneGeometry(PW, D), panelGlass); gl.rotation.x = -Math.PI / 2; p.add(gl);
-  for (let i = 0; i <= NB; i++) { const b = add(box(.07, .07, D, M.brass), -PW / 2 + i * PW / NB, .04, 0, p); b.castShadow = false }
-  [-D / 2, D / 2].forEach(z => add(box(PW, .08, .08, M.brass), 0, .04, z, p).castShadow = false);
-  p.position.set(CX + s * PW / 2, ROOF_Y + .2 + (s > 0 ? .12 : 0), 0); scene.add(p); return { p, s } });
+/* Hemi's ask (Dec 15): no iron showing. Frameless glass all over, under a triangle (gable) roof of glass louvres that open and close. */
+const CLEAR = new THREE.MeshStandardMaterial({ color: '#D3E5F3', emissive: '#7FA6C4', emissiveIntensity: .06, transparent: true, opacity: .15, roughness: .03, metalness: .08, side: THREE.DoubleSide, depthWrite: false });
+const GEDGE = new THREE.LineBasicMaterial({ color: '#E8F4FF', transparent: true, opacity: .32, depthWrite: false });
+const GABLE = { h: 3.4, slats: [] };
+{ const H = GABLE.h, half = D / 2, L = Math.hypot(half, H), A = Math.atan2(H, half), NS = SMALL ? 10 : 14, w = L / NS;
+  [-1, 1].forEach(s => { for (let i = 0; i < NS; i++) { const r = (i + .5) * w, pv = new THREE.Group(); pv.position.set(CX, ROOF_Y + r * Math.sin(A), s * (half - r * Math.cos(A)));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(FW, w * 1.01), CLEAR); m.castShadow = m.receiveShadow = false; pv.add(m); scene.add(pv); pv.rotation.x = s * A - Math.PI / 2;
+    GABLE.slats.push({ pv, s, i, r, rs: (i * .07 + .5) * w, A, half }) } });
+  // the two glass gable ends, frameless, with a fine polished edge
+  const tri = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-half, 0, 0), new THREE.Vector3(half, 0, 0), new THREE.Vector3(0, H, 0)]); tri.setIndex([0, 1, 2]); tri.computeVertexNormals();
+  [-W / 2, XMAX].forEach(x => { const g = new THREE.Group(); g.position.set(x, ROOF_Y, 0); g.rotation.y = Math.PI / 2; scene.add(g); g.add(new THREE.Mesh(tri, CLEAR)); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(tri), GEDGE)) });
+  // eaves and ridge: hairline glass edges only, no beams
+  const e = new THREE.BufferGeometry().setFromPoints([[-1, 0], [1, 0], [0, H]].flatMap(([zs, y]) => [new THREE.Vector3(-W / 2, ROOF_Y + y, zs * half), new THREE.Vector3(XMAX, ROOF_Y + y, zs * half)]));
+  scene.add(new THREE.LineSegments(e, GEDGE)) }
+// open = the glass panels glide down both slopes and stack at the eaves, so the sky opens with no frame left above you
+function gable(x) { if (GABLE.x === x) return; GABLE.x = x; GABLE.slats.forEach(({ pv, s, r, rs, A, half }) => { const q = r + (rs - r) * x; pv.position.y = ROOF_Y + q * Math.sin(A); pv.position.z = s * (half - q * Math.cos(A)) }) }
 const ROOF = { x: 1, v: 0, target: 1 };
 
 
@@ -755,11 +762,10 @@ BILL.tex = staticTex(1536, 470, (x, w, h) => drawBill(x, w, h)); BILL.face.map =
 const SIGN = {};
 (function buildRoofSign() {
   const SW = 52, SH = SW * 360 / 2048, base = 1.6; // ~52 m wide: readable across Midtown
-  const g = new THREE.Group(); g.position.set(CX, ROOF_Y + .3, -D / 2 - 1); scene.add(g); SIGN.group = g;
-  const parts = [add(box(SW + 1, .18, .18, M.steel), 0, base - .25, -.45, g), add(box(SW + 1, .18, .18, M.steel), 0, base + SH + .15, -.45, g), add(box(SW + 1.4, .1, 1.3, M.steel), 0, base - .35, .15, g)];
-  for (let x = -SW / 2; x <= SW / 2 + .01; x += 3) parts.push(add(box(.16, SH + base + .4, .16, M.steel), x, (SH + base + .4) / 2 - .35, -.45, g));
-  // knee braces under the letters only, so nothing crosses the name
-  for (let x = -SW / 2; x <= SW / 2 + .01; x += 3) { const b = add(box(.07, 1.5, .07, M.steel), x, base - .9, -.05, g); b.rotation.x = -.62; parts.push(b) }
+  const g = new THREE.Group(); g.position.set(CX, ROOF_Y + .3, -D / 2 - 1); g.rotation.y = Math.PI; scene.add(g); SIGN.group = g; // faces north, out to the city (Hemi, Dec 15)
+  // (Dec 15) no iron: the letters stand on clear glass fins and a slim brass sill
+  const parts = [add(box(SW + 1.4, .08, 1.3, M.brass), 0, base - .35, .15, g)];
+  for (let x = -SW / 2; x <= SW / 2 + .01; x += 6.5) parts.push(add(box(.05, SH + base + .2, .9, CLEAR), x, (SH + base + .2) / 2 - .35, -.5, g));
   parts.forEach(o => { o.castShadow = false });
   const letters = (glow) => staticTex(2048, 360, (x, w, h) => {
     if (glow) { x.shadowColor = '#FFB25A'; x.shadowBlur = 46 }
@@ -776,7 +782,7 @@ const SIGN = {};
   SIGN.bulbs = new THREE.MeshBasicMaterial({ color: '#4A4038', toneMapped: false });
   for (let x = -SW / 2 + 1.5; x < SW / 2; x += 3) add(new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), SIGN.bulbs), x, base - .22, .7, g);
   // the same sign on the south edge, so the name faces downtown too
-  const g2 = g.clone(true); g2.position.set(CX, ROOF_Y + .3, D / 2 + 1); g2.rotation.y = Math.PI; scene.add(g2); SIGN.group2 = g2;
+  const g2 = g.clone(true); g2.position.set(CX, ROOF_Y + .3, D / 2 + 1); g2.rotation.set(0, 0, 0); scene.add(g2); // set all three: cloning a half-turn leaves it as (π, 0, π) SIGN.group2 = g2;
 })();
 
 // Tamil's crown: a steel mast at the south-east corner carrying a lit "T" emblem in a ring, and TAMIL.AI under it.
@@ -1344,7 +1350,7 @@ const HELI = {};
     HELI.tdisc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(.6, 24), HELI.tdisc), .2, 2.3, 6.2, h).rotation.y = Math.PI / 2;
     noShadow(h) }
   // the smoking lounge: its own glass room, extractor hood, leather and low light, away from the office air
-  { const sx = -31, sz = 9.5, w = 9, d = 7, h = 3.4, L = new THREE.Group(); scene.add(L);
+  { const sx = -44.3, sz = 9.5, w = 9, d = 7, h = 3.4, L = new THREE.Group(); scene.add(L);
     [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, Math.PI / 2], [w / 2, 0, d, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, h), FM.glass), sx + x, y + h / 2, sz + z, L); p.rotation.y = r });
     for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) add(box(.14, h, .14, M.brass), sx + x, y + h / 2, sz + z, L);
     add(box(w + .4, .25, d + .4, M.darkwood), sx, y + h + .12, sz, L); add(box(2.4, .5, 1.4, FM.chrome), sx, y + h - .2, sz, L);
@@ -1355,25 +1361,62 @@ const HELI = {};
     LIGHTS.lounge = new THREE.PointLight('#FFB06A', 0, 14, 2); LIGHTS.lounge.position.set(sx, y + 2.8, sz); scene.add(LIGHTS.lounge);
     add(textPlane(3, .45, (c, w2, h2) => { c.fillStyle = '#FFC857'; c.font = `500 110px ${MONO}`; c.fillText('SMOKING LOUNGE', 24, 160) }, 1024, 256), sx, y + h - .5, sz + d / 2 + .02, L);
     noShadow(L) }
-  // the agents room: a glass studio for the Job Hunter and AI News agents, who now work for the company
-  { const sx = -43, sz = 10.2, w = 10, d = 7, h = 3.4, A = new THREE.Group(); scene.add(A);
+  // the news room (Hemi renamed it, Dec 15): a glass office beside the glass elevator, where the AI News and Job Hunter agents work
+  { const sx = -33.2, sz = 11, w = 10, d = 7, h = 3.4, A = new THREE.Group(); scene.add(A);
     [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, Math.PI / 2], [w / 2, 0, d, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, h), FM.glass), sx + x, y + h / 2, sz + z, A); p.rotation.y = r });
-    for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) add(box(.14, h, .14, M.brass), sx + x, y + h / 2, sz + z, A);
-    [[0, -d / 2, w], [0, d / 2, w]].forEach(([x, z, ww]) => add(box(ww + .2, .14, .14, M.brass), sx + x, y + h, sz + z, A)); [-w / 2, w / 2].forEach(x => add(box(.14, .14, d, M.brass), sx + x, y + h, sz, A)); // open glass roof, so you can look in from above
+    add(new THREE.Mesh(new THREE.PlaneGeometry(w, d), CLEAR), sx, y + h, sz, A).rotation.x = -Math.PI / 2; // frameless glass all round, glass roof you can look through
     add(new THREE.Mesh(new THREE.BoxGeometry(w - .2, .04, d - .2), mat('#1E2A33', { roughness: .8 })), sx, y + .03, sz, A);
     [['jobhunter', -2.4, '#FFC857', 'OPEN ROLES · AI × SPORTS'], ['ainews', 2.4, '#5FD1FF', "TODAY'S CHECKED NEWS"]].forEach(([id, dx, col, label]) => {
       const dk = desk(sx + dx, sz + 1.2, Math.PI, col, false); dk.g.position.y = y; queueMicrotask(() => floorPerson(id, dk.seat.x, y, dk.seat.z, Math.PI)); // the roster's floor people are set up later in this file
       add(textPlane(3.6, .95, (c, w2, h2) => { c.fillStyle = '#0D0A12'; c.fillRect(0, 0, w2, h2); c.fillStyle = col; c.fillRect(0, 0, w2, 10); c.font = `500 64px ${MONO}`; c.fillText(label, 36, 120);
         c.fillStyle = 'rgba(255,243,234,.55)'; for (let r = 0; r < 4; r++) c.fillRect(36, 170 + r * 44, w2 * (.45 + ((r * 37 + dx * 10) % 40) / 100), 16) }, 1024, 340), sx + dx, y + 2.2, sz - d / 2 + .06, A) });
-    add(textPlane(3.4, .45, (c, w2, h2) => { c.fillStyle = '#FFC857'; c.font = `500 104px ${MONO}`; c.fillText('AGENTS ROOM', 24, 160) }, 1024, 256), sx, y + h - .5, sz + d / 2 + .02, A);
+    add(textPlane(3.4, .45, (c, w2, h2) => { c.fillStyle = '#FFC857'; c.font = `500 104px ${MONO}`; c.fillText('NEWS ROOM', 24, 160) }, 1024, 256), sx, y + h - .5, sz + d / 2 + .02, A);
     noShadow(A) }
   // the stair and lift pod from the office roof to the terrace
   add(box(3, 3.2, 3, M.darkwood), -23.6, y + 1.6, 6, g); add(box(2.2, 2.6, .1, FM.gold), -23.6, y + 1.3, 7.52, g);
-  waySign(y + 3.9, -23.6, 3.4, 0, [['Helipad', '←'], ['Agents room', '←'], ['Smoking lounge', '↓'], ['Office · 60', '↓ lift']], 'roof');
+  waySign(y + 3.9, -23.6, 3.4, 0, [['Helipad', '←'], ['News room', '←'], ['Glass elevator', '↓ office'], ['Smoking lounge', '←']], 'roof');
   noShadow(g);
-  FTAG('Helipad · VIP', -37, y + .5, -4, 'roof'); FTAG('Smoking lounge', -31, y + .5, 9.5, 'roof'); FTAG('Sky terrace', -26, y + .5, -12, 'roof');
+  FTAG('Helipad · VIP', -37, y + .5, -4, 'roof'); FTAG('Smoking lounge', -44.3, y + .5, 9.5, 'roof'); FTAG('Sky terrace', -26, y + .5, -12, 'roof');
 })();
 
+/* ---------- the glass elevator (Hemi, Dec 15): a capsule in a U-shaped glass tunnel, up out of the office, over, and down onto the helipad terrace ---------- */
+const ELEV = { p: 0, dir: 1, wait: 4, T: 10, pos: new THREE.Vector3(), ride: false };
+(function buildElevator() {
+  const B1 = [-20.5, 15.5], B2 = [-26, 11.5], TOP = 15.2, yr = FY.roof, pts = [];
+  const c = new THREE.Vector3((B1[0] + B2[0]) / 2, TOP, (B1[1] + B2[1]) / 2), u = new THREE.Vector3(B1[0] - c.x, 0, B1[1] - c.z), r = u.length(); u.normalize();
+  for (let y = 0; y < TOP; y += 1.5) pts.push(new THREE.Vector3(B1[0], y, B1[1]));
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI; pts.push(c.clone().addScaledVector(u, Math.cos(a) * r).add(new THREE.Vector3(0, Math.sin(a) * r, 0))) }
+  for (let y = TOP - 1.5; y > yr; y -= 1.5) pts.push(new THREE.Vector3(B2[0], y, B2[1])); pts.push(new THREE.Vector3(B2[0], yr, B2[1]));
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); ELEV.curve = curve; ELEV.len = curve.getLength();
+  ELEV.u0 = 1.2 / ELEV.len; ELEV.u1 = 1 - 1.2 / ELEV.len; ELEV.T = Math.max(9, ELEV.len / 3.4);
+  const g = new THREE.Group(); g.userData.noCollide = true; scene.add(g); ELEV.g = g;
+  const tubeGlass = new THREE.MeshStandardMaterial({ color: '#CFE4F2', emissive: '#86B4D6', emissiveIntensity: .05, transparent: true, opacity: .17, roughness: .02, metalness: .35, side: THREE.DoubleSide, depthWrite: false });
+  add(new THREE.Mesh(new THREE.TubeGeometry(curve, SMALL ? 110 : 170, 1.35, SMALL ? 16 : 24, false), tubeGlass), 0, 0, 0, g);
+  // soft light rings inside the glass, every few metres (light, not steel)
+  ELEV.ring = new THREE.MeshBasicMaterial({ color: '#BFE9FF', transparent: true, opacity: .55, toneMapped: false, depthWrite: false });
+  const ringG = new THREE.TorusGeometry(1.33, .025, 6, 40), n = Math.floor(ELEV.len / 2.6);
+  for (let i = 1; i < n; i++) { const k = i / n, q = curve.getPointAt(k), t = curve.getTangentAt(k), m = add(new THREE.Mesh(ringG, ELEV.ring), q.x, q.y, q.z, g); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), t) }
+  // brass landing discs: in the office at floor level, and on the terrace beside the helipad
+  [[B1, .02], [B2, yr + .02]].forEach(([b, y]) => { add(cyl(1.55, 1.55, .06, FM.gold, 40), b[0], y, b[1], g); add(new THREE.Mesh(new THREE.TorusGeometry(1.5, .04, 6, 48), ELEV.ring), b[0], y + .06, b[1], g).rotation.x = Math.PI / 2 });
+  // the capsule: a glass cylinder with a brass floor and a lit ceiling, always upright
+  const cab = new THREE.Group(); g.add(cab); ELEV.cab = cab;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 2.3, 28, 1, true), CLEAR), 0, 0, 0, cab);
+  add(cyl(1.04, 1.04, .1, FM.gold, 28), 0, -1.15, 0, cab); add(cyl(1.04, 1.04, .08, mat('#1B1620', { roughness: .4 }), 28), 0, 1.15, 0, cab);
+  add(new THREE.Mesh(new THREE.CircleGeometry(.7, 28), new THREE.MeshBasicMaterial({ color: '#FFE2B8', toneMapped: false })), 0, 1.1, 0, cab).rotation.x = Math.PI / 2;
+  add(new THREE.Mesh(new THREE.TorusGeometry(1.02, .03, 6, 40), ELEV.ring), 0, -1.08, 0, cab).rotation.x = Math.PI / 2;
+  noShadow(g); elevStep(0);
+  waySign(.0 + 3.2, B1[0] + .3, B1[1] - 1.9, 0, [['Glass elevator', '↑ helipad']], 'office');
+})();
+function elevStep(dt) {
+  if (ELEV.wait > 0) ELEV.wait -= dt;
+  else { ELEV.p += dt / ELEV.T * ELEV.dir; if (ELEV.p >= 1 || ELEV.p <= 0) { ELEV.p = Math.min(1, Math.max(0, ELEV.p)); ELEV.dir *= -1; ELEV.wait = ELEV.ride ? 99 : 6 } }
+  const k = ELEV.p, e = k * k * (3 - 2 * k); ELEV.pos.copy(ELEV.curve.getPointAt(ELEV.u0 + e * (ELEV.u1 - ELEV.u0))); ELEV.cab.position.copy(ELEV.pos);
+}
+/* the tour rides along: the camera trails the capsule from outside the glass */
+const RIDE = { on: false, a: 0 };
+function rideCam(dt) { const c = ELEV.pos, k = 1 - Math.exp(-dt * 2.6), a = .55 + ELEV.p * 1.5, R = SMALL ? 15 : 10.5;
+  const want = new THREE.Vector3(c.x + Math.sin(a) * R, c.y + (SMALL ? 4.5 : 3), c.z + Math.cos(a) * R);
+  camera.position.lerp(want, RM ? 1 : k); controls.target.lerp(c, RM ? 1 : Math.min(1, k * 1.6)) }
 /* ---------- hot-air balloons with quote banners, drifting around the tower ---------- */
 /* ================= the tower grows: 58 pool and spa · 57 Stadium & Fan Lab · 56 basketball · 55 football · 54 US leagues =================
    Same vibe as the roof (Sembiyan): warm walnut, brass, glass to the skyline, low amber light. One pair of shared lights moves to whichever floor you visit. */
@@ -1627,7 +1670,7 @@ const CORE = new THREE.Vector3(8, FY.core, 0);
   MOREX.push((t, dt) => { if (FLOOR !== 'core') return; tesseract(t); ledTex.offset.y = (t * .02) % 1 }) }
 { const anchor = grp(CORE.x, CORE.z); anchor.position.y = FY.core; import('./tamil-central.js').then(m => { m.mount({ THREE, scene, camera, renderer, anchor, scale: 1 }); TV = m }).catch(() => {}) }
 const FLOORS = {
-  roof: { n: 'Roof', name: 'Sky terrace', maxD: 70, min: new THREE.Vector3(-48, 0, -16), max: new THREE.Vector3(36, 12, 16), pmin: .35, pmax: 1.4 },
+  roof: { n: 'Roof', name: 'Sky terrace', maxD: 70, min: new THREE.Vector3(-48, 0, -16), max: new THREE.Vector3(36, 19, 16), pmin: .35, pmax: 1.4 },
   office: { n: '60', name: 'The office', maxD: 80, min: BOUND_MIN, max: BOUND_MAX, pmin: .35, pmax: 1.32 },
   gym: { n: '59', name: 'Gym and spa washrooms', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.gym + .5, -12.5), max: new THREE.Vector3(34, FY.gym + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   pool: { n: '58', name: 'Pool, spa and lounge', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.pool + .5, -12.5), max: new THREE.Vector3(34, FY.pool + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
@@ -2010,10 +2053,13 @@ const STEPS = [
   zoneStep('rest', 'Rest corner', 'Massage chairs in the quiet corner, for a proper reset.', [28.6, 5, -5.4, 34.6, 1, -11], { lift: 2.5, swing: 3 }),
   zoneStep('arcade', 'Arcade', "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.", [27.8, 5.6, 4.4, 33.8, 1.2, .5], { lift: 4, swing: -4 }),
   zoneStep('console', 'Game room', 'Football on the console, on vintage brown leather couches.', [31.2, 6.4, 15.4, 28.4, 1, 8.8], { lift: 3.5, swing: 5 }),
-  { k: 'Agents room', txt: 'On the roof terrace: the Job Hunter and AI News agents, now working for the company.', enter: () => view(-35.5, 12.4, 21.5, -43, 8.9, 10.2, 3.4, { lift: 6, swing: 8 }, .03), done: e => e > 5.5 },
+  { k: 'Glass elevator', txt: 'The glass elevator: up out of the office, over the top in a U-shaped glass tunnel, and down to the helipad.', enter: () => { drift = 0; RIDE.on = false; ELEV.ride = true; ELEV.p = 0; ELEV.dir = 1; ELEV.wait = 2.4;
+    const c = ELEV.curve.getPointAt(ELEV.u0); flyTo(V3(c.x + Math.sin(.55) * (SMALL ? 15 : 10.5), c.y + (SMALL ? 4.5 : 3), c.z + Math.cos(.55) * (SMALL ? 15 : 10.5)), c.clone(), 2.2, { lift: 4, swing: 5 }); const me = tour;
+    setTimeout(() => { if (tour === me) RIDE.on = true }, 2250) }, done: e => e > 2.4 + ELEV.T + 1.6, leave: () => { RIDE.on = false; ELEV.ride = false; ELEV.wait = 5 } },
+  { k: 'News room', txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
   { k: 'Helipad', txt: 'The VIP helipad on the west sky terrace.', enter: () => view(-14, 24, 22, -37, 7.6, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
-  { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-22, 12, 22, -31, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
-  { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 14.5, SMALL ? 36 : 21, CX, ROOF_Y + 3.6, -D / 2, 3.2, { lift: 6, swing: -6 }, .015), done: e => e > 5.5 },
+  { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-36, 12, 23, -44.3, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
+  { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 16, -D / 2 - (SMALL ? 30 : 34), CX, ROOF_Y + 5.5, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
   { k: 'The billboards', txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   floorStep('Gym', 'Gym', 'Floor 59: the gym, with cardio by the window and weights in the middle.'),
   floorStep('Cricket net', 'Cricket net', 'A full-length cricket net with a bowling machine.'),
@@ -2040,7 +2086,7 @@ const STORY = { // a short company intro only; the rest of the tour shows the ro
   'Inside HQ': ['story-02', 'We build machine learning models for sports problems, starting with the strategic decisions in cricket.'],
 };
 function nextStep() {
-  tour.i++; if (tour.i >= STEPS.length) return stopTour();
+  if (tour.i >= 0) STEPS[tour.i].leave?.(); tour.i++; if (tour.i >= STEPS.length) return stopTour();
   tour.t0 = clock.elapsedTime; const s = STEPS[tour.i], st = STORY[s.k], me = tour; $('#lockcard').classList.remove('on');
   if (st) cap.dataset.story = st[0]; else delete cap.dataset.story;
   s.enter(); caption(s.k, st ? st[1] : s.txt);
@@ -2068,7 +2114,7 @@ function igStep() { const i = tour ? tour.i : -1, k = i >= 0 ? STEPS[i].k : '', 
   if (on && a) { const t = `${a.handle} · followers: ${a.followers == null ? 'not connected yet' : Number(a.followers).toLocaleString('en-US')}`; if (L.dataset.t !== t) { L.dataset.t = t; L.innerHTML = '<i></i><span></span>'; L.lastChild.textContent = t } }
   L.classList.toggle('on', on && !!a) }
 function stopTour() {
-  if (!tour) return; window.TamilHost?.stop?.(); delete cap.dataset.story; $('#lockcard').classList.remove('on'); $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
+  if (!tour) return; STEPS[tour.i]?.leave?.(); window.TamilHost?.stop?.(); delete cap.dataset.story; $('#lockcard').classList.remove('on'); $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
   if (meeting) disperse(WALK); schedT = clock.elapsedTime;
 }
 $('#tour').onclick = () => tour ? stopTour() : startTour();
@@ -2093,9 +2139,10 @@ const PLACES = [
   { f: 'office', k: 'Rest corner', d: 'Floor 60 · north-east corner. Massage chairs.', v: [28.6, 5, -5.4, 34.6, 1, -11] },
   { f: 'office', k: 'Arcade', d: 'Floor 60 · east wall. Two games Hemi built with Claude.', v: [27.8, 5.6, 4.4, 33.8, 1.2, .5] },
   { f: 'office', k: 'Game room', d: 'Floor 60 · south-east. Football on the console, leather couches.', v: [31.2, 6.4, 15.4, 28.4, 1, 8.8] },
-  { f: 'roof', k: 'Agents room', d: 'Roof · west terrace. The Job Hunter and AI News agents work here for the company.', v: [-35.5, 12.4, 21.5, -43, 8.9, 10.2] },
+  { f: 'roof', k: 'Glass elevator', d: 'Office · 60 to the roof. A glass capsule rides a U-shaped glass tunnel from the office up and over to the helipad.', v: [-42, 19, 33, -23.5, 10.5, 13] },
+  { f: 'roof', k: 'News room', d: 'Roof · west terrace, beside the glass elevator. The AI News and Job Hunter agents work here.', v: [-26.5, 12.6, 23, -33.2, 8.9, 11] },
   { f: 'roof', k: 'Helipad', d: 'Roof · west sky terrace. VIP arrivals land here, next to the office.', v: [-14, 24, 22, -37, 7.6, -4] },
-  { f: 'roof', k: 'Smoking lounge', d: 'Roof · its own glass room on the terrace, away from the office air.', v: [-22, 12, 22, -31, 8.6, 9.5] },
+  { f: 'roof', k: 'Smoking lounge', d: 'Roof · its own glass room on the terrace, away from the office air.', v: [-36, 12, 23, -44.3, 8.6, 9.5] },
   { f: 'gym', k: 'Gym', d: 'Floor 59 · lift down one floor. Cardio by the window, weights in the middle.', v: [30, FY.gym + 3.2, 9, 8, FY.gym + 1.4, -6] },
   { f: 'gym', k: 'Cricket net', d: "Floor 59 · south side. Tamil's touch: a full-length net with a bowling machine.", v: [17.2, FY.gym + 1.9, 6.6, 23.2, FY.gym + .8, 9.5] },
   { f: 'gym', k: 'Washrooms', d: 'Floor 59 · west, through the marble doors. Spa-style, five-star finish.', v: [-9.2, FY.gym + 2.4, 4.6, -14, FY.gym + 1.6, 12.4] },
@@ -2191,7 +2238,7 @@ function buildColliders() {
   const bb = new THREE.Box3(), sz = new THREE.Vector3(), ct = new THREE.Vector3();
   Object.keys(FLOORS).forEach(f => COLL[f] = []);
   scene.children.forEach(top => { if (top.userData.noCollide || top === skyDome || top.isLight) return;
-    top.traverse(o => { if (!o.isMesh || o.userData.agent || o.isInstancedMesh) return; const m = o.material; if (m && m.transparent && m.opacity < .3 && m !== FM.glass) return;
+    top.traverse(o => { if (!o.isMesh || o.userData.agent || o.isInstancedMesh) return; const m = o.material; if (m && m.transparent && m.opacity < .3 && m !== FM.glass && !o.userData.pane) return;
       bb.setFromObject(o); bb.getSize(sz); bb.getCenter(ct); const hmin = Math.min(sz.x, sz.z), hmax = Math.max(sz.x, sz.z);
       const wall = sz.y > 1.8 && hmin < .6 && hmax > 1.2, column = sz.y > 2.4 && hmax < 1.3 && hmin > .1;
       if (!wall && !column) return;
@@ -2216,6 +2263,7 @@ function loop() {
   requestAnimationFrame(loop); if (!visible) { clock.getDelta(); return }
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime; frame++;
   if (fly) { const k = Math.min(1, (performance.now() - fly.s) / fly.d); camera.position.copy(fly.curve.getPoint(smoother(k))); controls.target.lerpVectors(fly.t0, fly.t1, smoother(Math.min(1, k * (1 + fly.lead)))); if (k >= 1) fly = null }
+  else if (tour && RIDE.on) rideCam(dt)
   else if (tour && drift && !RM) { const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, dt * drift).multiplyScalar(1 - dt * .01); camera.position.copy(controls.target).add(off); camera.position.y += Math.sin(t * .9) * .003 }
   zoomStep(dt); controls.maxDistance = tour || fly || t < 2 ? 3000 : FLOORS[FLOOR].maxD; if (!tour && !fly) controls.target.clamp(FLOORS[FLOOR].min, FLOORS[FLOOR].max);
   controls.update();
@@ -2235,7 +2283,7 @@ function loop() {
     mood += ((tour ? 1 : 0) - mood) * Math.min(1, dt * 1.5); LAMP.emissiveIntensity = .3 + .5 * n + .5 * mood; renderer.toneMappingExposure = 1.05 - .12 * mood }
   // the roof: a critically damped spring toward open or shut
   if (RM) ROOF.x = ROOF.target; else { const k = 7, c = 2 * Math.sqrt(k); ROOF.v += (k * (ROOF.target - ROOF.x) - c * ROOF.v) * dt; ROOF.x += ROOF.v * dt }
-  panels.forEach(({ p, s }) => { p.position.x = CX + s * (PW / 2 + ROOF.x * PW * .98) });
+  gable(ROOF.x); elevStep(dt);
   billboard(t, SKY.night.value); extras(t, dt, SKY.night.value);
   precip(dt, t);
   if (tour && STEPS[tour.i].done(t - tour.t0) && (!tour.talking || t - tour.t0 > 16)) nextStep();
