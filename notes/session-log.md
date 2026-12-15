@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-15: rooftop agents room, zoom anywhere, full-building tour (preview)
+- Done: Job Hunter and AI News agents join the roster (floor 'roof'), glass agents room on the west terrace; pinch / trackpad-pinch zoom and +/- buttons (a plain wheel still walks the guide); tour = short intro, office stops, roof rooms, every lower floor, Central AI shown as a locked card, then home. Tamil's epics/Tamil-history answers went live first on Hemi's yes.
+- Next: narration per stop from the voice team; live on Hemi's yes.
+
 ## 2026-12-15: phone fix for the Central AI lock (live)
 - The lock hid its password box until the password env var was set, so on phones the room looked untappable. The box now always shows; the server answers "sealed" until HQ_VAULT_PASSWORD exists. Lock buttons pinned so page styles can't shift them; no auto-focus on touch screens (no surprise keyboard). Swept all 23 guide stops and the tour at 390x844 headless: no errors.
 
