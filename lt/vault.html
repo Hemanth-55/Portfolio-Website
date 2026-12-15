@@ -1,0 +1,3 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>lock test</title>
+<style>body{margin:0;background:#14060F;color:#FFF3EA;font-family:sans-serif;height:100vh}button{margin:20px;padding:12px}</style></head>
+<body><button id="b">Central AI</button><script type="module">import { openVault } from '/hq/vault.js'; const go = () => openVault(() => document.body.append(' opened')); document.getElementById('b').onclick = go; if (location.search.includes('auto')) go();</script></body></html>

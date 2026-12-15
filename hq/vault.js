@@ -84,9 +84,10 @@ export async function openVault(onOpen) {
   if (s.unlocked) return onOpen();
   ui(); done = onOpen; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
   el.querySelector('#vsetup').hidden = true; say('', '');
-  el.querySelector('#vtext').textContent = s.configured === false ? 'This room is sealed until Hemi switches on its lock.' : 'Security clearance needed. Only Hemi can open this room.';
-  el.querySelector('#vform').hidden = s.configured === false;
+  // The form always shows, so the lock reads as a real door on every screen; with no password set yet, the server says the room is sealed.
+  el.querySelector('#vtext').textContent = 'Security clearance needed. Only Hemi can open this room.';
+  el.querySelector('#vform').hidden = false;
   const canBio = s.passkey && window.PublicKeyCredential;
   el.querySelector('#vbio').hidden = !canBio;
-  if (canBio) setTimeout(() => el.querySelector('#vbio').focus(), 60); else if (s.configured !== false) setTimeout(() => el.querySelector('#vpw').focus(), 60);
+  if (canBio) setTimeout(() => el.querySelector('#vbio').focus(), 60); else if (matchMedia('(hover: hover)').matches) setTimeout(() => el.querySelector('#vpw').focus(), 60);
 }
