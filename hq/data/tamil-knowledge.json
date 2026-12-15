@@ -144,6 +144,180 @@
    "w": 1
   },
   {
+   "id": "diaspora",
+   "keys": [
+    "diaspora",
+    "spread",
+    "around the world",
+    "worldwide",
+    "abroad",
+    "tamils live",
+    "how many tamils",
+    "tamil population",
+    "malaysia",
+    "singapore",
+    "sri lanka",
+    "mauritius",
+    "canada",
+    "toronto",
+    "south africa",
+    "fiji",
+    "reunion"
+   ],
+   "a": "More than eighty million people speak Tamil. Most live in Tamil Nadu, but Tamil is an official language in Sri Lanka and Singapore, and big Tamil communities live in Malaysia, Mauritius, South Africa, Canada, Britain, the Gulf and the United States. Many families left in the 1800s as indentured workers, and later generations moved for study and work.",
+   "w": 1
+  },
+  {
+   "id": "tamil-language",
+   "keys": [
+    "tamil language",
+    "oldest language",
+    "classical language",
+    "tolkappiyam",
+    "tamil script",
+    "tamil brahmi",
+    "tamili",
+    "how old is tamil",
+    "dravidian"
+   ],
+   "a": "Tamil is a Dravidian language, and India named it its first classical language in 2004. Its oldest grammar, the Tolkappiyam, and the Sangam poems are around two thousand years old, and Tamil-Brahmi writing appears on pottery and cave walls from centuries before that. It's still spoken every day, which is rare for a language this old.",
+   "w": 1
+  },
+  {
+   "id": "archaeology",
+   "keys": [
+    "archaeology",
+    "archaeological",
+    "excavation",
+    "keezhadi",
+    "keeladi",
+    "adichanallur",
+    "sivagalai",
+    "porunthal",
+    "findings",
+    "artefacts",
+    "artifacts",
+    "excavated"
+   ],
+   "a": "Keezhadi, near Madurai, is the big one: brick buildings, wells, dice and pottery with Tamil-Brahmi letters, which Tamil Nadu's archaeology department dates to around the sixth century BCE. Adichanallur, near Thoothukudi, has Iron Age burial urns, and at Porunthal grains of rice were found beside Tamil-Brahmi writing. Scholars still debate some of the dates.",
+   "w": 1
+  },
+  {
+   "id": "tamil-world-trade",
+   "keys": [
+    "trade",
+    "rome",
+    "roman",
+    "egypt",
+    "muziris",
+    "arikamedu",
+    "maritime",
+    "sea trade",
+    "southeast asia",
+    "srivijaya",
+    "navy",
+    "rajendra"
+   ],
+   "a": "Tamils traded with the world early. Roman coins and pottery turn up at Arikamedu near Puducherry, and pottery with Tamil-Brahmi writing was found at Berenike and Quseir al-Qadim in Egypt and at Khor Rori in Oman. Around 1025, Rajendra Chola sent a fleet against the Srivijaya kingdom in Southeast Asia.",
+   "w": 1
+  },
+  {
+   "id": "tamil-origins",
+   "keys": [
+    "origins",
+    "origin",
+    "where did tamils come",
+    "indus",
+    "harappa",
+    "geopolitics",
+    "geopolitical",
+    "connected to the world",
+    "dna",
+    "genetics",
+    "genetic",
+    "migration",
+    "out of africa",
+    "science"
+   ],
+   "a": "Genetic studies show that people in South India carry some of the deepest ancestry in Asia, from early humans who came out of Africa and along the coast tens of thousands of years ago, mixed with later arrivals. Some scholars link Dravidian languages to the Indus Valley civilisation, but that's still debated. Geography did the rest: a long coast made Tamils traders and sailors.",
+   "w": 1
+  },
+  {
+   "id": "tamil-culture",
+   "keys": [
+    "pongal",
+    "jallikattu",
+    "bharatanatyam",
+    "carnatic",
+    "kolam",
+    "festival",
+    "festivals",
+    "food",
+    "dosa",
+    "idli",
+    "biryani",
+    "temple",
+    "temples",
+    "thanjavur",
+    "brihadeeswarar",
+    "madurai",
+    "meenakshi",
+    "silambam",
+    "kollywood",
+    "tamil cinema"
+   ],
+   "a": "Tamil culture lives in its festivals and arts: Pongal for the harvest, kolam drawn at the doorstep every morning, Bharatanatyam dance, Carnatic music and the martial art Silambam. The Brihadeeswarar temple in Thanjavur, finished by Raja Raja Chola around 1010, is a UNESCO World Heritage Site. And of course, Tamil cinema and filter coffee.",
+   "w": 1
+  },
+  {
+   "id": "tamil-nadu",
+   "keys": [
+    "tamil nadu",
+    "chennai",
+    "madras",
+    "state",
+    "capital",
+    "tn"
+   ],
+   "a": "Tamil Nadu is India's southernmost state, with Chennai as its capital and about seventy million people at the last census. It's one of India's big industrial states, for cars, electronics and software, and Chennai is home to Chepauk and the Chennai Super Kings. Ask me for today's Tamil Nadu news and I'll read you the headlines.",
+   "w": 1
+  },
+  {
+   "id": "tamil-politics",
+   "keys": [
+    "politics",
+    "political",
+    "politician",
+    "election",
+    "elections",
+    "chief minister",
+    "cm",
+    "government",
+    "party",
+    "parties",
+    "dmk",
+    "aiadmk",
+    "tvk",
+    "assembly",
+    "minister"
+   ],
+   "a": "For Tamil Nadu politics, I stick to the news: ask me what's happening today and I'll read the latest headlines from trusted newsrooms. I don't take sides between parties or leaders. Our company is about sport and data, and everyone is welcome here.",
+   "w": 2
+  },
+  {
+   "id": "tamil-words",
+   "keys": [
+    "english words",
+    "words from tamil",
+    "catamaran",
+    "mango",
+    "curry",
+    "borrowed words"
+   ],
+   "a": "A few English words came from Tamil: catamaran from kattumaram, a boat of tied logs; curry from kari; and mango through Portuguese from the Tamil and Malayalam word for it. Tamil travelled with its traders long before the internet.",
+   "w": 1
+  },
+  {
    "id": "roots",
    "keys": [
     "roots",
