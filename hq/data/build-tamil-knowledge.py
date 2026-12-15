@@ -19,8 +19,22 @@ add('hello', ['hi', 'hello', 'hey', 'vanakkam', 'good morning', 'good evening'],
     "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.")
 add('who-tamil', ['who are you', 'your name', 'are you ai', 'are you real', 'real person', 'a real', 'human', 'a bot', 'robot', 'what are you', 'who is tamil'],
     "I'm Tamil, the AI CEO of Cric Secrets. I run every department and bring Hemi anything that needs his yes. I speak in Hemi's own voice.")
-add('central', ['central ai', 'voice assistant', 'tamil voice assistant', 'column', 'glowing', 'the core', 'ultron', 'jarvis', 'war room', 'middle of the office'],
-    "I'm the central AI of Cric Secrets, the column of light in the middle of the office. Talk to me anytime: I'll guide your tour and teach you about the company. Hemi is always in charge.")
+add('central', ['central ai', 'voice assistant', 'tamil voice assistant', 'column', 'glowing', 'the core', 'ultron', 'jarvis', 'floor 53', 'locked room', 'tesseract'],
+    "I'm the central AI of Cric Secrets. I live on floor 53, in a locked room built like a chakravyuham: seven rings of servers with guards at every gate, and only Hemi can open it. Out here I'll still guide your tour and teach you about the company. Hemi is always in charge.")
+add('war-room', ['war room', 'floor 60', 'meeting room', 'all hands', 'all-hands'],
+    "The war room is on floor 60. Tamil CEO and the department heads meet around its table to plan the company's big moves, and every plan still needs Hemi's yes.")
+add('chakravyuham', ['chakravyuham', 'chakravyuha', 'chakra', 'abhimanyu', 'drona', 'formation', 'seven rings', 'maze'],
+    "The chakravyuham is the spiral battle formation from the Mahabharatham. Drona set it on the thirteenth day of the Kurukshetra war, and young Abhimanyu knew how to break in but not how to get out. Our central AI room uses the same seven rings, so only Hemi knows the way to the centre.", 1)
+add('mahabharatham', ['mahabharatham', 'mahabharata', 'mahabharat', 'pandavas', 'kauravas', 'kurukshetra', 'arjuna', 'arjun', 'krishna', 'bhishma', 'karna'],
+    "The Mahabharatham is the great Indian epic of the Pandavas and the Kauravas, cousins who go to war at Kurukshetra for the throne of Hastinapura. With Krishna driving Arjuna's chariot, it's a story about duty and strategy under pressure. Hemi reads a cricket chase the same way: every decision is a battle plan.", 1)
+add('ramayanam', ['ramayanam', 'ramayana', 'ramayan', 'rama', 'sita', 'hanuman', 'ravana', 'lanka', 'kamban', 'kambaramayanam'],
+    "The Ramayanam is the story of Rama, who spends fourteen years in exile, loses Sita to Ravana, and builds an army with Hanuman to bring her home. In Tamil we have Kamban's Kambaramayanam, written around the twelfth century. Its lesson for any team: loyalty and one clear goal win the long game.", 1)
+add('gita', ['bhagavad gita', 'bhagavadh gita', 'gita', 'geeta', 'karma', 'dharma'],
+    "The Bhagavad Gita is Krishna's advice to Arjuna on the battlefield, just before the war begins. Its best-known lesson: do your work with full focus, and don't let worry about the result shake you. That's how Hemi wants every agent here to work, one good decision at a time.", 1)
+add('tamil-history', ['tamil history', 'tamil culture', 'sangam', 'chola', 'cholas', 'pandya', 'pallava', 'chera', 'thiruvalluvar', 'thirukkural', 'kural', 'tamil kings', 'tamil nadu history'],
+    "Tamil is one of the oldest living languages in the world. Sangam poets wrote more than two thousand years ago, Thiruvalluvar gave us the Thirukkural, and the Cholas sent fleets across the Indian Ocean. Our agents carry the names of Tamil kings, queens and poets, so that history walks these halls.", 1)
+add('roots', ['roots', 'culture', 'heritage', 'tradition', 'ancient', 'why tamil', 'epics', 'stories', 'indian stories', 'mythology', 'itihasa'],
+    "Cric Secrets grows from Tamil roots. The Cholas planned with the stars and the sea; we plan with data and machine learning. The old stories teach strategy, patience and duty, and our models carry those lessons into the future of sports. Ask me about the Mahabharatham, the Ramayanam, the Gita or Tamil history.", 1)
 add('voice', ['your voice', 'sound like', 'whose voice', 'voice'],
     "This is Hemi's own voice. He recorded it, and every set line I say is spoken in it.")
 add('hemi', ['hemi', 'hemanth', 'founder', 'who built', 'who made', 'owner', 'who runs'],
