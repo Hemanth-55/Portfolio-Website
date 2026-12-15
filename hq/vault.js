@@ -9,11 +9,11 @@ const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 const css = `#vault{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,2,8,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .35s}
-#vault.on{opacity:1}#vault .box{width:min(380px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:22px;background:rgba(20,6,16,.92);border:1px solid rgba(255,200,190,.16);color:#FFF3EA;font-family:Manrope,-apple-system,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#vault.on{opacity:1}#vault .box{box-sizing:border-box;text-align:left;width:min(380px,calc(100vw - 32px));padding:26px 24px 22px;border-radius:22px;background:rgba(20,6,16,.92);border:1px solid rgba(255,200,190,.16);color:#FFF3EA;font-family:Manrope,-apple-system,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 #vault .k{font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;color:#FFC857;text-transform:uppercase}
 #vault h3{margin:8px 0 6px;font-size:21px;font-weight:700}#vault p{margin:0 0 14px;color:#C99AA6;font-size:14px;line-height:1.45}
-#vault form{display:flex;gap:8px}#vault input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid rgba(255,200,190,.18);background:rgba(255,255,255,.05);color:#FFF3EA;padding:0 16px;font-size:16px;outline:none}
-#vault input:focus{border-color:#FFC857}#vault button{height:46px;border-radius:23px;border:0;padding:0 18px;font:600 14px Manrope,sans-serif;cursor:pointer}
+#vault form{display:flex;gap:8px;align-items:center;margin:0}#vault input{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid rgba(255,200,190,.18);background:rgba(255,255,255,.05);color:#FFF3EA;padding:0 16px;font-size:16px;outline:none}
+#vault input:focus{border-color:#FFC857}#vault button{margin:0;box-sizing:border-box;height:46px;border-radius:23px;border:0;padding:0 18px;font:600 14px Manrope,sans-serif;cursor:pointer}
 #vault .go{background:#FFF3EA;color:#14060F}#vault .bio{width:100%;margin-bottom:12px;background:#FFC857;color:#14060F}#vault .x{position:absolute;opacity:0;pointer-events:none}
 #vault .close{width:100%;margin-top:12px;background:none;color:#C99AA6;border:1px solid rgba(255,200,190,.14)}#vault .msg{min-height:18px;margin:10px 0 0;font-size:13px;color:#FF9C9C}
 #vault textarea{width:100%;height:84px;margin:8px 0;border-radius:12px;background:rgba(255,255,255,.05);color:#FFF3EA;border:1px solid rgba(255,200,190,.18);font:12px ui-monospace,monospace;padding:8px}
@@ -84,9 +84,10 @@ export async function openVault(onOpen) {
   if (s.unlocked) return onOpen();
   ui(); done = onOpen; el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
   el.querySelector('#vsetup').hidden = true; say('', '');
-  el.querySelector('#vtext').textContent = s.configured === false ? 'This room is sealed until Hemi switches on its lock.' : 'Security clearance needed. Only Hemi can open this room.';
-  el.querySelector('#vform').hidden = s.configured === false;
+  // The form always shows, so the lock reads as a real door on every screen; with no password set yet, the server says the room is sealed.
+  el.querySelector('#vtext').textContent = 'Security clearance needed. Only Hemi can open this room.';
+  el.querySelector('#vform').hidden = false;
   const canBio = s.passkey && window.PublicKeyCredential;
   el.querySelector('#vbio').hidden = !canBio;
-  if (canBio) setTimeout(() => el.querySelector('#vbio').focus(), 60); else if (s.configured !== false) setTimeout(() => el.querySelector('#vpw').focus(), 60);
+  if (canBio) setTimeout(() => el.querySelector('#vbio').focus(), 60); else if (matchMedia('(hover: hover)').matches) setTimeout(() => el.querySelector('#vpw').focus(), 60);
 }

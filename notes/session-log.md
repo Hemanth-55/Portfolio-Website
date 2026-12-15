@@ -1,5 +1,8 @@
 # Build log (newest first)
 
+## 2026-12-15: phone fix for the Central AI lock (live)
+- The lock hid its password box until the password env var was set, so on phones the room looked untappable. The box now always shows; the server answers "sealed" until HQ_VAULT_PASSWORD exists. Lock buttons pinned so page styles can't shift them; no auto-focus on touch screens (no surprise keyboard). Swept all 23 guide stops and the tour at 390x844 headless: no errors.
+
 ## 2026-12-14: Central AI room on floor 53, locked; war room back on floor 60 (live, 1f0ffe2)
 - Done: chakravyuham of server racks, tesseract around Tamil voice assistant's column, armed guards at every gate; lock by password (env var HQ_VAULT_PASSWORD) or passkey (HQ_VAULT_PASSKEY). Details in website-docs/28.
 - Next: Hemi sets the password env var; live on his yes.
