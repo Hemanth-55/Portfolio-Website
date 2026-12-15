@@ -16,7 +16,7 @@ E = []
 def add(i, keys, a, w=0): E.append({'id': i, 'keys': keys, 'a': a, **({'w': w} if w else {})})
 
 add('hello', ['hi', 'hello', 'hey', 'vanakkam', 'good morning', 'good evening'],
-    "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.")
+    "Vanakkam! In Tamil that means welcome. I'm Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we're building.")
 add('who-tamil', ['who are you', 'your name', 'are you ai', 'are you real', 'real person', 'a real', 'human', 'a bot', 'robot', 'what are you', 'who is tamil'],
     "I'm Tamil, the AI CEO of Cric Secrets. I run every department and bring Hemi anything that needs his yes. I speak in Hemi's own voice.")
 add('central', ['central ai', 'voice assistant', 'tamil voice assistant', 'column', 'glowing', 'the core', 'ultron', 'jarvis', 'floor 53', 'locked room', 'tesseract'],

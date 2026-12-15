@@ -48,6 +48,33 @@ function newsSay(items, text) {
   return `Here's the latest on ${where}. ` + pick.map(i => `${i.source} reports: ${i.title.replace(/[.\s]+$/, '')}.`).join(' ');
 }
 
+// Open knowledge for Tamil questions the knowledge file doesn't cover: Wikipedia's free API (CC BY-SA, credited
+// in the answer). Only for questions about Tamil people, language, history, culture or Tamil Nadu. Cached per instance.
+const TAMIL_Q = /\b(tamils?|tamil nadu|chennai|madras|madurai|coimbatore|trichy|tiruchirappalli|thanjavur|tanjore|kanyakumari|rameswaram|puducherry|pondicherry|chola|cholas|pandya|pandyas|pallava|pallavas|chera|cheras|sangam|thirukkural|thiruvalluvar|kollywood|jallikattu|pongal|dravidian|dravida|periyar|kamarajar|kamaraj|annadurai|karunanidhi|jayalalithaa|mgr|bharathiyar|bharathi|keezhadi|keeladi|adichanallur|ilango|silappatikaram|kannagi|avvaiyar|carnatic|bharatanatyam|eelam|jaffna|dmk|aiadmk|tvk)\b/;
+const wikiCache = new Map();
+async function wiki(text) {
+  const q = norm(text).replace(/\b(what|who|when|where|why|how|is|are|was|were|the|a|an|tell|me|about|do|does|did|you|know|explain|please|of|in|on|and)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q) return '';
+  if (wikiCache.has(q)) return wikiCache.get(q);
+  let say = '';
+  try {
+    const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&origin=*&srsearch=${encodeURIComponent(q)}`,
+      { headers: { 'user-agent': 'CricSecretsHQ-Tamil/1.0 (hemi5.vercel.app)' }, signal: AbortSignal.timeout(3500) });
+    const title = (await sr.json())?.query?.search?.[0]?.title;
+    if (title) {
+      const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+        { headers: { 'user-agent': 'CricSecretsHQ-Tamil/1.0 (hemi5.vercel.app)' }, signal: AbortSignal.timeout(3500) });
+      const j = await r.json();
+      const ex = String(j.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      const two = (ex.match(/^.{30,320}?[a-z0-9)\]][.!?](?=\s|$)(?:.{0,200}?[a-z0-9)\]][.!?](?=\s|$))?/) || [''])[0].trim();
+      if (two && j.type !== 'disambiguation') say = `${two} That's from Wikipedia's article on ${j.title}.`;
+    }
+  } catch { /* fall back to the knowledge file */ }
+  if (wikiCache.size > 300) wikiCache.clear();
+  wikiCache.set(q, say);
+  return say;
+}
+
 // Per-instance memory only: limits abuse of the free tiers. Resets when the function cold-starts.
 const hits = new Map();
 const arrivals = new Map();
@@ -189,7 +216,9 @@ module.exports = async function handler(req, res) {
         out = { say: "Done. I've passed that to Hemi, and he'll see it on his phone.", note: { from: name || 'a visitor', message: last } };
       } else {
         const headline = news.length ? newsSay(news, last) : '';
-        out = { say: headline && /\b(who|which party|ruling)\b/i.test(last) ? `${offline(last)} ${headline}` : headline || offline(last), note: null };
+        let say = headline && /\b(who|which party|ruling)\b/i.test(last) ? `${offline(last)} ${headline}` : headline || offline(last);
+        if (!headline && /I don't have that one yet/.test(say) && TAMIL_Q.test(norm(last))) say = (await wiki(last)) || say;
+        out = { say, note: null };
       }
     }
     let passed = false;

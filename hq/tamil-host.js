@@ -250,7 +250,7 @@ function open() {
   if (localStorage.getItem('tamil.voice') === null) setVoice(true); // first open is a tap, so the voice may play
   else $('vo').setAttribute('aria-pressed', String(voiceOn));
   if (!$('log').children.length) {
-    const hi = 'Vanakkam, welcome to Cric Secrets HQ. I\'m Tamil, the CEO here. Ask me about Hemi, the team, or what we\'re building.';
+    const hi = 'Vanakkam! In Tamil that means welcome. I\'m Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we\'re building.';
     add('tamil', hi); history.push({ role: 'tamil', text: hi }); speak(hi);
   }
   setTimeout(() => $('q').focus(), 50);
@@ -334,7 +334,7 @@ function ambient() {
 
 // ---------- start ----------
 fetch('/hq/data/tamil-deadlines.json').then(r => r.ok ? r.json() : []).then(d => { deadlines = Array.isArray(d.items) ? d.items : []; }).catch(() => {});
-setTimeout(() => caption(isWorkTime() ? 'Vanakkam. I\'m Tamil, the CEO. The team is at work. Tap me if you want to talk.' : 'Vanakkam. I\'m Tamil. The floor is quiet tonight, but I\'m here. Tap me to talk.'), 3500);
+setTimeout(() => caption(isWorkTime() ? 'Vanakkam! That means welcome in Tamil. I\'m Tamil, the CEO, and the team is at work. Tap me if you want to talk.' : 'Vanakkam! That means welcome in Tamil. The floor is quiet tonight, but I\'m here. Tap me to talk.'), 3500);
 setInterval(ambient, reduce ? 150000 : 95000);
 if (!sessionStorage.getItem('tamil.arrived')) {
   sessionStorage.setItem('tamil.arrived', '1');
