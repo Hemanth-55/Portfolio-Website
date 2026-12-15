@@ -1,6 +1,6 @@
 # Build log (newest first)
 
-## 2026-12-15: rooftop agents room, zoom anywhere, full-building tour (preview)
+## 2026-12-15: rooftop agents room, zoom anywhere, full-building tour (live, bc0cbae)
 - Done: Job Hunter and AI News agents join the roster (floor 'roof'), glass agents room on the west terrace; pinch / trackpad-pinch zoom and +/- buttons (a plain wheel still walks the guide); tour = short intro, office stops, roof rooms, every lower floor, Central AI shown as a locked card, then home. Tamil's epics/Tamil-history answers went live first on Hemi's yes.
 - Next: narration per stop from the voice team; live on Hemi's yes.
 
