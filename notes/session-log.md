@@ -1,6 +1,6 @@
 # Build log (newest first)
 
-## 2026-12-14: Central AI room on floor 53, locked; war room back on floor 60 (preview)
+## 2026-12-14: Central AI room on floor 53, locked; war room back on floor 60 (live, 1f0ffe2)
 - Done: chakravyuham of server racks, tesseract around Tamil voice assistant's column, armed guards at every gate; lock by password (env var HQ_VAULT_PASSWORD) or passkey (HQ_VAULT_PASSKEY). Details in website-docs/28.
 - Next: Hemi sets the password env var; live on his yes.
 
