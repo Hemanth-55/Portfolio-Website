@@ -2051,7 +2051,7 @@ const STEPS = [
   { k: 'Above New York', txt: 'A drone over Manhattan. Find the tower with a face on it: that is Cric Secrets HQ, in Midtown West.', enter: () => { gather();
     cut(V3(CX + 430, 290, -360), V3(CX, -30, 0), () => { drift = RM ? 0 : .3 }) }, done: e => e > (RM ? 3 : 7.5) },
   { k: 'Smart glass', txt: 'Every window of the tower is a screen, and together they show one picture: Hemi, the founder.', enter: () => view(CX + 64, -14, 118, CX, -34, 16, 3.4, { lift: 26, swing: 30, lead: .1 }, .13), done: e => e > (RM ? 3 : 8) },
-  { k: 'Into the picture', txt: 'Through the glass and into the company he is building.', enter: () => { drift = 0;
+  { k: 'Into the picture', txt: '', enter: () => { drift = 0; // (Hemi, Dec 16) no narrated transitions: this move plays in silence
     const z = D / 2 + 2.06, x = CX - 3, y = CITY_Y + TOWER_H - .4 - TOWER_H * .12; flyTo(V3(x, y, z + 26), V3(x, y, z), RM ? .1 : 2.8, { lift: 2, swing: 0 });
     const P = $('#portal'), me = tour; setTimeout(() => { if (tour !== me) return; P.classList.remove('out'); P.classList.add('in') }, RM ? 0 : 2200);
     setTimeout(() => { if (tour !== me) return; fly = null; camera.position.set(9.5, 12.5, 12.5); controls.target.set(0, .8, -1.5); lastPos.copy(camera.position);
@@ -2107,10 +2107,10 @@ const STORY = { // a short company intro only; the rest of the tour shows the ro
 function nextStep() {
   if (tour.i >= 0) STEPS[tour.i].leave?.(); tour.i++; if (tour.i >= STEPS.length) return stopTour();
   tour.t0 = clock.elapsedTime; const s = STEPS[tour.i], st = STORY[s.k], me = tour; $('#lockcard').classList.remove('on');
-  if (st) cap.dataset.story = st[0]; else delete cap.dataset.story;
+  cap.dataset.story = st ? st[0] : 'step'; // every step is narrated here, so the caption watcher doesn't start a second copy
   s.enter(); caption(s.k, st ? st[1] : s.txt);
   tour.talking = false;
-  if (st && window.TamilHost?.narrate) { tour.talking = true; Promise.resolve(window.TamilHost.narrate(st[0])).catch(() => false).then(() => { if (tour === me) me.talking = false }) }
+  if (window.TamilHost?.narrate) { tour.talking = true; Promise.resolve(window.TamilHost.narrate(st ? st[0] : s.txt)).catch(() => false).then(() => { if (tour === me) me.talking = false }) }
   window.dispatchEvent(new CustomEvent('hq:tour', { detail: { i: tour.i, k: s.k, txt: s.txt, n: STEPS.length } }));
   const tl = ROSTER.find(r => r.a.id === 'tamil'); tl.el.classList.toggle('on', meeting || selected === 'tamil');
 }
