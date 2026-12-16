@@ -1,7 +1,4 @@
 {
- "Vanakkam. I'm Tamil, the CEO. The team is at work. Tap me if you want to talk.": "host-greet-work",
- "Vanakkam. I'm Tamil. The floor is quiet tonight, but I'm here. Tap me to talk.": "host-greet-night",
- "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO here. Ask me about Hemi, the team, or what we're building.": "host-welcome",
  "Team, one honest test beats ten confident guesses. Run the baseline first.": "mot-1",
  "Every ball is a decision. Make today's count.": "mot-2",
  "Ship small, ship today. Polish is a habit, not a phase.": "mot-3",
@@ -32,7 +29,6 @@
  "Massage chairs in the quiet corner, for a proper reset.": "tour-18",
  "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.": "tour-19",
  "Football on the console, on vintage brown leather couches.": "tour-20",
- "Vanakkam, welcome to Cric Secrets HQ. I'm Tamil, the CEO agent. Ask me about Hemi, the team or what we're building.": "kb-hello",
  "Hemi is our founder: a professional cricketer turned analyst, studying business analytics at Suffolk in Boston and building sports AI, starting with cricket.": "chat-02",
  "Hemi is looking for an internship or full-time role in AI, sports and data. Tell me your name and how to reach you, and I'll pass it straight to him.": "kb-hire",
  "We build machine learning models for decisions in sport, starting with cricket: win probability and the next batter. Right now we're on Phase 2, proving it on three famous chases.": "chat-04",
@@ -173,5 +169,8 @@
  "P1: parking, with EV charging along the wall.": "tour-51",
  "Drag to look around 360°, pinch or use + and − to zoom, and tap anyone to meet them.": "tour-52",
  "The glass elevator: up out of the office, over the top in a U-shaped glass tunnel, and down to the helipad.": "tour-53",
- "Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.": "tour-54"
+ "Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.": "tour-54",
+ "Vanakkam! That means welcome in Tamil. I'm Tamil, the CEO, and the team is at work. Tap me if you want to talk.": "host-greet-work",
+ "Vanakkam! That means welcome in Tamil. The floor is quiet tonight, but I'm here. Tap me to talk.": "host-greet-night",
+ "Vanakkam! In Tamil that means welcome. I'm Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we're building.": "kb-hello"
 }
