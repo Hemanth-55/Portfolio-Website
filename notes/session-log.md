@@ -107,3 +107,8 @@
 - Agents room renamed News room, moved beside the elevator (-33.2, 11); smoking lounge moved west (-44.3, 9.5).
 - Office: steel posts, beams and mullions removed; frameless glass north, south and east; gable glass roof whose panels glide down to the eaves to open.
 - Rooftop CRIC SECRETS signs face the city. Bug: cloning a half-turned group gave the south sign rotation (π, 0, π), so setting y = 0 left it facing the office; fixed with rotation.set(0, 0, 0). Sign posts replaced with glass fins.
+
+## 2026-12-16 — Voice fix, song-timed tour, navigation (live on Hemi's "Put it live", 01:37Z)
+- Tamil speaks only in Hemi's recorded voice (voice team's fix: device voice removed from the HQ chat and the private /tamil app; recorded openings for news and Wikipedia answers).
+- Tour timed to Hemi's song (x7beatz "Movie BGM"): cuts on the beat, holds for the hits at 0:22, 1:44 and 3:18, soft flash on each hit; rooms move on once Tamil's line ends while the song plays.
+- Navigation: pan, double-click/tap to walk, WASD; phone floor taps fixed; minimisable floor guide; name signs fade near the office.
