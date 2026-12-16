@@ -424,18 +424,9 @@ async function teachVoice({ more = false, count = 0 }) {
 }
 
 async function pickVoice() {
-  dots(2);
+  // Tamil speaks only in Hemi's recorded voice, so there is no device voice to pick.
   await mouth.loadVoices();
-  state.settings.voiceName = mouth.useVoice(state.settings.voiceName);
-  const opts = mouth.listVoices().slice(0, 40).map(v => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name} · ${v.lang}</option>`).join('');
-  ob(`<h1 id="obTitle">Pick my voice</h1><p>These are the free voices already on your device. I picked the best one I found.</p>
-    <div style="max-width:360px;margin:24px auto 0"><select id="obVoice" aria-label="Tamil's voice">${opts}</select></div>
-    <div class="btns" style="max-width:360px;margin:12px auto 0"><button class="btn ghost" id="hear">Hear it</button><button class="btn primary" id="next" style="width:auto">Use this voice</button></div>
-    <p class="fine">For a richer voice, download a Premium English voice in Settings › Accessibility › Spoken Content › Voices. You can switch any time.</p>`);
-  $('#obVoice').value = state.settings.voiceName;
-  $('#obVoice').onchange = e => { state.settings.voiceName = mouth.useVoice(e.target.value); };
-  $('#hear').onclick = () => mouth.say("Hi Hemi. I'm Tamil, and I've got your back.");
-  $('#next').onclick = async () => { await persist(); pickBrain(); };
+  pickBrain();
 }
 
 function pickBrain() {

@@ -1,6 +1,6 @@
 // Tamil, host of Cric Secrets HQ: a Jarvis-style assistant visitors can talk to.
 // Drop-in: <script type="module" src="./tamil-host.js"></script>
-// - Chat by text or voice (browser speech recognition), answers out loud with the visitor's own device voice (free).
+// - Chat by text or voice (browser speech recognition), answers out loud only in Hemi's recorded voice (text only when a line has no recording).
 // - Between conversations Tamil keeps the floor moving: motivation and roadmap reminders during work hours (New York time).
 // - Tells Hemi when someone enters (city level, through /api/tamil).
 // For the 3D office: listen to `tamil:state` on window ({ state: 'idle'|'listening'|'thinking'|'speaking'|'caption', level })
@@ -8,7 +8,7 @@
 
 const API = '/api/tamil';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const synth = window.speechSynthesis;
+const synth = window.speechSynthesis; // only to silence any device voice still talking; Tamil never uses it
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const MOTIVATE = [
@@ -27,7 +27,6 @@ const AFTER_HOURS = [
 
 let deadlines = [];
 let voiceOn = localStorage.getItem('tamil.voice') === 'on';
-let voice = null;
 let history = [];
 let busy = false;
 let lastTouch = Date.now();
@@ -35,16 +34,8 @@ let lastTouch = Date.now();
 function emit(state, extra = {}) { window.dispatchEvent(new CustomEvent('tamil:state', { detail: { state, ...extra } })); }
 
 // ---------- voice out ----------
-function pickVoice() {
-  const vs = (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang));
-  const rank = v => (/premium/i.test(v.name) ? 6 : 0) + (/enhanced|neural|natural/i.test(v.name) ? 4 : 0) + (/en[-_]GB/i.test(v.lang) ? 2 : 0)
-    + (/daniel|arthur|oliver|jamie|google uk english male|aaron|evan/i.test(v.name) ? 2 : 0)
-    - (/bells|boing|bubbles|cellos|whisper|zarvox|organ|trinoids|wobble|bad news|good news|jester|superstar|albert|fred|junior|ralph|kathy|grandma|grandpa/i.test(v.name) ? 30 : 0);
-  voice = vs.sort((a, b) => rank(b) - rank(a))[0] || null;
-}
-if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 
-// Tamil's set lines are recorded in Hemi's own voice (cloned with his approval; files in /hq/voice/).
+// A live answer with no recording shows as text only: Tamil never speaks in any other voice.
 // Live chat answers use the visitor's device voice.
 let CLIPS = {}; // text -> clip id, from /hq/voice/clips.json (every line Tamil says, in Hemi's voice)
 fetch('/hq/voice/clips.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
@@ -120,22 +111,19 @@ async function narrate(idOrText) {
   return playClip(id);
 }
 
+// Tamil only ever speaks in Hemi's own voice (Hemi, Dec 15: "Only my voice should be heard as Tamil's voice").
+// A line with a recorded clip plays it; a live answer that starts with a recorded line (news, Wikipedia) plays that
+// opening; anything else shows as text only. The device's built-in speech voices are never used.
+function clipFor(text) {
+  if (!text) return null;
+  if (CLIPS[text]) return CLIPS[text];
+  let best = null;
+  for (const k in CLIPS) if (k.length > 20 && text.startsWith(k) && (!best || k.length > best.length)) best = k;
+  return best ? CLIPS[best] : null;
+}
 async function speak(text) {
-  if (voiceOn && text && CLIPS[text]) { synth?.cancel(); if (await playClip(CLIPS[text])) return; }
-  return new Promise(resolve => {
-    if (!voiceOn || !synth || !text) return resolve();
-    synth.cancel();
-    const parts = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
-    emit('speaking');
-    parts.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p.trim());
-      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
-      u.rate = 1; u.pitch = 0.95;
-      u.onboundary = () => emit('speaking', { level: 0.4 + Math.random() * 0.5 });
-      if (i === parts.length - 1) u.onend = u.onerror = () => { emit('idle'); resolve(); };
-      synth.speak(u);
-    });
-  });
+  const id = voiceOn && clipFor(text);
+  if (id) await playClip(id);
 }
 
 // ---------- UI (shadow DOM, so office styles and ours never collide) ----------
