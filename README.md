@@ -1,4 +1,4 @@
-<a href="https://hemanthkumargopi.vercel.app"><img src="docs/banner.svg" alt="HEMI — Hemanth Kumar Gopi. Pro cricketer, sports analyst, builder." width="100%"></a>
+<a href="https://hemanthkumargopi.vercel.app"><img src="docs/hemi-header.svg" alt="Beyond the Game. A cinematic portfolio: a cricketer building a second game in data. By Hemi, Hemanth Kumar Gopi." width="100%"></a>
 
 <div align="center">
 
