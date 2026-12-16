@@ -1130,16 +1130,18 @@
   {
    "id": "agent-jobhunter",
    "keys": [
-    "tamil · job hunter"
+    "job hunter",
+    "job hunter agent"
    ],
-   "a": "Tamil · Job Hunter works on Talent and Opportunities Agent. Tamil finds verified roles, programmes and partners in AI, sports and data, and drafts tailored applications. Nothing is sent without Hemi's approval."
+   "a": "Our Job Hunter agent works in the news room on the roof terrace. It finds verified roles, programmes and partners in AI, sports and data, and drafts tailored applications. Nothing is sent without Hemi's approval."
   },
   {
    "id": "agent-ainews",
    "keys": [
-    "tamil · ai news"
+    "ai news",
+    "ai news agent"
    ],
-   "a": "Tamil · AI News works on News Desk Agent. Tamil reads AI, sports-business and AI-in-sport news every day, checks it against trusted sources, and keeps Tamil and the office news wall up to date."
+   "a": "Our AI News agent works in the news room on the roof terrace. It reads AI, sports-business and AI-in-sport news every day, checks it against trusted sources, and keeps Tamil and the office news wall up to date."
   },
   {
    "id": "agent-mahendravarman",
