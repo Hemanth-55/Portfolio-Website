@@ -67,11 +67,11 @@ function playClip(id) {
   return new Promise(resolve => {
     if (playing) playing(false);
     let pulse = 0, settled = false;
-    const done = ok => { if (settled) return; settled = true; clearInterval(pulse); player.onplay = player.onended = player.onerror = null; if (playing === done) playing = null; emit('idle'); resolve(ok); };
+    const done = ok => { if (settled) return; settled = true; clearInterval(pulse); if (bgmOn) bgmLevel(BGM_LOW, 0.8); player.onplay = player.onended = player.onerror = null; if (playing === done) playing = null; emit('idle'); resolve(ok); };
     playing = done;
     player.pause();
     player.muted = false;
-    player.onplay = () => { emit('speaking'); clearInterval(pulse); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
+    player.onplay = () => { if (bgmOn) bgmLevel(BGM_DUCK); emit('speaking'); clearInterval(pulse); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
     player.onended = () => done(true);
     player.onerror = () => done(false);
     player.src = `/hq/voice/${id}.mp3`;
@@ -79,6 +79,32 @@ function playClip(id) {
   });
 }
 function stopClip() { player.pause(); if (playing) playing(false); }
+
+// Tour music: a quiet song under Hemi's voice while the office tour runs. TamilHost.music(true) at tour start,
+// music(false) at the end. It sits low (25%) between lines and dips further (8%) while Tamil speaks, so the voice
+// stays clear. iPhones ignore an audio element's volume, so the level runs through Web Audio, unlocked on the first tap.
+const BGM_SRC = '/hq/audio/tour-bgm.mp3', BGM_LOW = 0.25, BGM_DUCK = 0.08;
+let bgm = null, bgmCtx = null, bgmGain = null, bgmOn = false;
+function bgmLevel(v, secs = 0.35) {
+  if (bgmGain) { const t = bgmCtx.currentTime; bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setTargetAtTime(v, t, secs / 3); }
+  else if (bgm) bgm.volume = v;
+}
+function music(on) {
+  bgmOn = !!on && localStorage.getItem('tamil.voice') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!bgmOn) { if (bgm) { bgmLevel(0, 0.8); setTimeout(() => { if (!bgmOn) bgm.pause(); }, 900); } return; }
+  if (!bgm) {
+    bgm = new Audio(BGM_SRC); bgm.loop = true; bgm.preload = 'auto'; bgm.crossOrigin = 'anonymous';
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      bgmCtx = new AC(); bgmGain = bgmCtx.createGain(); bgmGain.gain.value = 0;
+      bgmCtx.createMediaElementSource(bgm).connect(bgmGain).connect(bgmCtx.destination);
+    } catch { bgmCtx = bgmGain = null; bgm.volume = 0; }
+    bgm.onerror = () => { bgmOn = false; };
+  }
+  bgmCtx?.resume?.();
+  bgm.play().then(() => bgmLevel(playing ? BGM_DUCK : BGM_LOW, 1.2)).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (bgm && bgmOn) document.hidden ? bgm.pause() : bgm.play().catch(() => {}); });
 
 // The office tour calls this for each story beat: TamilHost.narrate('story-03') or narrate(text).
 // Resolves true when the line has finished playing, false if it couldn't play (muted, no tap yet, missing clip),
@@ -214,7 +240,7 @@ function setVoice(on) {
   voiceOn = on;
   localStorage.setItem('tamil.voice', on ? 'on' : 'off');
   $('vo').setAttribute('aria-pressed', String(on));
-  if (!on) { synth?.cancel(); stopClip(); }
+  if (!on) { synth?.cancel(); stopClip(); music(false); }
 }
 
 function open() {
@@ -224,7 +250,7 @@ function open() {
   if (localStorage.getItem('tamil.voice') === null) setVoice(true); // first open is a tap, so the voice may play
   else $('vo').setAttribute('aria-pressed', String(voiceOn));
   if (!$('log').children.length) {
-    const hi = 'Vanakkam, welcome to Cric Secrets HQ. I\'m Tamil, the CEO here. Ask me about Hemi, the team, or what we\'re building.';
+    const hi = 'Vanakkam! In Tamil that means welcome. I\'m Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we\'re building.';
     add('tamil', hi); history.push({ role: 'tamil', text: hi }); speak(hi);
   }
   setTimeout(() => $('q').focus(), 50);
@@ -308,7 +334,7 @@ function ambient() {
 
 // ---------- start ----------
 fetch('/hq/data/tamil-deadlines.json').then(r => r.ok ? r.json() : []).then(d => { deadlines = Array.isArray(d.items) ? d.items : []; }).catch(() => {});
-setTimeout(() => caption(isWorkTime() ? 'Vanakkam. I\'m Tamil, the CEO. The team is at work. Tap me if you want to talk.' : 'Vanakkam. I\'m Tamil. The floor is quiet tonight, but I\'m here. Tap me to talk.'), 3500);
+setTimeout(() => caption(isWorkTime() ? 'Vanakkam! That means welcome in Tamil. I\'m Tamil, the CEO, and the team is at work. Tap me if you want to talk.' : 'Vanakkam! That means welcome in Tamil. The floor is quiet tonight, but I\'m here. Tap me to talk.'), 3500);
 setInterval(ambient, reduce ? 150000 : 95000);
 if (!sessionStorage.getItem('tamil.arrived')) {
   sessionStorage.setItem('tamil.arrived', '1');
@@ -331,5 +357,5 @@ if (tourCap) new MutationObserver(() => {
 }).observe(tourCap, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
 $('mute').onclick = () => { const muting = voiceOn; setVoice(!muting); $('mute').setAttribute('aria-pressed', String(muting)); };
 
-window.TamilHost = { open, close, ask, say: caption, setVoice, narrate, stop: stopClip };
+window.TamilHost = { open, close, ask, say: caption, setVoice, narrate, stop: stopClip, music };
 emit('idle');
