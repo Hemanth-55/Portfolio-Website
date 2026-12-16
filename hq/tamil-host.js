@@ -81,9 +81,9 @@ function playClip(id) {
 function stopClip() { player.pause(); if (playing) playing(false); }
 
 // Tour music: a quiet song under Hemi's voice while the office tour runs. TamilHost.music(true) at tour start,
-// music(false) at the end. It sits low (25%) between lines and dips further (8%) while Tamil speaks, so the voice
-// stays clear. iPhones ignore an audio element's volume, so the level runs through Web Audio, unlocked on the first tap.
-const BGM_SRC = '/hq/audio/tour-bgm.mp3', BGM_LOW = 0.25, BGM_DUCK = 0.08;
+// music(false) at the end. It sits low (30%) between lines and dips (10%) while Tamil speaks, so the voice
+// stays clear. Beat map: /hq/audio/tour-bgm.json (drops and calm parts); TamilHost.musicTime() gives the song's clock. iPhones ignore an audio element's volume, so the level runs through Web Audio, unlocked on the first tap.
+const BGM_SRC = '/hq/audio/tour-bgm.mp3', BGM_LOW = 0.3, BGM_DUCK = 0.1;
 let bgm = null, bgmCtx = null, bgmGain = null, bgmOn = false;
 function bgmLevel(v, secs = 0.35) {
   if (bgmGain) { const t = bgmCtx.currentTime; bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setTargetAtTime(v, t, secs / 3); }
@@ -93,7 +93,7 @@ function music(on) {
   bgmOn = !!on && localStorage.getItem('tamil.voice') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!bgmOn) { if (bgm) { bgmLevel(0, 0.8); setTimeout(() => { if (!bgmOn) bgm.pause(); }, 900); } return; }
   if (!bgm) {
-    bgm = new Audio(BGM_SRC); bgm.loop = true; bgm.preload = 'auto'; bgm.crossOrigin = 'anonymous';
+    bgm = new Audio(BGM_SRC); bgm.loop = false; bgm.preload = 'auto'; bgm.crossOrigin = 'anonymous';
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       bgmCtx = new AC(); bgmGain = bgmCtx.createGain(); bgmGain.gain.value = 0;
@@ -102,8 +102,11 @@ function music(on) {
     bgm.onerror = () => { bgmOn = false; };
   }
   bgmCtx?.resume?.();
+  if (bgm.ended || bgm.paused && bgm.currentTime > 0) bgm.currentTime = 0;
   bgm.play().then(() => bgmLevel(playing ? BGM_DUCK : BGM_LOW, 1.2)).catch(() => {});
 }
+// The song's clock in seconds, for steps timed to its beats; -1 while it isn't playing.
+function musicTime() { return bgm && bgmOn && !bgm.paused ? bgm.currentTime : -1; }
 document.addEventListener('visibilitychange', () => { if (bgm && bgmOn) document.hidden ? bgm.pause() : bgm.play().catch(() => {}); });
 
 // The office tour calls this for each story beat: TamilHost.narrate('story-03') or narrate(text).
@@ -357,5 +360,5 @@ if (tourCap) new MutationObserver(() => {
 }).observe(tourCap, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
 $('mute').onclick = () => { const muting = voiceOn; setVoice(!muting); $('mute').setAttribute('aria-pressed', String(muting)); };
 
-window.TamilHost = { open, close, ask, say: caption, setVoice, narrate, stop: stopClip, music };
+window.TamilHost = { open, close, ask, say: caption, setVoice, narrate, stop: stopClip, music, musicTime };
 emit('idle');
