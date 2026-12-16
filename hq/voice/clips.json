@@ -171,5 +171,15 @@
  "Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.": "tour-54",
  "Vanakkam! That means welcome in Tamil. I'm Tamil, the CEO, and the team is at work. Tap me if you want to talk.": "host-greet-work",
  "Vanakkam! That means welcome in Tamil. The floor is quiet tonight, but I'm here. Tap me to talk.": "host-greet-night",
- "Vanakkam! In Tamil that means welcome. I'm Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we're building.": "kb-hello"
+ "Vanakkam! In Tamil that means welcome. I'm Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we're building.": "kb-hello",
+ "Here's the latest on Tamil Nadu.": "open-news-tn",
+ "Here's the latest on Tamil Nadu politics.": "open-news-politics",
+ "Here's the latest on Chennai.": "open-news-chennai",
+ "Here's the latest on Tamils around the world.": "open-news-world",
+ "Here's what Wikipedia says.": "open-wiki",
+ "Good question. I don't have that one yet, so ask me about Hemi, the team, our models or the Sports Data App. Or leave a note and I'll pass it to Hemi.": "kb-fallback",
+ "Sorry, I only answer to Hemi.": "pwa-only-hemi",
+ "Locked. See you soon, Hemi.": "pwa-locked",
+ "Hi Hemi. I'm Tamil. Let's get to work.": "pwa-hello",
+ "All set, Hemi. I'm locked to you now. Tap me whenever you need something.": "pwa-ready"
 }
