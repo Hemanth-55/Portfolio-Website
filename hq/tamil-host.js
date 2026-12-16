@@ -65,7 +65,7 @@ function playClip(id) {
     player.onplay = () => { if (bgmOn) bgmLevel(BGM_DUCK); emit('speaking'); clearInterval(pulse); pulse = setInterval(() => emit('speaking', { level: 0.35 + Math.random() * 0.55 }), 120); };
     player.onended = () => done(true);
     player.onerror = () => done(false);
-    player.src = `/hq/voice/${id}.mp3`;
+    player.src = /^https:\/\//.test(id) ? id : `/hq/voice/${id}.mp3`;
     player.play().catch(() => done(false));
   });
 }
@@ -121,9 +121,11 @@ function clipFor(text) {
   for (const k in CLIPS) if (k.length > 20 && text.startsWith(k) && (!best || k.length > best.length)) best = k;
   return best ? CLIPS[best] : null;
 }
-async function speak(text) {
+// extra: recorded follow-ups from the server (today's headlines in Hemi's voice), played after the opening line.
+async function speak(text, extra = []) {
   const id = voiceOn && clipFor(text);
-  if (id) await playClip(id);
+  if (!id || !(await playClip(id))) return;
+  for (const url of extra) if (!voiceOn || !(await playClip(url))) return;
 }
 
 // ---------- UI (shadow DOM, so office styles and ours never collide) ----------
@@ -256,17 +258,18 @@ async function ask(text) {
   add('user', text); history.push({ role: 'user', text });
   const wait = add('tamil', '…'); wait.classList.add('dots');
   emit('thinking');
-  let say;
+  let say, extra = [];
   try {
     const res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'chat', messages: history.slice(-8) }) });
-    say = (await res.json()).say;
+    const j = await res.json(); say = j.say;
+    extra = (Array.isArray(j.voice) ? j.voice : []).filter(u => /^https:\/\/cdn\.jsdelivr\.net\/gh\/Hemanth-55\/Tamil-AI-News@main\/wall\/voice\/news-[0-9a-f]{12}\.mp3$/.test(u)).slice(0, 3);
   } catch { say = null; }
   say = say || 'My line dropped for a second. Ask me again?';
   wait.classList.remove('dots'); wait.textContent = say;
   history.push({ role: 'tamil', text: say });
   history = history.slice(-12);
   busy = false;
-  await speak(say);
+  await speak(say, extra);
   emit('idle');
 }
 

@@ -28,13 +28,18 @@ ${FACTS}`;
 // (Hemanth-55/Tamil-AI-News, src/tamil_wall.py). Headlines only, each with its newsroom. Cached for 20 minutes.
 const NEWS_URL = 'https://raw.githubusercontent.com/Hemanth-55/Tamil-AI-News/main/wall/tamil-nadu.json';
 const NEWS_Q = /\b(news|today|todays|latest|headlines?|happening|current|this week|politics|political|election|elections|chief minister|government|assembly)\b/;
+// Each morning the voice job records up to 8 of these headlines in Hemi's voice (wall/tamil-nadu-voiced.json);
+// when today's recordings exist, Tamil reads those, so the whole answer plays in Hemi's voice.
+const VOICED_URL = 'https://raw.githubusercontent.com/Hemanth-55/Tamil-AI-News/main/wall/tamil-nadu-voiced.json';
+const VOICE_CDN = 'https://cdn.jsdelivr.net/gh/Hemanth-55/Tamil-AI-News@main/wall/voice/';
 let newsCache = { at: 0, items: [] };
 async function headlines() {
   if (Date.now() - newsCache.at < 20 * 60e3) return newsCache.items;
-  try {
-    const r = await fetch(NEWS_URL, { signal: AbortSignal.timeout(4000) });
-    if (r.ok) { const j = await r.json(); newsCache = { at: Date.now(), items: Array.isArray(j.items) ? j.items.slice(0, 18) : [] }; }
-  } catch { /* keep the last good copy */ }
+  const get = u => fetch(u, { signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [voiced, live] = await Promise.all([get(VOICED_URL), get(NEWS_URL)]);
+  const fresh = voiced && Date.now() - Date.parse(voiced.voiced) < 36 * 3600e3 && Array.isArray(voiced.items) && voiced.items.length;
+  const items = fresh ? voiced.items : (live && Array.isArray(live.items) ? live.items.slice(0, 18) : null);
+  if (items) newsCache = { at: Date.now(), items };
   return newsCache.items;
 }
 function newsSay(items, text) {
@@ -43,9 +48,13 @@ function newsSay(items, text) {
     : /world|diaspora|abroad|sri lanka|singapore|malaysia|overseas/.test(t) ? 'Tamils worldwide'
     : /chennai/.test(t) ? 'Chennai' : 'Tamil Nadu';
   const pick = (items.filter(i => i.lane === lane).length ? items.filter(i => i.lane === lane) : items).slice(0, 3);
-  if (!pick.length) return '';
+  if (!pick.length) return { say: '', voice: [] };
   const where = lane === 'Tamils worldwide' ? 'Tamils around the world' : lane === 'Politics' ? 'Tamil Nadu politics' : lane;
-  return `Here's the latest on ${where}. ` + pick.map(i => `${i.source} reports: ${i.title.replace(/[.\s]+$/, '')}.`).join(' ');
+  const lines = pick.map(i => i.line || `${i.source} reports: ${i.title.replace(/[.\s]+$/, '')}.`);
+  // Recorded headlines play after the recorded opening; stop at the first one without a recording so voice and text stay in step.
+  const voice = [];
+  for (const i of pick) { if (!/^news-[0-9a-f]{12}\.mp3$/.test(i.file || '')) break; voice.push(VOICE_CDN + i.file); }
+  return { say: `Here's the latest on ${where}. ` + lines.join(' '), voice };
 }
 
 // Open knowledge for Tamil questions the knowledge file doesn't cover: Wikipedia's free API (CC BY-SA, credited
@@ -200,7 +209,7 @@ module.exports = async function handler(req, res) {
     const llmMessages = news.length
       ? [...messages.slice(0, -1), { role: 'user', text: `${lastText}\n\n(Today's headlines you may use, each with its newsroom: ${news.map(i => `[${i.lane}] ${i.title} (${i.source})`).join(' | ')})` }]
       : messages;
-    let out;
+    let out, voice = [];
     try {
       if (process.env.GROQ_API_KEY) out = await askGroq(llmMessages);
       else if (process.env.GEMINI_API_KEY) out = await askGemini(llmMessages);
@@ -215,7 +224,9 @@ module.exports = async function handler(req, res) {
       if (contact || (prevAskedForNote && name) || /tell hemi|message for hemi|note for hemi/i.test(last)) {
         out = { say: "Done. I've passed that to Hemi, and he'll see it on his phone.", note: { from: name || 'a visitor', message: last } };
       } else {
-        const headline = news.length ? newsSay(news, last) : '';
+        const ns = news.length ? newsSay(news, last) : { say: '', voice: [] };
+        const headline = ns.say;
+        if (headline && !/\b(who|which party|ruling)\b/i.test(last)) voice = ns.voice;
         let say = headline && /\b(who|which party|ruling)\b/i.test(last) ? `${offline(last)} ${headline}` : headline || offline(last);
         if (!headline && /I don't have that one yet/.test(say) && TAMIL_Q.test(norm(last))) say = (await wiki(last)) || say;
         out = { say, note: null };
@@ -224,7 +235,7 @@ module.exports = async function handler(req, res) {
     let passed = false;
     if (out.note) passed = await notifyHemi(`Note for Hemi from ${out.note.from || 'a visitor'}`, `${out.note.message}\n\n${visitorLine(req, body)}`, 'memo').catch(() => false);
     if (out.note && !passed) out.say = "I couldn't reach Hemi's phone just now, so please message him on LinkedIn at hemanthkumargopi. He reads everything there.";
-    return res.status(200).json({ say: out.say, passed });
+    return res.status(200).json({ say: out.say, passed, voice });
   }
   return res.status(400).json({ error: 'unknown action' });
 }
