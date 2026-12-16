@@ -54,7 +54,6 @@
  "We're in phase one, and everything is still a work in progress. The Sports Data App is in beta, and we build it in the open.": "kb-beta",
  "Phase one is our first models, and it's in progress now. Then comes proof with a demo and famous chases, pilots with clubs, franchise leagues, performance data with consent, and finally the company itself.": "kb-roadmap",
  "Cricket is the start. The Model Lab is also working on football, basketball, the big US leagues and stadium problems, built only on public data.": "kb-sports",
- "Fifty-four AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.": "kb-team",
  "Every agent is named after someone from Tamil history: kings, queens, poets and scholars. Hemi wanted the team to carry that legacy.": "kb-names",
  "We have nine departments: Leadership, the Model Lab, Data and Knowledge, Proof and Quality, the Model Factory, Go-to-Market, Social Media, Operations, and Arangam for stadiums and fans.": "kb-departments",
  "Every model is tested on matches it has never seen. Only the Proof Lab can give the Verified badge, and only when the evidence holds.": "kb-verified",
@@ -72,7 +71,6 @@
  "Our Model Factory packages tested models and stocks the Sports Data App. It has 5 agents, led by Murugan.": "kb-dept-factory",
  "Our Go-to-Market team takes Cric Secrets to leagues and teams around the world. It has 8 agents, led by Rajendra Chola I.": "kb-dept-gtm",
  "Our Social Media team runs our Instagram and makes the Reels. It has 5 agents, led by Kapilar.": "kb-dept-social",
- "Our Operations team handles security, finance, legal, design and this website. It has 7 agents, led by Mariamman.": "kb-dept-ops",
  "Arangam, our stadium department, solves stadium problems: ticket prices, crowds, fan loyalty and the Seat Explorer. It has 7 agents, led by Mahendravarman I.": "kb-dept-arena",
  "Kundavai is our Chief of Staff. Kundavai plans the week, hands out work, tracks progress and keeps the approval queue.": "kb-agent-kundavai",
  "Rajaraja Chola I is our Head of the Model Lab. Rajaraja decides which machine learning models get built, in what order and to what standard, across every sport.": "kb-agent-rajaraja",
@@ -181,5 +179,9 @@
  "Sorry, I only answer to Hemi.": "pwa-only-hemi",
  "Locked. See you soon, Hemi.": "pwa-locked",
  "Hi Hemi. I'm Tamil. Let's get to work.": "pwa-hello",
- "All set, Hemi. I'm locked to you now. Tap me whenever you need something.": "pwa-ready"
+ "All set, Hemi. I'm locked to you now. Tap me whenever you need something.": "pwa-ready",
+ "Fifty-six AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.": "kb-team",
+ "Our Operations team handles security, finance, legal, design and this website. It has 9 agents, led by Mariamman.": "kb-dept-ops",
+ "Our Job Hunter agent works in the news room on the roof terrace. It finds verified roles, programmes and partners in AI, sports and data, and drafts tailored applications. Nothing is sent without Hemi's approval.": "kb-agent-jobhunter",
+ "Our AI News agent works in the news room on the roof terrace. It reads AI, sports-business and AI-in-sport news every day, checks it against trusted sources, and keeps Tamil and the office news wall up to date.": "kb-agent-ainews"
 }
