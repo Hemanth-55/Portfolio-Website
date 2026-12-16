@@ -1,64 +1,36 @@
-// Tamil's voice: the device's own speech voices. Free, offline once installed, nothing sent anywhere.
-// On iPhone/Mac the best ones are the "Premium" or "Enhanced" voices (Settings > Accessibility > Spoken Content > Voices).
+// Tamil's voice: only Hemi's own recorded voice (Hemi, Dec 16: "Only my voice should be heard as Tamil's voice").
+// Lines recorded in his voice live in /hq/voice/ (text -> clip in /hq/voice/clips.json). A line with no recording
+// is shown as text and not spoken: there is no device or robot voice anywhere any more.
 
-const synth = window.speechSynthesis;
-let voices = [];
-let chosen = null;
-let speaking = false;
-export const isSpeaking = () => speaking || synth?.speaking;
+let CLIPS = {};
+const ready = fetch('/hq/voice/clips.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
+const player = new Audio(); player.preload = 'auto';
+let speaking = false, finish = null;
+const HEMI = { name: "Hemi's voice", lang: 'en' };
+export const isSpeaking = () => speaking;
 
-function rank(v) {
-  let s = 0;
-  if (!/^en/i.test(v.lang)) return -99;
-  if (/premium/i.test(v.name)) s += 6;
-  if (/enhanced|neural|natural/i.test(v.name)) s += 4;
-  if (/en[-_]GB/i.test(v.lang)) s += 2; // a British voice feels most like Jarvis
-  if (/daniel|arthur|oliver|jamie|evan|aaron|nathan|tom|alex|google uk english male/i.test(v.name)) s += 2;
-  if (/novelty|bells|boing|bubbles|cellos|whisper|zarvox|organ|trinoids|wobble|bad news|good news|jester|superstar|albert|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed \(|rocko|sandy|shelley/i.test(v.name)) s -= 20;
-  if (v.localService) s += 1;
-  return s;
-}
+export function loadVoices() { return ready.then(() => [HEMI]); }
+export const listVoices = () => [HEMI];
+export function useVoice() { return HEMI.name; }
 
-export function loadVoices() {
-  return new Promise(resolve => {
-    const pick = () => {
-      voices = (synth?.getVoices() || []).filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(b) - rank(a));
-      resolve(voices);
-    };
-    pick();
-    if (!voices.length && synth) { synth.onvoiceschanged = pick; setTimeout(pick, 1200); }
-  });
-}
-
-export const listVoices = () => voices;
-
-export function useVoice(name) {
-  chosen = voices.find(v => v.name === name) || voices[0] || null;
-  return chosen?.name || '';
-}
-
-/** iOS only allows speech after a tap: call this inside the tap handler once. */
+/** iOS only plays audio after a tap: call this inside the tap handler once. */
 export function prime() {
-  if (!synth) return;
-  const u = new SpeechSynthesisUtterance(' ');
-  u.volume = 0; synth.speak(u);
+  if (player.dataset.ok) return;
+  player.muted = true; player.src = '/hq/voice/host-welcome.mp3';
+  player.play().then(() => { player.pause(); player.muted = false; player.dataset.ok = '1'; }).catch(() => { player.muted = false; });
 }
 
-export function stop() { synth?.cancel(); speaking = false; }
+export function stop() { player.pause(); speaking = false; if (finish) { const f = finish; finish = null; f(); } }
 
 export function say(text, { onStart, onEnd } = {}) {
-  return new Promise(resolve => {
-    if (!synth || !text) { resolve(); return; }
-    synth.cancel();
-    // Speak sentence by sentence: Safari cuts very long utterances short.
-    const parts = text.replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*\s*/g) || [text];
-    speaking = true; onStart?.();
-    parts.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p.trim());
-      if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else u.lang = 'en-GB';
-      u.rate = 1.0; u.pitch = 0.95;
-      if (i === parts.length - 1) u.onend = u.onerror = () => { speaking = false; onEnd?.(); resolve(); };
-      synth.speak(u);
-    });
-  });
+  return ready.then(() => new Promise(resolve => {
+    stop();
+    const id = text && CLIPS[String(text).trim()];
+    if (!id) { onEnd?.(); resolve(); return; } // no recording in Hemi's voice: text only
+    const end = () => { if (finish !== end) return; finish = null; speaking = false; player.onended = player.onerror = null; onEnd?.(); resolve(); };
+    finish = end; speaking = true; onStart?.();
+    player.muted = false; player.onended = end; player.onerror = end;
+    player.src = `/hq/voice/${id}.mp3`;
+    player.play().catch(end);
+  }));
 }

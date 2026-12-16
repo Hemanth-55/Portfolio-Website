@@ -2047,19 +2047,28 @@ const TALK = [
 const zoneStep = (zone, k, txt, v, o) => ({ k, txt, enter: () => view(...v, 2.6, o), done: e => (e > 5.2 && zoneHas(zone)) || e > 10 });
 // a tour stop on another floor: switch floor, cut to that guide stop's view
 const floorStep = (place, k, txt) => ({ k, txt, enter: () => { const p = PLACES.find(q => q.k === place); if (!p) return; setFloor(p.f); const [pos, tgt] = camFor(p); cut(pos, tgt); drift = .02 }, done: e => e > 5.2 });
+/* Nolan + Hoyte: the tour cuts on the song's beats. A step ends on the next beat, and the steps with \`at\` wait for the song's big hits
+   (drops at 22.25, 63.05, 103.85, 161.45, 183.05 s), so the camera move and Tamil's line land with the music. Without the song it runs on time as before. */
+const BEAT = { len: .9055, phase: 22.25, drops: [22.25, 63.05, 103.85, 161.45, 183.05, 198.8], held: 0, k: 0, last: -1 };
+function onBeat(t) { const mt = window.TamilHost?.musicTime?.() ?? -1; if (mt < 0) return true;
+  const nx = STEPS[tour.i + 1]; if (nx && nx.at != null && mt < nx.at - .04 && nx.at - mt < 12) return false; // hold for the hit
+  if (nx && nx.at != null && mt >= nx.at - .04) return true;
+  const ph = (((mt - BEAT.phase) / BEAT.len) % 1 + 1) % 1; return ph < .1 || ph > .97 }
+function beatFx(dt) { const mt = window.TamilHost?.musicTime?.() ?? -1; if (mt >= 0) { const d = BEAT.drops.findIndex(x => mt >= x && mt < x + .25); if (d >= 0 && d !== BEAT.last) { BEAT.last = d; BEAT.k = 1 } }
+  if (BEAT.k > 0) { BEAT.k = Math.max(0, BEAT.k - dt * 1.6); if (!RM) renderer.toneMappingExposure += .22 * BEAT.k * BEAT.k } } // a soft flash on each hit
 const STEPS = [
   { k: 'Above New York', txt: 'A drone over Manhattan. Find the tower with a face on it: that is Cric Secrets HQ, in Midtown West.', enter: () => { gather();
     cut(V3(CX + 430, 290, -360), V3(CX, -30, 0), () => { drift = RM ? 0 : .3 }) }, done: e => e > (RM ? 3 : 7.5) },
-  { k: 'Smart glass', txt: 'Every window of the tower is a screen, and together they show one picture: Hemi, the founder.', enter: () => view(CX + 64, -14, 118, CX, -34, 16, 3.4, { lift: 26, swing: 30, lead: .1 }, .13), done: e => e > (RM ? 3 : 8) },
-  { k: 'Into the picture', txt: '', enter: () => { drift = 0; // (Hemi, Dec 16) no narrated transitions: this move plays in silence
+  { k: 'Smart glass', keep: 1, txt: 'Every window of the tower is a screen, and together they show one picture: Hemi, the founder.', enter: () => view(CX + 64, -14, 118, CX, -34, 16, 3.4, { lift: 26, swing: 30, lead: .1 }, .13), done: e => e > (RM ? 3 : 8) },
+  { k: 'Into the picture', keep: 1, txt: '', enter: () => { drift = 0; // (Hemi, Dec 16) no narrated transitions: this move plays in silence
     const z = D / 2 + 2.06, x = CX - 3, y = CITY_Y + TOWER_H - .4 - TOWER_H * .12; flyTo(V3(x, y, z + 26), V3(x, y, z), RM ? .1 : 2.8, { lift: 2, swing: 0 });
     const P = $('#portal'), me = tour; setTimeout(() => { if (tour !== me) return; P.classList.remove('out'); P.classList.add('in') }, RM ? 0 : 2200);
     setTimeout(() => { if (tour !== me) return; fly = null; camera.position.set(9.5, 12.5, 12.5); controls.target.set(0, .8, -1.5); lastPos.copy(camera.position);
       P.classList.add('out'); setTimeout(() => P.classList.remove('in', 'out'), 1600) }, RM ? 300 : 3300) }, done: e => e > (RM ? .8 : 3.6) },
-  { k: 'Inside HQ', txt: 'Floor 60, a Midtown roof. The whole company is heading to the war room for an all-hands.', enter: () => view(9, 14, 13, 0, .8, -1.5, 5.5, { lift: 6, swing: 18, lead: .1 }, .09),
+  { k: 'Inside HQ', at: 22.25, txt: 'Floor 60, a Midtown roof. The whole company is heading to the war room for an all-hands.', enter: () => view(9, 14, 13, 0, .8, -1.5, 5.5, { lift: 6, swing: 18, lead: .1 }, .09),
     done: e => (e > 8 && allArrived()) || (e > 10 && arrivedShare() > .9) || e > 16 },
   ...TALK.slice(0, 1).map((txt, i) => ({ k: 'Tamil · CEO', txt, enter: () => { if (!i) view(7.5, 4.4, -.5, 0, 1.1, -4.3, 3, { lift: 3, swing: -5 }, .035) }, done: e => e > 3.2 + txt.length * .028 })),
-  { k: 'Down the aisles', txt: 'Low through the floor: the Model Lab rows, the department boards overhead, the café by the window.', enter: () => { drift = 0; const me = tour;
+  { k: 'Down the aisles', keep: 1, txt: 'Low through the floor: the Model Lab rows, the department boards overhead, the café by the window.', enter: () => { drift = 0; const me = tour;
     const W = [[-17, 2.3, 9, -2, 1.3, 7, 2.6], [-2, 2.1, 9.5, 14, 1.4, 3, 2.6], [14, 2.6, 4, 27, 1.4, -5, 2.6], [22, 3.4, -2, 8, 2.8, -2, 2.8]];
     W.forEach((w, n) => setTimeout(() => { if (tour === me) flyTo(V3(w[0], w[1], w[2]), V3(w[3], w[4], w[5]), RM ? .1 : w[6], { lift: .4, swing: n % 2 ? 1.5 : -1.5, lead: .15 }) }, RM ? 0 : n * 2700)) },
     done: e => e > (RM ? 2 : 11) },
@@ -2072,14 +2081,14 @@ const STEPS = [
   zoneStep('rest', 'Rest corner', 'Massage chairs in the quiet corner, for a proper reset.', [28.6, 5, -5.4, 34.6, 1, -11], { lift: 2.5, swing: 3 }),
   zoneStep('arcade', 'Arcade', "Benny's Banana Quest and Neon Nova: Starfall '86, two games Hemi built with Claude.", [27.8, 5.6, 4.4, 33.8, 1.2, .5], { lift: 4, swing: -4 }),
   zoneStep('console', 'Game room', 'Football on the console, on vintage brown leather couches.', [31.2, 6.4, 15.4, 28.4, 1, 8.8], { lift: 3.5, swing: 5 }),
-  { k: 'Glass elevator', txt: 'The glass elevator: up out of the office, over the top in a U-shaped glass tunnel, and down to the helipad.', enter: () => { drift = 0; RIDE.on = false; ELEV.ride = true; ELEV.p = 0; ELEV.dir = 1; ELEV.wait = 2.4;
+  { k: 'Glass elevator', keep: 1, at: 83, txt: 'The glass elevator: up out of the office, over the top in a U-shaped glass tunnel, and down to the helipad.', enter: () => { drift = 0; RIDE.on = false; ELEV.ride = true; ELEV.p = 0; ELEV.dir = 1; ELEV.wait = 2.4;
     const c = ELEV.curve.getPointAt(ELEV.u0); flyTo(V3(c.x + Math.sin(.55) * (SMALL ? 15 : 10.5), c.y + (SMALL ? 4.5 : 3), c.z + Math.cos(.55) * (SMALL ? 15 : 10.5)), c.clone(), 2.2, { lift: 4, swing: 5 }); const me = tour;
     setTimeout(() => { if (tour === me) RIDE.on = true }, 2250) }, done: e => e > 2.4 + ELEV.T + 1.6, leave: () => { RIDE.on = false; ELEV.ride = false; ELEV.wait = 5 } },
-  { k: 'News room', txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
+  { k: 'News room', at: 103.85, txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
   { k: 'Helipad', txt: 'The VIP helipad on the west sky terrace.', enter: () => view(-14, 24, 22, -37, 7.6, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
   { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-36, 12, 23, -44.3, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
   { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 24, -D / 2 - 92, CX, ROOF_Y + 5.5, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
-  { k: 'The billboards', txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
+  { k: 'The billboards', keep: 1, txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   floorStep('Gym', 'Gym', 'Floor 59: the gym, with cardio by the window and weights in the middle.'),
   floorStep('Cricket net', 'Cricket net', 'A full-length cricket net with a bowling machine.'),
   floorStep('Pool', 'Pool', 'Floor 58: a 25 m lap pool by the glass, a hot tub and a sauna.'),
@@ -2087,9 +2096,9 @@ const STEPS = [
   floorStep('Basketball', 'Basketball', 'Floor 56: the basketball team and a half court.'),
   floorStep('Football', 'Football', 'Floor 55: the football team and its pitch.'),
   floorStep('US leagues', 'US leagues', 'Floor 54: baseball, American football and hockey models.'),
-  { k: 'Central AI', txt: 'Floor 53: the Central AI room. Restricted: only Hemi goes in.', enter: () => { $('#lockcard').classList.add('on') }, done: e => e > 4.6 },
-  floorStep('Parking', 'Parking', 'P1: parking, with EV charging along the wall.'),
-  { k: "That's the office", txt: 'Drag to look around 360°, pinch or use + and − to zoom, and tap anyone to meet them.', enter: () => { drift = 0; if (FLOOR !== 'office') { setFloor('office'); cut(HOME.pos.clone(), HOME.tgt.clone()) } else flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }) }, done: e => e > 6 },
+  { k: 'Central AI', at: 180.5, txt: 'Floor 53: the Central AI room. Restricted: only Hemi goes in.', enter: () => { $('#lockcard').classList.add('on') }, done: e => e > 4.6 },
+  { ...floorStep('Parking', 'Parking', 'P1: parking, with EV charging along the wall.'), at: 183.05 },
+  { k: "That's the office", at: 198.8, txt: 'Drag to look around 360°, pinch or use + and − to zoom, and tap anyone to meet them.', enter: () => { drift = 0; if (FLOOR !== 'office') { setFloor('office'); cut(HOME.pos.clone(), HOME.tgt.clone()) } else flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }) }, done: e => e > 6 },
 ];
 let tour = null;
 const cap = $('#cap'), capr = $('#capr');
@@ -2117,6 +2126,7 @@ function nextStep() {
 function startTour() {
   setFloor('office');
   close(); $('#panel').classList.remove('open'); $('#dir').classList.add('min'); $('#dir h2').setAttribute('aria-expanded', 'false'); $('#hint').style.opacity = 0;
+  window.TamilHost?.music?.(true); // Hemi's tour song (x7beatz 'Movie BGM'), beat map in /hq/audio/tour-bgm.json
   tour = { i: -1 }; document.body.classList.add('cine'); $('#tour').textContent = 'Stop tour'; $('#tour').setAttribute('aria-pressed', 'true'); nextStep();
 }
 const IGH = { el: $('#ighud'), html: '' };
@@ -2133,7 +2143,7 @@ function igStep() { const i = tour ? tour.i : -1, k = i >= 0 ? STEPS[i].k : '', 
   if (on && a) { const t = `${a.handle} · followers: ${a.followers == null ? 'not connected yet' : Number(a.followers).toLocaleString('en-US')}`; if (L.dataset.t !== t) { L.dataset.t = t; L.innerHTML = '<i></i><span></span>'; L.lastChild.textContent = t } }
   L.classList.toggle('on', on && !!a) }
 function stopTour() {
-  if (!tour) return; STEPS[tour.i]?.leave?.(); window.TamilHost?.stop?.(); delete cap.dataset.story; $('#lockcard').classList.remove('on'); $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
+  if (!tour) return; STEPS[tour.i]?.leave?.(); window.TamilHost?.stop?.(); window.TamilHost?.music?.(false); delete cap.dataset.story; $('#lockcard').classList.remove('on'); $('#portal').classList.remove('in', 'out'); const dt = $('#dtour'); if (dt) { dt.textContent = 'Tour'; dt.setAttribute('aria-pressed', 'false') } tour = null; document.body.classList.remove('cine'); $('#speed').style.opacity = 0; cap.classList.remove('on'); $('#tour').textContent = 'Tour'; $('#tour').setAttribute('aria-pressed', 'false');
   if (meeting) disperse(WALK); schedT = clock.elapsedTime;
 }
 $('#tour').onclick = () => tour ? stopTour() : startTour();
@@ -2311,7 +2321,11 @@ function loop() {
   gable(ROOF.x); elevStep(dt);
   billboard(t, SKY.night.value); extras(t, dt, SKY.night.value);
   precip(dt, t);
-  if (tour && STEPS[tour.i].done(t - tour.t0) && (!tour.talking || t - tour.t0 > 16)) nextStep();
+  if (tour) { const S = STEPS[tour.i], e = t - tour.t0, song = (window.TamilHost?.musicTime?.() ?? -1) >= 0;
+    // with the song on, a room moves on once its line is done, so the tour stays ahead of the music and waits for each hit
+    const ready = S.done(e) || (song && !S.keep && !tour.talking && e > 2.6);
+    if (ready && (!tour.talking || e > 16) && onBeat(t)) nextStep() }
+  beatFx(dt);
   schedule(t);
   ROSTER.forEach(r => {
     if (r.state === 'walk') { step(r, dt); return }
