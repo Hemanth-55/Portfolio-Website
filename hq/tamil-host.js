@@ -1,6 +1,6 @@
 // Tamil, host of Cric Secrets HQ: a Jarvis-style assistant visitors can talk to.
 // Drop-in: <script type="module" src="./tamil-host.js"></script>
-// - Chat by text or voice (browser speech recognition). Tamil speaks only in Hemi's recorded voice; other answers show as text.
+// - Chat by text or voice (browser speech recognition), answers out loud only in Hemi's recorded voice (text only when a line has no recording).
 // - Between conversations Tamil keeps the floor moving: motivation and roadmap reminders during work hours (New York time).
 // - Tells Hemi when someone enters (city level, through /api/tamil).
 // For the 3D office: listen to `tamil:state` on window ({ state: 'idle'|'listening'|'thinking'|'speaking'|'caption', level })
@@ -8,7 +8,7 @@
 
 const API = '/api/tamil';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const synth = null; // no device voice: only Hemi's recordings
+const synth = window.speechSynthesis; // only to silence any device voice still talking; Tamil never uses it
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const MOTIVATE = [
@@ -35,9 +35,8 @@ function emit(state, extra = {}) { window.dispatchEvent(new CustomEvent('tamil:s
 
 // ---------- voice out ----------
 
-
-// Tamil's set lines are recorded in Hemi's own voice (cloned with his approval; files in /hq/voice/).
-// Live chat answers with no recording show as text only (no device voice, Hemi's rule).
+// A live answer with no recording shows as text only: Tamil never speaks in any other voice.
+// Live chat answers use the visitor's device voice.
 let CLIPS = {}; // text -> clip id, from /hq/voice/clips.json (every line Tamil says, in Hemi's voice)
 fetch('/hq/voice/clips.json').then(r => r.ok ? r.json() : {}).then(m => { CLIPS = m || {}; }).catch(() => {});
 // One audio element, reused for every clip. iPhone and Android only let a page play sound after a tap,
@@ -112,9 +111,19 @@ async function narrate(idOrText) {
   return playClip(id);
 }
 
-// Only Hemi's recorded voice is Tamil's voice (Hemi, Dec 16). A line without a recording shows as text, unspoken.
+// Tamil only ever speaks in Hemi's own voice (Hemi, Dec 15: "Only my voice should be heard as Tamil's voice").
+// A line with a recorded clip plays it; a live answer that starts with a recorded line (news, Wikipedia) plays that
+// opening; anything else shows as text only. The device's built-in speech voices are never used.
+function clipFor(text) {
+  if (!text) return null;
+  if (CLIPS[text]) return CLIPS[text];
+  let best = null;
+  for (const k in CLIPS) if (k.length > 20 && text.startsWith(k) && (!best || k.length > best.length)) best = k;
+  return best ? CLIPS[best] : null;
+}
 async function speak(text) {
-  if (voiceOn && text && CLIPS[text]) await playClip(CLIPS[text]);
+  const id = voiceOn && clipFor(text);
+  if (id) await playClip(id);
 }
 
 // ---------- UI (shadow DOM, so office styles and ours never collide) ----------

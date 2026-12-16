@@ -67,7 +67,7 @@ async function wiki(text) {
       const j = await r.json();
       const ex = String(j.extract || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
       const two = (ex.match(/^.{30,320}?[a-z0-9)\]][.!?](?=\s|$)(?:.{0,200}?[a-z0-9)\]][.!?](?=\s|$))?/) || [''])[0].trim();
-      if (two && j.type !== 'disambiguation') say = `${two} That's from Wikipedia's article on ${j.title}.`;
+      if (two && j.type !== 'disambiguation') say = `Here's what Wikipedia says. ${two}`;
     }
   } catch { /* fall back to the knowledge file */ }
   if (wikiCache.size > 300) wikiCache.clear();
