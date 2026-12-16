@@ -140,7 +140,11 @@ for a in agents:
     role = a['role'].replace(' & ', ' and ')
     who = 'Rani Mangammal' if a['name'] == 'Rani Mangammal' else a['name'].split()[0]
     low = job[0].lower() + job[1:]
-    if TITLE.search(role):
+    if '·' in a['name']:  # Tamil's own helper agents, e.g. "Tamil · Job Hunter"
+        nm = a['name'].split('·', 1)[1].strip()
+        keys = sorted({nm.lower(), f"{nm.lower()} agent"})
+        lead, who = f"Our {nm} agent works in the news room on the roof terrace.", 'It'
+    elif TITLE.search(role):
         lead = f"{a['name']} is our {role}."
     elif role in ('Proof Lab', 'Red Team', 'Security'):
         lead = f"{a['name']} runs our {role}."
