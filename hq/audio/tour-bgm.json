@@ -1,0 +1,23 @@
+{
+ "file": "/hq/audio/tour-bgm.mp3",
+ "about": "Tour song bed (Hemi's pick, x7beatz 'Movie BGM'). Times in seconds from the song's start. Measured from the audio: drops are where the full beat hits; calm parts are where a voice line sits best.",
+ "duration": 208.6,
+ "bpm": 66.26,
+ "beat": 0.9055,
+ "beat_phase": 22.25,
+ "drops": [22.25, 63.05, 103.85, 161.45, 183.05],
+ "sections": [
+  { "from": 0,      "to": 22.25,  "mood": "build",  "use": "drone over New York, the smart glass, the dive into the picture: land the dive on the drop at 22.25" },
+  { "from": 22.25,  "to": 43.5,   "mood": "high",   "use": "inside HQ, the all-hands, down the aisles" },
+  { "from": 43.5,   "to": 63.05,  "mood": "calm",   "use": "rooms with longer lines: Instagram, after the meeting, leadership suites" },
+  { "from": 63.05,  "to": 83.0,   "mood": "high",   "use": "fast moves: Model Lab, cubicles, café, rest corner, arcade, game room" },
+  { "from": 83.0,   "to": 103.85, "mood": "calm",   "use": "glass elevator ride up to the roof" },
+  { "from": 103.85, "to": 142.0,  "mood": "high",   "use": "roof: news room, helipad, lounge, the name sign, the billboards" },
+  { "from": 142.0,  "to": 161.45, "mood": "calm",   "use": "gym, cricket net, pool" },
+  { "from": 161.45, "to": 180.5,  "mood": "high",   "use": "the department floors: stadium, basketball, football, US leagues" },
+  { "from": 180.5,  "to": 183.05, "mood": "break",  "use": "the Central AI lock card: the music drops away, then hits" },
+  { "from": 183.05, "to": 193.5,  "mood": "high",   "use": "parking, the way back home" },
+  { "from": 193.5,  "to": 198.8,  "mood": "silence","use": "hold on the full office" },
+  { "from": 198.8,  "to": 208.6,  "mood": "end hit","use": "That's the office: final line and fade" }
+ ]
+}
