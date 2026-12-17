@@ -11,7 +11,7 @@
 <meta property="og:description" content="A cricket decision-intelligence company run by AI agents. Work in progress, built in the open.">
 <meta property="og:image" content="https://hemi5.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Pinyon+Script&display=swap">
 <style>
 :root{--night:#12060F;--plum:#24091E;--panel:rgba(30,10,26,.82);--line:rgba(255,200,190,.12);--ink:#FFF3EA;--mute:#C99AA6;--magenta:#FF3D7F;--gold:#FFC857;--teal:#2EC4B6;--coral:#FF7A5C;
   --sunset:linear-gradient(100deg,#FF3D7F,#FF7A5C 45%,#FFC857);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Manrope",system-ui,sans-serif;--eo:cubic-bezier(.16,1,.3,1)}
@@ -467,7 +467,7 @@ function billboard(t, n) {
   const cyc = Math.max(0, t - BILL.off) / BILL.T, i = Math.floor(cyc) % BILLS.length, f = (cyc % 1) * BILL.T, k = RM ? 0 : Math.max(0, (f - (BILL.T - BILL.F)) / BILL.F);
   const key = i + ':' + (k ? Math.round(k * 20) : 0);
   if (key !== BILL.last) { BILL.last = key; BILL.i = i; BILL.k = k; const { x, c } = BILL.tex.userData; drawBill(x, c.width, c.height); BILL.tex.needsUpdate = true }
-  BILL.face.color.setScalar(.62 + .55 * n); GLASS.mat.forEach(m => m.color.setScalar(.8 + .25 * n)); if (CITYFX.brands) CITYFX.brands.color.setScalar(.62 + .45 * n); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
+  BILL.face.color.setScalar(.62 + .55 * n); TICK.mat.forEach(m => m.color.setScalar(.78 + .3 * n)); GLASS.mat.forEach(m => m.color.setScalar(.8 + .25 * n)); if (CITYFX.brands) CITYFX.brands.color.setScalar(.62 + .45 * n); BILL.lamp.color.setRGB(.35 + .65 * n, .31 + .58 * n, .28 + .4 * n);
   if (SIGN.face) { SIGN.face.color.setRGB(.86 + .3 * n, .7 + .38 * n, .46 + .48 * n); SIGN.face2.color.copy(SIGN.face.color); SIGN.bulbs.color.setRGB(.3 + .7 * n, .26 + .64 * n, .2 + .46 * n);
     // the name faces the city: it fades out when you're close to the office, so it never blocks your view of the floor (Hemi, Dec 15)
     [[SIGN.group, SIGN.face, SIGN.halo], [SIGN.group2, SIGN.face2, SIGN.halo2]].forEach(([g, f, h]) => { const d = camera.position.distanceTo(g.position), k = THREE.MathUtils.smoothstep(d, 58, 85);
@@ -761,33 +761,36 @@ function drawMark(x, cx, cy, r, col, accent) {
 const fitText = (x, txt, px, maxW, family) => { let s = px; x.font = `400 ${s}px ${family}`; while (x.measureText(txt).width > maxW && s > 20) { s -= 4; x.font = `400 ${s}px ${family}` } return s };
 BILL.tex = staticTex(1536, 470, (x, w, h) => drawBill(x, w, h)); BILL.face.map = BILL.tex; BILL.face.needsUpdate = true;
 
-/* ---------- our name on the roof (Sembiyan): channel letters on a steel scaffold at the north edge, brass by day, lit after dark ---------- */
-const SIGN = {};
-(function buildRoofSign() {
-  const SW = 52, SH = SW * 360 / 2048, base = 1.6; // ~52 m wide: readable across Midtown
-  const g = new THREE.Group(); g.position.set(CX, ROOF_Y + .3, -D / 2 - 1); g.rotation.y = Math.PI; scene.add(g); SIGN.group = g; // faces north, out to the city (Hemi, Dec 15)
-  // (Dec 15) no iron: the letters stand on clear glass fins and a slim brass sill
-  const parts = [add(box(SW + 1.4, .08, 1.3, M.brass), 0, base - .35, .15, g)];
-  for (let x = -SW / 2; x <= SW / 2 + .01; x += 6.5) parts.push(add(box(.05, SH + base + .2, .9, CLEAR), x, (SH + base + .2) / 2 - .35, -.5, g));
-  parts.forEach(o => { o.castShadow = false });
-  const letters = (glow) => staticTex(2048, 360, (x, w, h) => {
-    if (glow) { x.shadowColor = '#FFB25A'; x.shadowBlur = 46 }
-    drawMark(x, 180, h / 2, 128, glow ? '#FFB25A' : '#FFD27A', glow ? '#FF7A5C' : '#FF8A66');
-    x.fillStyle = glow ? '#FFB25A' : '#FFF4E2'; if ('letterSpacing' in x) x.letterSpacing = '22px';
-    fitText(x, 'CRIC SECRETS', 250, w - 420, DISP); x.textBaseline = 'middle'; x.fillText('CRIC SECRETS', 370, h / 2 + 8);
-    if (glow) { x.shadowBlur = 90; x.globalAlpha = .5; x.fillText('CRIC SECRETS', 370, h / 2 + 8) }
+/* ---------- our name, running across Hemi's photo (Hemi, Dec 16): the roof signs came down, and CRIC SECRETS now runs as an LED band
+   over the photo on the smart glass, one continuous ticker wrapped round all four faces of the tower ---------- */
+const SIGN = {}; // the roof signs are gone; billboard() skips them
+const TICK = { mat: [], P: 64, speed: 5, s: 0 };
+(function buildTicker() {
+  const H = 7.5, f = .3, OFF = 3.25, y = CITY_Y + TOWER_H - f * TOWER_H; // across the chest of the photo, under the face
+  const tex = staticTex(2048, 256, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(10,7,12,.86)'; x.fillRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#C9A24A'); g.addColorStop(.5, '#F6E3A1'); g.addColorStop(1, '#C9A24A');
+    x.fillStyle = g; x.fillRect(0, 6, w, 3); x.fillRect(0, h - 9, w, 3); // brass hairlines top and bottom
+    drawMark(x, 150, h / 2, 74, '#FFC857', '#FF7A5C');
+    x.fillStyle = '#FFF3EA'; if ('letterSpacing' in x) x.letterSpacing = '14px'; x.textBaseline = 'middle';
+    fitText(x, 'CRIC SECRETS', 150, 900, DISP); x.fillText('CRIC SECRETS', 262, h / 2 + 6);
+    if ('letterSpacing' in x) x.letterSpacing = '6px';
+    x.fillStyle = '#FFC857'; x.font = `500 48px ${MONO}`; x.fillText('EVERY BALL IS A DECISION', 1190, h / 2 + 2);
+    x.fillStyle = '#FF7A5C'; x.beginPath(); x.arc(1150, h / 2, 7, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(2010, h / 2, 7, 0, Math.PI * 2); x.fill();
+    if ('letterSpacing' in x) x.letterSpacing = '0px';
   });
-  SIGN.face = new THREE.MeshBasicMaterial({ map: letters(false), transparent: true, toneMapped: false, depthWrite: false });
-  SIGN.halo = new THREE.MeshBasicMaterial({ map: letters(true), transparent: true, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
-  add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), SIGN.halo), 0, base + SH / 2, -.08, g);
-  add(new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), SIGN.face), 0, base + SH / 2, 0, g);
-  // a row of small work lights along the catwalk
-  SIGN.bulbs = new THREE.MeshBasicMaterial({ color: '#4A4038', toneMapped: false });
-  for (let x = -SW / 2 + 1.5; x < SW / 2; x += 3) add(new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), SIGN.bulbs), x, base - .22, .7, g);
-  // the same sign on the south edge, so the name faces downtown too
-  const g2 = g.clone(true); g2.position.set(CX, ROOF_Y + .3, D / 2 + 1); g2.rotation.set(0, 0, 0); scene.add(g2);
-  SIGN.face2 = SIGN.face.clone(); SIGN.halo2 = SIGN.halo.clone(); g2.traverse(o => { if (o.material === SIGN.face) o.material = SIGN.face2; else if (o.material === SIGN.halo) o.material = SIGN.halo2 }); SIGN.group2 = g2; // rotation: set all three, since cloning a half-turn leaves it as (π, 0, π)
+  tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  // round the outside, each face's right edge meets the next face's left edge: south, east, north, west
+  const WW = FW + 2 * OFF, WS = D + 2 * OFF;
+  [[WW, CX, D / 2 + OFF, 0], [WS, CX + FW / 2 + OFF, 0, Math.PI / 2], [WW, CX, -D / 2 - OFF, Math.PI], [WS, CX - FW / 2 - OFF, 0, -Math.PI / 2]].reduce((s0, [w, px, pz, ry]) => {
+    const t = tex.clone(); t.repeat.set(w / TICK.P, 1); t.userData = { base: s0 / TICK.P }; t.offset.x = t.userData.base;
+    const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }); TICK.mat.push(m);
+    const pl = add(new THREE.Mesh(new THREE.PlaneGeometry(w, H), m), px, y, pz); pl.rotation.y = ry; pl.renderOrder = 2; pl.castShadow = pl.receiveShadow = false;
+    return s0 + w }, 0);
+  TICK.tex = tex;
 })();
+// keep the clones in step with the redraw once the fonts arrive
+function tickerFrame(dt) { TICK.s += TICK.speed * dt / TICK.P; const re = TICK.v !== TICK.tex.version; TICK.v = TICK.tex.version; TICK.mat.forEach(m => { m.map.offset.x = m.map.userData.base + TICK.s; if (re) m.map.needsUpdate = true }) }
 
 // Tamil's crown: a steel mast at the south-east corner carrying a lit "T" emblem in a ring, and TAMIL.AI under it.
 // The T is our own mark: a blade-shaped bar with swept tips over a stem that tapers to a point, like a cricket stump driven into the pitch.
@@ -1324,6 +1327,87 @@ const CARS = [];
   waySign(y + 4.2, -12, -6, Math.PI / 2, [['Gym · Washrooms', '↑ 59'], ['Office', '↑ 60'], ['Helipad', '↑ Roof']], 'park');
 })();
 
+/* ---------- Hemi's jet: a 19 m long-range business jet (rear engines, T-tail), gloss black with brass details and "Hemi" in gold script ---------- */
+const JET = { nav: [] };
+function jetScript(w, h, txt, px) { // gold copperplate on a clear ground
+  return staticTex(w, h, (x, W, H) => { x.clearRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${px}px "Pinyon Script","Great Vibes",cursive`;
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = px * .06; x.shadowOffsetY = px * .03;
+    const g = x.createLinearGradient(0, H * .2, 0, H * .85); g.addColorStop(0, '#FFF0C2'); g.addColorStop(.45, '#E3BE68'); g.addColorStop(.55, '#B88A34'); g.addColorStop(1, '#F2D589');
+    x.fillStyle = g; x.fillText(txt, W / 2, H * .55); x.shadowColor = 'transparent'; x.lineWidth = Math.max(1, px * .012); x.strokeStyle = 'rgba(255,246,214,.55)'; x.strokeText(txt, W / 2, H * .55) }) }
+// what the gloss black reflects: a small cube of the night around it, dark sky above, a band of warm city lights at the horizon, the deck below.
+// Phong takes a cube map straight (no PMREM pass), so it works on every phone and stays cheap.
+function jetEnv() { if (JET.env) return JET.env; const S = 256, rnd2 = (i => () => (i = (i * 16807) % 2147483647) / 2147483647)(7);
+  const side = () => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, '#1B1A2C'); g.addColorStop(.42, '#4A3048'); g.addColorStop(.52, '#B07A58'); g.addColorStop(.6, '#2A1E24'); g.addColorStop(1, '#0C0B10'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < 160; i++) { const px = rnd2() * S, py = S * (.47 + rnd2() * .12); x.fillStyle = rnd2() > .3 ? 'rgba(255,214,150,.9)' : 'rgba(190,220,255,.8)'; x.fillRect(px, py, 1 + rnd2() * 2, 1 + rnd2() * 2) }
+    x.fillStyle = 'rgba(255,236,210,.85)'; x.fillRect(S * .3, S * .08, S * .4, S * .05); return c }; // a soft strip light up high, for the long highlight along the fuselage
+  const flat = (a, b) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * .7); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, S, S); return c };
+  const t = new THREE.CubeTexture([side(), side(), flat('#3A3046', '#1B1A2C'), flat('#15131A', '#0C0B10'), side(), side()]); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  return JET.env = t }
+function buildJet(h) {
+  const L = 19, R = .86, AX = 1.95; // length, fuselage radius, height of the fuselage axis above the pad
+  const env = jetEnv(), paint = new THREE.MeshPhongMaterial({ color: '#0C0D12', specular: '#8A8A96', shininess: 110, envMap: env, combine: THREE.MixOperation, reflectivity: .3 });
+  const brass = FM.gold, dark = mat('#06070A', { roughness: .3, metalness: .2 });
+  // fuselage: a lathe, evenly spaced along its length so the livery maps straight; nose at +x
+  const rr = u => { const yy = u * L - L / 2; if (yy < -4.6) { const k = (yy + L / 2) / (L / 2 - 4.6); return .2 + (R - .2) * Math.sin(k * Math.PI / 2) ** .8 } if (yy > 5.6) { const k = (L / 2 - yy) / (L / 2 - 5.6); return R * Math.sqrt(Math.max(0, k * (2 - k))) } return R };
+  const prof = []; for (let i = 0; i <= 96; i++) { const u = i / 96; prof.push(new THREE.Vector2(rr(u) * (1 + .0 * u), u * L - L / 2)) }
+  const fg = new THREE.LatheGeometry(prof, 48, Math.PI / 2); fg.rotateZ(-Math.PI / 2);
+  // livery: windows and a brass pinstripe on both sides (u runs round the fuselage, v along it, tail to nose)
+  const liv = staticTex(1024, 2048, (x, W, H) => { x.fillStyle = '#0B0C10'; x.fillRect(0, 0, W, H);
+    const v = X => H - (X + L / 2) / L * H, su = W / (Math.PI * 2 * R); // canvas y for a length position; px per metre round the fuselage
+    [[.75, -1], [.25, 1]].forEach(([uc, up]) => { const cu = uc * W, upx = d => cu + up * d * su; // up: which way is "up" in the canvas on this side
+      const gl = x.createLinearGradient(0, v(8), 0, v(-8)); gl.addColorStop(0, 'rgba(201,162,74,0)'); gl.addColorStop(.12, '#E3BE68'); gl.addColorStop(.88, '#C9A24A'); gl.addColorStop(1, 'rgba(201,162,74,0)');
+      x.fillStyle = gl; x.fillRect(Math.min(upx(-.34), upx(-.31)), v(8.2), Math.abs(upx(-.31) - upx(-.34)), v(-8) - v(8.2)); // pinstripe below the windows
+      for (let X = -3.7; X <= 3.2; X += .62) { const wy = v(X), hh = .27 * H / L, ww = .34 * su; // oval windows
+        x.fillStyle = '#9AA6B2'; x.beginPath(); x.ellipse(upx(.16), wy, ww / 2 + 3, hh / 2 + 3, 0, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#E2BF86'; x.beginPath(); x.ellipse(upx(.16), wy, ww / 2, hh / 2, 0, 0, Math.PI * 2); x.fill() } }) }); // warm cabin light in the windows
+  liv.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const body = paint.clone(); body.map = liv; body.color.set('#FFFFFF'); body.emissive.set('#FFFFFF'); body.emissiveMap = liv; body.emissiveIntensity = .5;
+  add(new THREE.Mesh(fg, body), 0, AX, 0, h);
+  // the windscreen: dark glass panes wrapped over the nose
+  const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, -Math.PI * .32, Math.PI * .64, Math.PI * .22, Math.PI * .2), mat('#0E1620', { roughness: .05, metalness: .9 }));
+  ws.rotation.z = -Math.PI / 2; ws.scale.set(.83, 1.95, .83); add(ws, 6.55, AX - .02, 0, h);
+  // wings: swept, slight dihedral, winglets with brass tips
+  [1, -1].forEach(sd => {
+    const sh = new THREE.Shape(); sh.moveTo(1.6, 0); sh.lineTo(-2.7, 8.5 * sd); sh.lineTo(-3.75, 8.5 * sd); sh.lineTo(-2.9, 0); sh.closePath();
+    const wg = new THREE.ExtrudeGeometry(sh, { depth: .2, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 1 }); wg.rotateX(Math.PI / 2);
+    const w = add(new THREE.Mesh(wg, paint), 0, AX - .45, 0, h); w.rotation.x = -sd * .06;
+    const wl = new THREE.Shape(); wl.moveTo(0, 0); wl.lineTo(-.9, 1.35); wl.lineTo(-1.35, 1.35); wl.lineTo(-1.05, 0); wl.closePath();
+    const wlg = new THREE.ExtrudeGeometry(wl, { depth: .07, bevelEnabled: false }); wlg.translate(0, 0, -.035);
+    add(new THREE.Mesh(wlg, paint), -2.72, AX - .45 + 8.5 * .06, 8.47 * sd, h);
+    add(box(.45, .05, .1, brass), -3.95, AX - .45 + 8.5 * .06 + 1.36, 8.47 * sd, h);
+    const nav = new THREE.MeshBasicMaterial({ color: sd > 0 ? '#3DFF7A' : '#FF3B3B', toneMapped: false }); JET.nav.push(nav);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), nav), -2.55, AX - .4 + 8.5 * .06, 8.55 * sd, h) });
+  // rear engines on short pylons, brass intake lips
+  [1, -1].forEach(sd => { const ex = -5.6, ey = AX + .42, ez = 1.55 * sd;
+    const n = add(new THREE.Mesh(new THREE.CylinderGeometry(.46, .4, 3, 28), paint), ex, ey, ez, h); n.rotation.z = Math.PI / 2;
+    const lip = add(new THREE.Mesh(new THREE.TorusGeometry(.43, .05, 10, 32), brass), ex + 1.5, ey, ez, h); lip.rotation.y = Math.PI / 2;
+    add(new THREE.Mesh(new THREE.CircleGeometry(.4, 24), dark), ex + 1.47, ey, ez, h).rotation.y = Math.PI / 2;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .2, 20), dark), ex - 1.55, ey, ez, h).rotation.z = Math.PI / 2;
+    add(box(1.4, .14, .7, paint), ex + .1, ey - .05, ez - .55 * sd, h) });
+  // T-tail
+  const fin = new THREE.Shape(); fin.moveTo(-5.4, 0); fin.lineTo(-7.9, 3.1); fin.lineTo(-9.35, 3.1); fin.lineTo(-8.9, 0); fin.closePath();
+  const fing = new THREE.ExtrudeGeometry(fin, { depth: .18, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); fing.translate(0, 0, -.09);
+  add(new THREE.Mesh(fing, paint), 0, AX + .55, 0, h);
+  [1, -1].forEach(sd => { const st = new THREE.Shape(); st.moveTo(-7.75, 0); st.lineTo(-8.9, 3.3 * sd); st.lineTo(-9.55, 3.3 * sd); st.lineTo(-9.3, 0); st.closePath();
+    const sg = new THREE.ExtrudeGeometry(st, { depth: .12, bevelEnabled: false }); sg.rotateX(Math.PI / 2); add(new THREE.Mesh(sg, paint), 0, AX + .55 + 3.2, 0, h) });
+  JET.strobe = new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false }); add(new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), JET.strobe), -9.5, AX + 3.75, 0, h);
+  add(box(1.5, .05, .05, brass), -8.55, AX + 3.66, 0, h); // a brass cap on the fin
+  // "Hemi" in gold: big on both sides of the fin, and forward of the cabin windows
+  const finTex = jetScript(1024, 512, 'Hemi', 360), sideTex = jetScript(1024, 256, 'Hemi', 210);
+  [1, -1].forEach(sd => {
+    const d = add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), new THREE.MeshPhongMaterial({ map: finTex, emissiveMap: finTex, emissive: '#FFFFFF', emissiveIntensity: .5, specular: '#FFE2A0', shininess: 80, envMap: env, combine: THREE.MixOperation, reflectivity: .12, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })), -7.95, AX + .55 + 1.45, sd * .14, h);
+    d.rotation.y = sd > 0 ? 0 : Math.PI; d.renderOrder = 3;
+    const fs = add(new THREE.Mesh(new THREE.PlaneGeometry(2.1, .52), new THREE.MeshPhongMaterial({ map: sideTex, emissiveMap: sideTex, emissive: '#FFFFFF', emissiveIntensity: .5, specular: '#FFE2A0', shininess: 80, envMap: env, combine: THREE.MixOperation, reflectivity: .12, transparent: true, depthWrite: false })), 4.7, AX + .14, sd * (R + .02), h);
+    fs.rotation.y = sd > 0 ? 0 : Math.PI; fs.renderOrder = 3 });
+  // landing gear: nose gear and two mains, chrome struts, black tyres
+  const tyre = mat('#111214', { roughness: .9 }), chrome = FM.chrome || M.steel;
+  const leg = (x, z, n) => { add(cyl(.07, .07, AX - .85, chrome, 8), x, (AX - .85) / 2 + .35, z, h); for (let i = 0; i < n; i++) { const wz = z + (n > 1 ? (i - .5) * .42 : 0), wh = add(new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .22, 20), tyre), x, .34, wz, h); wh.rotation.x = Math.PI / 2;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .24, 14), chrome), x, .34, wz, h).rotation.x = Math.PI / 2 } };
+  leg(6.4, 0, 2); leg(-1.6, 1.45, 2); leg(-1.6, -1.45, 2);
+  noShadow(h); h.traverse(o => { if (o.isMesh) o.castShadow = true });
+}
+
 /* ---------- roof: the sky terrace, a VIP helipad and a separate smoking lounge ---------- */
 const HELI = {};
 (function buildTerrace() {
@@ -1342,17 +1426,8 @@ const HELI = {};
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; add(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), HELI.edge), -37 + Math.cos(a) * 9.6, y + .38, -4 + Math.sin(a) * 9.6, g) }
   // a windsock
   add(cyl(.05, .05, 4, M.steel, 6), -47.5, y + 2, -13, g); HELI.sock = new THREE.Group(); HELI.sock.rotation.order = 'YXZ'; HELI.sock.position.set(-47.5, y + 3.95, -13); g.add(HELI.sock); { const c = add(new THREE.Mesh(new THREE.ConeGeometry(.35, 1.8, 12, 1, true), mat('#FF6A1A', { side: THREE.DoubleSide })), 0, 0, .9, HELI.sock); c.rotation.x = Math.PI / 2 } // mouth at the mast, tip downwind
-  // the VIP helicopter: parked, with a start-up and coast-down cycle (Raman's rotor model)
-  { const h = grp(-37, -4, -.6, g); h.position.y = y + .3; const body = mat('#14161C', { roughness: .25, metalness: .7 }), trim = FM.gold;
-    const cab = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), body), 0, 1.5, 0, h); cab.scale.set(1.3, 1.1, 2.2);
-    const win = add(new THREE.Mesh(new THREE.SphereGeometry(1.01, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2.4), mat('#5A7A96', { roughness: .05, metalness: .9 })), 0, 1.55, -.5, h); win.scale.set(1.28, 1.05, 1.9); win.rotation.x = -.9;
-    add(cyl(.32, .16, 5, body, 12), 0, 1.75, 3.8, h).rotation.x = Math.PI / 2; add(box(.08, 1.2, .8, body), 0, 2.2, 6.1, h);
-    [-.9, .9].forEach(s => { add(cyl(.06, .06, 4, trim, 8), s, .12, 0, h).rotation.x = Math.PI / 2; [-1, 1].forEach(t => add(cyl(.04, .04, .7, M.steel, 6), s * .8, .45, t, h).rotation.z = -s * .3) });
-    add(cyl(.12, .12, .5, M.steel, 8), 0, 2.85, 0, h); HELI.blade = mat('#B8BEC6', { roughness: .4, metalness: .2, transparent: true }); HELI.rotor = grp(0, 0, 0, h); HELI.rotor.position.y = 3.1; for (let i = 0; i < 4; i++) { const arm = new THREE.Group(); arm.rotation.y = i * Math.PI / 2; HELI.rotor.add(arm); add(box(.3, .04, 5.4, HELI.blade), 0, 0, 2.7, arm) }
-    HELI.disc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(5.4, 48), HELI.disc), 0, 3.1, 0, h).rotation.x = -Math.PI / 2;
-    HELI.bladeT = mat('#B8BEC6', { roughness: .4, transparent: true }); HELI.tail = grp(0, 6.2, 0, h); HELI.tail.position.set(.18, 2.3, 6.2); for (let i = 0; i < 2; i++) { const b = add(box(.04, 1.2, .12, HELI.bladeT), 0, 0, 0, HELI.tail); b.rotation.x = i * Math.PI / 2 }
-    HELI.tdisc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(.6, 24), HELI.tdisc), .2, 2.3, 6.2, h).rotation.y = Math.PI / 2;
-    noShadow(h) }
+  // Hemi's jet (Hemi, Dec 16): a long-range business jet in gloss black, parked across the pad, nose to the river, his name in gold
+  { const h = grp(-37, -4, -Math.PI * .75, g); h.position.y = y + .3; JET.g = h; buildJet(h) }
   // the smoking lounge: its own glass room, extractor hood, leather and low light, away from the office air
   { const sx = -44.3, sz = 9.5, w = 9, d = 7, h = 3.4, L = new THREE.Group(); scene.add(L);
     [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, Math.PI / 2], [w / 2, 0, d, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, h), FM.glass), sx + x, y + h / 2, sz + z, L); p.rotation.y = r });
@@ -1425,6 +1500,8 @@ function rideCam(dt) { const c = ELEV.pos, k = 1 - Math.exp(-dt * 2.6), a = .55 
 /* ================= the tower grows: 58 pool and spa · 57 Stadium & Fan Lab · 56 basketball · 55 football · 54 US leagues =================
    Same vibe as the roof (Sembiyan): warm walnut, brass, glass to the skyline, low amber light. One pair of shared lights moves to whichever floor you visit. */
 const MOREX = []; // per-frame updates of the new floors
+MOREX.push((t, dt) => tickerFrame(dt)); // CRIC SECRETS runs round the tower
+MOREX.push(t => { if (JET.strobe) JET.strobe.color.setScalar(Math.sin(t * 2.6) > .96 ? 1 : .08) }); // the jet's tail strobe
 LIGHTS.flA = new THREE.PointLight('#FFE2C0', 0, 70, 1.5); LIGHTS.flB = new THREE.PointLight('#CFE2FF', 0, 60, 1.6); LIGHTS.flAmb = new THREE.HemisphereLight('#FFE9D2', '#3A2A26', 0); scene.add(LIGHTS.flA, LIGHTS.flB, LIGHTS.flAmb);
 const FMX = { deck: mat('#6B4428', { roughness: .55 }), teak: mat('#8A5A34', { roughness: .6 }), towel: mat('#F4EFE6', { roughness: .9 }), cushion: mat('#E9E1D4', { roughness: .85 }),
   court: mat('#C98B52', { roughness: .5 }), ice: mat('#EAF3F8', { roughness: .15 }), dirt: mat('#A8693E', { roughness: 1 }), grass: mat('#2F7A3A', { roughness: 1 }), seatR: mat('#8A1C2B', { roughness: .6, side: THREE.DoubleSide }), seatB: mat('#1F3B6A', { roughness: .6, side: THREE.DoubleSide }), steel: M.steel };
@@ -2085,9 +2162,9 @@ const STEPS = [
     const c = ELEV.curve.getPointAt(ELEV.u0); flyTo(V3(c.x + Math.sin(.55) * (SMALL ? 15 : 10.5), c.y + (SMALL ? 4.5 : 3), c.z + Math.cos(.55) * (SMALL ? 15 : 10.5)), c.clone(), 2.2, { lift: 4, swing: 5 }); const me = tour;
     setTimeout(() => { if (tour === me) RIDE.on = true }, 2250) }, done: e => e > 2.4 + ELEV.T + 1.6, leave: () => { RIDE.on = false; ELEV.ride = false; ELEV.wait = 5 } },
   { k: 'News room', at: 103.85, txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
-  { k: 'Helipad', txt: 'The VIP helipad on the west sky terrace.', enter: () => view(-14, 24, 22, -37, 7.6, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
+  { k: 'Helipad', txt: 'Hemi\'s jet, parked on the VIP helipad on the west sky terrace.', enter: () => view(-62, 16, -14, -37, 8.4, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
   { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-36, 12, 23, -44.3, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
-  { k: 'On the roof', txt: 'Our name on the New York skyline: brass by day, lit after dark.', enter: () => view(CX, 24, -D / 2 - 92, CX, ROOF_Y + 5.5, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
+  { k: 'On the roof', txt: 'Our name runs across Hemi\'s photo, all the way round the tower, for the whole city to see.', enter: () => view(CX - 70, -20, -D / 2 - 150, CX, CITY_Y + TOWER_H * .7, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
   { k: 'The billboards', keep: 1, txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   floorStep('Gym', 'Gym', 'Floor 59: the gym, with cardio by the window and weights in the middle.'),
   floorStep('Cricket net', 'Cricket net', 'A full-length cricket net with a bowling machine.'),
@@ -2375,7 +2452,7 @@ function perfStep(dt) {
       if (d !== PERF.dpr) { PERF.dpr = d; renderer.setPixelRatio(d); renderer.setSize(innerWidth, innerHeight); PERF.cool = 2.5 } } }
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight) });
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { STATIC.forEach(tx => { const { x, c, draw } = tx.userData; x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height, 0); tx.needsUpdate = true }) });
+(document.fonts ? Promise.all([document.fonts.ready, document.fonts.load('400 100px "Pinyon Script"').catch(() => 0)]) : Promise.resolve()).then(() => { STATIC.forEach(tx => { const { x, c, draw } = tx.userData; x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height, 0); tx.needsUpdate = true }) });
 $('#roofbtn').onclick = () => { WX.override = ROOF.target ? 0 : 1; applyRoof() };
 weather(); setInterval(weather, 15 * 60 * 1000);
 loop();
