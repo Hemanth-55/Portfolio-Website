@@ -1,4 +1,4 @@
-# 29 · Dec 17, 2026: Hemi's jet on the helipad, CRIC SECRETS running across the photo
+# 29 · Dec 17, 2026: Hemi's helicopter, CRIC SECRETS running across the photo, the Cric Secrets floor (52)
 
 ## Ask (Hemi, Dec 16)
 - The CRIC SECRETS billboard should be a screen running on top of his photo, not a sign on top of the office.
@@ -17,3 +17,10 @@
 ## Verification
 - Headless harness rebuilt (three 0.160 on headless-gl under xvfb, jsdom, napi canvas with Anton, JetBrains Mono, Manrope and Pinyon Script, simulated clock). Laptop 1280×800 at night and at sunset, phone 390×844 at night: helipad, roof and billboard tour steps plus close-ups of the jet and two views of the band. 0 page errors.
 - Not checked on a real iPhone or laptop browser.
+
+## Round 2 (same day): back to a helicopter, and the Cric Secrets floor
+- **Hemi:** "It doesn't make sense for a jet to be here. Keep the essence but go back to helicopter", with a photo of an attack helicopter as the shape. `buildJet()` became `buildHeli()`: a 15 m lathe body whose nose dips (vertex droop forward of z −3), stepped tandem bubble canopies with brass frames, two engine nacelles on top with brass intake lips, drooped stub wings with brass tips (no weapons), five-blade 15 m rotor with brass tips, swept fin with a three-blade tail rotor, tricycle gear. Same gloss black (Phong + the baked night cube), brass pinstripe, gold "Hemi" on both sides of the boom and under the canopy. `HELI.rotor/tail/blade/disc` are rebuilt, so Raman's start-up and coast-down cycle still runs.
+- **Cric Secrets floor, 52** (Hemi's Dec 17 ask, relayed from the plan thread): 25 cubicles in a 5 × 5 grid, one per group in `store/data/catalog.json`. Walnut partitions, frosted band and brass caps are six InstancedMeshes for all 25. Each cubicle has a desk, a plant and a two-sided nameplate (sport, and the expert's name once `AGENTS` has an entry with `floor: 'experts', sport: <key>`; those experts are seated automatically with `floorPerson`). East wing: the players' lounge (linear fireplace in marble with a flickering flame and its own light, three chesterfields, marble coffee table, decanter, brass floor lamps), a snooker table with the reds racked and the colours on their spots, an espresso bar with brass stools. Guide places "Sport experts" and "Players' lounge"; one tour stop "Cric Secrets floor" between Central AI and Parking (Parking lost its beat time so the last stop still lands on the 198.8 s hit).
+- The 25 expert names come from the master plan thread; not seated yet.
+- Phone fix found while checking: guide views are pushed back 1.4× on phones, so the floor's first view was moved in to stay inside the room.
+- Checked headless (laptop night and sunset, phone night): helicopter from four sides and with the rotor spinning, cubicles, lounge, phone floor view. 0 page errors.

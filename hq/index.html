@@ -196,6 +196,7 @@ const DEPTS = {
   social: { name: "Social Media", color: '#B9A3FF' },
   ops: { name: "Operations", color: '#F59ECF' },
   arena: { name: "Arangam · Stadium & Fans", color: '#3DDBC5' },
+  experts: { name: "Sport Experts", color: '#E8C27A' },
 };
 const AGENTS = [
   {"id": "hemi", "name": "Hemi", "role": "Founder", "d": "lead", "human": true, "job": "Makes the calls the agents can't: cricket judgment, approvals, relationships. Professional cricketer, MS Business Analytics student.", "owns": "Every approval: money, outreach, what goes public", "lore": "", "now": "Checking whether the models' picks make cricket sense before anything goes out."},
@@ -1200,7 +1201,7 @@ ZSIGN.forEach(([t, x, z]) => signTag(t, x, z));
 /* ================= more floors, a sky terrace and life around the tower (Sembiyan designs, Tamil adds the sports) =================
    Roof: sky terrace with the VIP helipad and a separate smoking lounge · 60: the office · 59: gym, cricket net and spa washrooms · P1: parking.
    Every floor keeps its own labels; the floor guide (right) and the scroll wheel walk visitors through each place. */
-const FY = { roof: ROOF_Y + .15, office: 0, gym: -7.2, park: -14.4, pool: -21.6, stadium: -28.8, bball: -36, football: -43.2, usl: -50.4, core: -57.6 }, FH = 6.4;
+const FY = { roof: ROOF_Y + .15, office: 0, gym: -7.2, park: -14.4, pool: -21.6, stadium: -28.8, bball: -36, football: -43.2, usl: -50.4, core: -57.6, experts: -64.8 }, FH = 6.4;
 const FTAG = (txt, x, y, z, floor, cls = 'tag dept') => { const el = document.createElement('div'); el.className = cls; el.textContent = txt; const o = new CSS2DObject(el); o.position.set(x, y, z); o.userData.floor = floor; scene.add(o); return o };
 const noShadow = o => { o.traverse(c => { c.castShadow = false }); return o };
 const LIGHTS = {};
@@ -1327,7 +1328,7 @@ const CARS = [];
   waySign(y + 4.2, -12, -6, Math.PI / 2, [['Gym · Washrooms', '↑ 59'], ['Office', '↑ 60'], ['Helipad', '↑ Roof']], 'park');
 })();
 
-/* ---------- Hemi's jet: a 19 m long-range business jet (rear engines, T-tail), gloss black with brass details and "Hemi" in gold script ---------- */
+/* ---------- Hemi's helicopter: gloss black with brass details and "Hemi" in gold script (the jet's look, Dec 17) ---------- */
 const JET = { nav: [] };
 function jetScript(w, h, txt, px) { // gold copperplate on a clear ground
   return staticTex(w, h, (x, W, H) => { x.clearRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${px}px "Pinyon Script","Great Vibes",cursive`;
@@ -1344,70 +1345,70 @@ function jetEnv() { if (JET.env) return JET.env; const S = 256, rnd2 = (i => () 
   const flat = (a, b) => { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * .7); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, S, S); return c };
   const t = new THREE.CubeTexture([side(), side(), flat('#3A3046', '#1B1A2C'), flat('#15131A', '#0C0B10'), side(), side()]); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
   return JET.env = t }
-function buildJet(h) {
-  const L = 19, R = .86, AX = 1.95; // length, fuselage radius, height of the fuselage axis above the pad
+function buildHeli(h) { // fuselage along z, nose at -z; about 15 m long with a 15 m, five-blade rotor (an attack-helicopter silhouette, no weapons)
+  const L = 15, AX = 1.75, SX = .82, SY = 1.12;
   const env = jetEnv(), paint = new THREE.MeshPhongMaterial({ color: '#0C0D12', specular: '#8A8A96', shininess: 110, envMap: env, combine: THREE.MixOperation, reflectivity: .3 });
-  const brass = FM.gold, dark = mat('#06070A', { roughness: .3, metalness: .2 });
-  // fuselage: a lathe, evenly spaced along its length so the livery maps straight; nose at +x
-  const rr = u => { const yy = u * L - L / 2; if (yy < -4.6) { const k = (yy + L / 2) / (L / 2 - 4.6); return .2 + (R - .2) * Math.sin(k * Math.PI / 2) ** .8 } if (yy > 5.6) { const k = (L / 2 - yy) / (L / 2 - 5.6); return R * Math.sqrt(Math.max(0, k * (2 - k))) } return R };
-  const prof = []; for (let i = 0; i <= 96; i++) { const u = i / 96; prof.push(new THREE.Vector2(rr(u) * (1 + .0 * u), u * L - L / 2)) }
-  const fg = new THREE.LatheGeometry(prof, 48, Math.PI / 2); fg.rotateZ(-Math.PI / 2);
-  // livery: windows and a brass pinstripe on both sides (u runs round the fuselage, v along it, tail to nose)
-  const liv = staticTex(1024, 2048, (x, W, H) => { x.fillStyle = '#0B0C10'; x.fillRect(0, 0, W, H);
-    const v = X => H - (X + L / 2) / L * H, su = W / (Math.PI * 2 * R); // canvas y for a length position; px per metre round the fuselage
-    [[.75, -1], [.25, 1]].forEach(([uc, up]) => { const cu = uc * W, upx = d => cu + up * d * su; // up: which way is "up" in the canvas on this side
-      const gl = x.createLinearGradient(0, v(8), 0, v(-8)); gl.addColorStop(0, 'rgba(201,162,74,0)'); gl.addColorStop(.12, '#E3BE68'); gl.addColorStop(.88, '#C9A24A'); gl.addColorStop(1, 'rgba(201,162,74,0)');
-      x.fillStyle = gl; x.fillRect(Math.min(upx(-.34), upx(-.31)), v(8.2), Math.abs(upx(-.31) - upx(-.34)), v(-8) - v(8.2)); // pinstripe below the windows
-      for (let X = -3.7; X <= 3.2; X += .62) { const wy = v(X), hh = .27 * H / L, ww = .34 * su; // oval windows
-        x.fillStyle = '#9AA6B2'; x.beginPath(); x.ellipse(upx(.16), wy, ww / 2 + 3, hh / 2 + 3, 0, 0, Math.PI * 2); x.fill();
-        x.fillStyle = '#E2BF86'; x.beginPath(); x.ellipse(upx(.16), wy, ww / 2, hh / 2, 0, 0, Math.PI * 2); x.fill() } }) }); // warm cabin light in the windows
+  const brass = FM.gold, dark = mat('#06070A', { roughness: .3, metalness: .2 }), glass = new THREE.MeshPhongMaterial({ color: '#1D3242', specular: '#FFFFFF', shininess: 160, envMap: env, combine: THREE.MixOperation, reflectivity: .7, transparent: true, opacity: .9 });
+  // the body: a lathe from the tail (y -L/2) to the nose (y +L/2), turned to lie along z
+  const rr = yy => { if (yy < -1) return .2 + .3 * Math.pow((yy + L / 2) / (L / 2 - 1), 1.4); if (yy < .6) { const k = (yy + 1) / 1.6; return .5 + .5 * (k * k * (3 - 2 * k)) } if (yy < 4.6) return 1; const k = (yy - 4.6) / (L / 2 - 4.6); return Math.max(.001, Math.sqrt(1 - Math.pow(k, 3.2))) }; // a blunt nose
+  const prof = []; for (let i = 0; i <= 120; i++) { const yy = -L / 2 + i / 120 * L; prof.push(new THREE.Vector2(rr(yy), yy)) }
+  const fg = new THREE.LatheGeometry(prof, 48); fg.rotateX(-Math.PI / 2); fg.scale(SX, SY, 1);
+  const DROOP = z => z < -3 ? (-3 - z) * .18 : 0; { const pa = fg.attributes.position; for (let i = 0; i < pa.count; i++) pa.setY(i, pa.getY(i) - DROOP(pa.getZ(i))); fg.computeVertexNormals() } // the nose dips, like the picture
+  // livery: a brass pinstripe low on each side and three cabin windows, lit warm from inside
+  const liv = staticTex(1024, 2048, (x, W, H) => { x.fillStyle = '#0B0C10'; x.fillRect(0, 0, W, H); const v = yy => H - (yy + L / 2) / L * H;
+    [[.25, 1], [.75, -1]].forEach(([uc, dn]) => { const at = ang => (uc + dn * ang / (Math.PI * 2)) * W;
+      const gl = x.createLinearGradient(0, v(6.6), 0, v(-7)); gl.addColorStop(0, 'rgba(201,162,74,0)'); gl.addColorStop(.08, '#E3BE68'); gl.addColorStop(.9, '#C9A24A'); gl.addColorStop(1, 'rgba(201,162,74,0)');
+      x.fillStyle = gl; x.fillRect(Math.min(at(.42), at(.46)), v(6.6), Math.abs(at(.46) - at(.42)), v(-7) - v(6.6));
+      [1.3, 2, 2.7].forEach(yy => { const cx = at(-.1), cy = v(yy), w = .03 * W, hh = .36 / L * H; x.fillStyle = '#5A5148'; x.fillRect(cx - w / 2 - 2, cy - hh / 2 - 2, w + 4, hh + 4); x.fillStyle = '#2A2620'; x.fillRect(cx - w / 2, cy - hh / 2, w, hh) }) }) });
   liv.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const body = paint.clone(); body.map = liv; body.color.set('#FFFFFF'); body.emissive.set('#FFFFFF'); body.emissiveMap = liv; body.emissiveIntensity = .5;
+  const body = paint.clone(); body.map = liv; body.color.set('#FFFFFF'); body.emissive.set('#FFFFFF'); body.emissiveMap = liv; body.emissiveIntensity = .3;
   add(new THREE.Mesh(fg, body), 0, AX, 0, h);
-  // the windscreen: dark glass panes wrapped over the nose
-  const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, -Math.PI * .32, Math.PI * .64, Math.PI * .22, Math.PI * .2), mat('#0E1620', { roughness: .05, metalness: .9 }));
-  ws.rotation.z = -Math.PI / 2; ws.scale.set(.83, 1.95, .83); add(ws, 6.55, AX - .02, 0, h);
-  // wings: swept, slight dihedral, winglets with brass tips
-  [1, -1].forEach(sd => {
-    const sh = new THREE.Shape(); sh.moveTo(1.6, 0); sh.lineTo(-2.7, 8.5 * sd); sh.lineTo(-3.75, 8.5 * sd); sh.lineTo(-2.9, 0); sh.closePath();
-    const wg = new THREE.ExtrudeGeometry(sh, { depth: .2, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 1 }); wg.rotateX(Math.PI / 2);
-    const w = add(new THREE.Mesh(wg, paint), 0, AX - .45, 0, h); w.rotation.x = -sd * .06;
-    const wl = new THREE.Shape(); wl.moveTo(0, 0); wl.lineTo(-.9, 1.35); wl.lineTo(-1.35, 1.35); wl.lineTo(-1.05, 0); wl.closePath();
-    const wlg = new THREE.ExtrudeGeometry(wl, { depth: .07, bevelEnabled: false }); wlg.translate(0, 0, -.035);
-    add(new THREE.Mesh(wlg, paint), -2.72, AX - .45 + 8.5 * .06, 8.47 * sd, h);
-    add(box(.45, .05, .1, brass), -3.95, AX - .45 + 8.5 * .06 + 1.36, 8.47 * sd, h);
+  // the stepped tandem canopies: gunner in front and low, pilot behind and high, brass frames
+  [[-6.05, .58, .5, .55, .85], [-4.4, .78, .6, .62, 1.1]].forEach(([z, dy, rw, ry, rl]) => { const yc = AX + dy - DROOP(z), c = add(new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), glass), 0, yc, z, h); c.scale.set(rw, ry, rl);
+    [-.45, 0, .45].forEach(f => { const fr = add(new THREE.Mesh(new THREE.TorusGeometry(1, .028, 6, 32, Math.PI), brass), 0, yc, z + f * rl, h); const k = Math.sqrt(1 - f * f); fr.scale.set(rw * k, ry * k, 1) });
+    const sill = add(new THREE.Mesh(new THREE.TorusGeometry(1, .03, 6, 40), brass), 0, yc + .01, z, h); sill.rotation.x = Math.PI / 2; sill.scale.set(rw, rl, 1) });
+  // engines on top: two nacelles with brass intake lips and dark exhausts turned out at the back
+  add(box(1.2, .5, 3.6, paint), 0, AX + 1.02, -.6, h);
+  [-1, 1].forEach(sd => { const n = add(cyl(.36, .36, 3.4, paint, 24), sd * .5, AX + 1.12, -.9, h); n.rotation.x = Math.PI / 2;
+    const lip = add(new THREE.Mesh(new THREE.TorusGeometry(.33, .045, 10, 28), brass), sd * .5, AX + 1.12, -2.62, h);
+    add(new THREE.Mesh(new THREE.CircleGeometry(.3, 22), dark), sd * .5, AX + 1.12, -2.6, h).rotation.y = Math.PI;
+    const ex = add(cyl(.27, .3, .7, dark, 18), sd * .75, AX + 1.05, .95, h); ex.rotation.z = sd * 1.25 });
+  // the stub wings, with a slight droop and brass tips (no weapons on our pad)
+  [-1, 1].forEach(sd => { const sh = new THREE.Shape(); sh.moveTo(0, -.75); sh.lineTo(2.5, -.45); sh.lineTo(2.5, .25); sh.lineTo(0, .55); sh.closePath();
+    const wg = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); wg.rotateX(Math.PI / 2);
+    const w = add(new THREE.Mesh(wg, paint), sd * .7, AX - .1, -.9, h); w.scale.x = sd; w.rotation.z = -sd * .2;
+    add(box(.08, .12, .78, brass), sd * (.7 + 2.45), AX - .1 - .5, -1, h);
     const nav = new THREE.MeshBasicMaterial({ color: sd > 0 ? '#3DFF7A' : '#FF3B3B', toneMapped: false }); JET.nav.push(nav);
-    add(new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), nav), -2.55, AX - .4 + 8.5 * .06, 8.55 * sd, h) });
-  // rear engines on short pylons, brass intake lips
-  [1, -1].forEach(sd => { const ex = -5.6, ey = AX + .42, ez = 1.55 * sd;
-    const n = add(new THREE.Mesh(new THREE.CylinderGeometry(.46, .4, 3, 28), paint), ex, ey, ez, h); n.rotation.z = Math.PI / 2;
-    const lip = add(new THREE.Mesh(new THREE.TorusGeometry(.43, .05, 10, 32), brass), ex + 1.5, ey, ez, h); lip.rotation.y = Math.PI / 2;
-    add(new THREE.Mesh(new THREE.CircleGeometry(.4, 24), dark), ex + 1.47, ey, ez, h).rotation.y = Math.PI / 2;
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .2, 20), dark), ex - 1.55, ey, ez, h).rotation.z = Math.PI / 2;
-    add(box(1.4, .14, .7, paint), ex + .1, ey - .05, ez - .55 * sd, h) });
-  // T-tail
-  const fin = new THREE.Shape(); fin.moveTo(-5.4, 0); fin.lineTo(-7.9, 3.1); fin.lineTo(-9.35, 3.1); fin.lineTo(-8.9, 0); fin.closePath();
-  const fing = new THREE.ExtrudeGeometry(fin, { depth: .18, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); fing.translate(0, 0, -.09);
-  add(new THREE.Mesh(fing, paint), 0, AX + .55, 0, h);
-  [1, -1].forEach(sd => { const st = new THREE.Shape(); st.moveTo(-7.75, 0); st.lineTo(-8.9, 3.3 * sd); st.lineTo(-9.55, 3.3 * sd); st.lineTo(-9.3, 0); st.closePath();
-    const sg = new THREE.ExtrudeGeometry(st, { depth: .12, bevelEnabled: false }); sg.rotateX(Math.PI / 2); add(new THREE.Mesh(sg, paint), 0, AX + .55 + 3.2, 0, h) });
-  JET.strobe = new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false }); add(new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), JET.strobe), -9.5, AX + 3.75, 0, h);
-  add(box(1.5, .05, .05, brass), -8.55, AX + 3.66, 0, h); // a brass cap on the fin
-  // "Hemi" in gold: big on both sides of the fin, and forward of the cabin windows
-  const finTex = jetScript(1024, 512, 'Hemi', 360), sideTex = jetScript(1024, 256, 'Hemi', 210);
-  [1, -1].forEach(sd => {
-    const d = add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), new THREE.MeshPhongMaterial({ map: finTex, emissiveMap: finTex, emissive: '#FFFFFF', emissiveIntensity: .5, specular: '#FFE2A0', shininess: 80, envMap: env, combine: THREE.MixOperation, reflectivity: .12, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })), -7.95, AX + .55 + 1.45, sd * .14, h);
-    d.rotation.y = sd > 0 ? 0 : Math.PI; d.renderOrder = 3;
-    const fs = add(new THREE.Mesh(new THREE.PlaneGeometry(2.1, .52), new THREE.MeshPhongMaterial({ map: sideTex, emissiveMap: sideTex, emissive: '#FFFFFF', emissiveIntensity: .5, specular: '#FFE2A0', shininess: 80, envMap: env, combine: THREE.MixOperation, reflectivity: .12, transparent: true, depthWrite: false })), 4.7, AX + .14, sd * (R + .02), h);
-    fs.rotation.y = sd > 0 ? 0 : Math.PI; fs.renderOrder = 3 });
-  // landing gear: nose gear and two mains, chrome struts, black tyres
+    add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), nav), sd * (.7 + 2.5), AX - .6, -1.2, h) });
+  // the tail: a swept fin with the tail rotor on its side, small stabilisers on the boom
+  const fin = new THREE.Shape(); fin.moveTo(5.9, 0); fin.lineTo(7.1, 2.3); fin.lineTo(7.85, 2.3); fin.lineTo(7.45, 0); fin.closePath();
+  const fing = new THREE.ExtrudeGeometry(fin, { depth: .14, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 1 }); fing.translate(0, 0, -.07); fing.rotateY(-Math.PI / 2);
+  add(new THREE.Mesh(fing, paint), 0, AX + .05, 0, h);
+  [-1, 1].forEach(sd => { const st = add(box(1.2, .06, .55, paint), sd * .75, AX + .05, 5.3, h); st.rotation.z = sd * -.05 });
+  JET.strobe = new THREE.MeshBasicMaterial({ color: '#FFFFFF', toneMapped: false }); add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), JET.strobe), 0, AX + 2.42, 7.75, h);
+  add(box(.08, .05, .78, brass), 0, AX + 2.38, 7.47, h);
+  HELI.bladeT = mat('#16181E', { roughness: .4, transparent: true }); HELI.tail = new THREE.Group(); HELI.tail.position.set(-.2, AX + 2.0, 7.55); h.add(HELI.tail);
+  for (let i = 0; i < 3; i++) { const arm = new THREE.Group(); arm.rotation.x = i * Math.PI * 2 / 3; HELI.tail.add(arm); add(box(.04, 1.45, .2, HELI.bladeT), 0, .75, 0, arm); add(box(.045, .14, .21, brass), 0, 1.42, 0, arm) }
+  add(cyl(.12, .12, .2, brass, 12), -.12, AX + 2.0, 7.55, h).rotation.z = Math.PI / 2;
+  HELI.tdisc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 28), HELI.tdisc), -.24, AX + 2.0, 7.55, h).rotation.y = Math.PI / 2;
+  // the main rotor: mast, a brass hub and five blades with brass tips
+  add(cyl(.14, .18, .55, dark, 12), 0, AX + 1.52, -.3, h); add(cyl(.32, .32, .2, brass, 20), 0, AX + 1.84, -.3, h);
+  HELI.blade = new THREE.MeshPhongMaterial({ color: '#15171C', specular: '#55555E', shininess: 60, transparent: true }); HELI.rotor = new THREE.Group(); HELI.rotor.position.set(0, AX + 1.9, -.3); h.add(HELI.rotor);
+  for (let i = 0; i < 5; i++) { const arm = new THREE.Group(); arm.rotation.y = i * Math.PI * 2 / 5; HELI.rotor.add(arm); const bl = add(box(.42, .045, 7.2, HELI.blade), 0, 0, 3.85, arm); bl.rotation.x = .012; add(box(.43, .05, .35, brass), 0, -.045, 7.3, arm) }
+  HELI.disc = new THREE.MeshBasicMaterial({ color: '#C9D2DC', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); add(new THREE.Mesh(new THREE.CircleGeometry(7.5, 56), HELI.disc), 0, AX + 1.9, -.3, h).rotation.x = -Math.PI / 2;
+  // "Hemi" in gold: big on both sides of the boom, smaller under the pilot's canopy
+  const boomTex = jetScript(1024, 256, 'Hemi', 210), noseTex = jetScript(1024, 256, 'Hemi', 210);
+  const gm = tx => new THREE.MeshPhongMaterial({ map: tx, emissiveMap: tx, emissive: '#FFFFFF', emissiveIntensity: .5, specular: '#FFE2A0', shininess: 80, envMap: env, combine: THREE.MixOperation, reflectivity: .12, transparent: true, depthWrite: false });
+  [1, -1].forEach(sd => { const b = add(new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), gm(boomTex)), sd * .44, AX + .02, 2.3, h); b.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; b.renderOrder = 3;
+    const n = add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, .38), gm(noseTex)), sd * .835, AX - .2 - DROOP(-3.3), -3.3, h); n.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; n.renderOrder = 3 });
+  // tricycle gear: chrome struts, black tyres; a tail skid
   const tyre = mat('#111214', { roughness: .9 }), chrome = FM.chrome || M.steel;
-  const leg = (x, z, n) => { add(cyl(.07, .07, AX - .85, chrome, 8), x, (AX - .85) / 2 + .35, z, h); for (let i = 0; i < n; i++) { const wz = z + (n > 1 ? (i - .5) * .42 : 0), wh = add(new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .22, 20), tyre), x, .34, wz, h); wh.rotation.x = Math.PI / 2;
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .24, 14), chrome), x, .34, wz, h).rotation.x = Math.PI / 2 } };
-  leg(6.4, 0, 2); leg(-1.6, 1.45, 2); leg(-1.6, -1.45, 2);
-  noShadow(h); h.traverse(o => { if (o.isMesh) o.castShadow = true });
+  const wheel = (x, z) => { const wh = add(new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .22, 20), tyre), x, .33, z, h); wh.rotation.z = Math.PI / 2; add(new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .24, 14), chrome), x, .33, z, h).rotation.z = Math.PI / 2 };
+  add(cyl(.06, .06, AX - .9, chrome, 8), 0, (AX - .9) / 2 + .45, -5.2, h); wheel(-.16, -5.2); wheel(.16, -5.2);
+  [-1, 1].forEach(sd => { const st = add(cyl(.06, .06, 1.5, chrome, 8), sd * 1.05, .95, .9, h); st.rotation.z = sd * .5; wheel(sd * 1.38, .9) });
+  const sk = add(cyl(.035, .035, .7, chrome, 6), 0, AX - .5, 6.45, h); sk.rotation.x = .45;
+  noShadow(h); h.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true });
 }
-
 /* ---------- roof: the sky terrace, a VIP helipad and a separate smoking lounge ---------- */
 const HELI = {};
 (function buildTerrace() {
@@ -1426,8 +1427,9 @@ const HELI = {};
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; add(new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), HELI.edge), -37 + Math.cos(a) * 9.6, y + .38, -4 + Math.sin(a) * 9.6, g) }
   // a windsock
   add(cyl(.05, .05, 4, M.steel, 6), -47.5, y + 2, -13, g); HELI.sock = new THREE.Group(); HELI.sock.rotation.order = 'YXZ'; HELI.sock.position.set(-47.5, y + 3.95, -13); g.add(HELI.sock); { const c = add(new THREE.Mesh(new THREE.ConeGeometry(.35, 1.8, 12, 1, true), mat('#FF6A1A', { side: THREE.DoubleSide })), 0, 0, .9, HELI.sock); c.rotation.x = Math.PI / 2 } // mouth at the mast, tip downwind
-  // Hemi's jet (Hemi, Dec 16): a long-range business jet in gloss black, parked across the pad, nose to the river, his name in gold
-  { const h = grp(-37, -4, -Math.PI * .75, g); h.position.y = y + .3; JET.g = h; buildJet(h) }
+  // Hemi's helicopter (Hemi, Dec 17: "back to helicopter", shaped like his picture, keeping the jet's look): gloss black, brass, his name in gold.
+  // It keeps Raman's start-up and coast-down cycle.
+  { const h = grp(-37, -4, -.6, g); h.position.y = y + .3; JET.g = h; buildHeli(h) }
   // the smoking lounge: its own glass room, extractor hood, leather and low light, away from the office air
   { const sx = -44.3, sz = 9.5, w = 9, d = 7, h = 3.4, L = new THREE.Group(); scene.add(L);
     [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, Math.PI / 2], [w / 2, 0, d, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, h), FM.glass), sx + x, y + h / 2, sz + z, L); p.rotation.y = r });
@@ -1501,7 +1503,7 @@ function rideCam(dt) { const c = ELEV.pos, k = 1 - Math.exp(-dt * 2.6), a = .55 
    Same vibe as the roof (Sembiyan): warm walnut, brass, glass to the skyline, low amber light. One pair of shared lights moves to whichever floor you visit. */
 const MOREX = []; // per-frame updates of the new floors
 MOREX.push((t, dt) => tickerFrame(dt)); // CRIC SECRETS runs round the tower
-MOREX.push(t => { if (JET.strobe) JET.strobe.color.setScalar(Math.sin(t * 2.6) > .96 ? 1 : .08) }); // the jet's tail strobe
+MOREX.push(t => { if (JET.strobe) JET.strobe.color.setScalar(Math.sin(t * 2.6) > .96 ? 1 : .08) }); // the helicopter's tail strobe
 LIGHTS.flA = new THREE.PointLight('#FFE2C0', 0, 70, 1.5); LIGHTS.flB = new THREE.PointLight('#CFE2FF', 0, 60, 1.6); LIGHTS.flAmb = new THREE.HemisphereLight('#FFE9D2', '#3A2A26', 0); scene.add(LIGHTS.flA, LIGHTS.flB, LIGHTS.flAmb);
 const FMX = { deck: mat('#6B4428', { roughness: .55 }), teak: mat('#8A5A34', { roughness: .6 }), towel: mat('#F4EFE6', { roughness: .9 }), cushion: mat('#E9E1D4', { roughness: .85 }),
   court: mat('#C98B52', { roughness: .5 }), ice: mat('#EAF3F8', { roughness: .15 }), dirt: mat('#A8693E', { roughness: 1 }), grass: mat('#2F7A3A', { roughness: 1 }), seatR: mat('#8A1C2B', { roughness: .6, side: THREE.DoubleSide }), seatB: mat('#1F3B6A', { roughness: .6, side: THREE.DoubleSide }), steel: M.steel };
@@ -1595,6 +1597,82 @@ sportFloor('usl', FY.usl, '54', 'US leagues', '#5FD1FF', 'ay', ['', 'MLB pitchin
     [[22, -9.2], [26.4, -4.8], [22, -.4], [17.6, -4.8]].forEach(([x, z]) => add(box(.38, .06, .38, mat('#F4F4F2')), x, y + .05, z, g).rotation.y = Math.PI / 4);
     add(cyl(.9, 1.4, .25, FMX.dirt, 24), 22, y + .12, -4.8, g);
     flat(8, 6, FMX.ice, 6, 7.4, y + .03); const hg = grp(8.6, 7.4, -Math.PI / 2); hg.position.y = y; add(box(1.83, 1.22, .04, FM.net), 0, .61, -.55, hg); [-.91, .91].forEach(x => add(cyl(.03, .03, 1.22, FM.red, 8), x, .61, 0, hg)); add(cyl(.03, .03, 1.83, FM.red, 8), 0, 1.22, 0, hg).rotation.z = Math.PI / 2; scene.add(hg) });
+
+/* ================= 52 · the Cric Secrets floor (Hemi, Dec 17): 25 sport experts, one per sport in the sports data app, each in a cubicle of their own.
+   Any agent can walk down and ask. The east wing is the players' lounge: a fireplace, chesterfields, a snooker table and an espresso bar, for staff off the clock and for visitors on the tour. ================= */
+const EXPERT_SPORTS = [['cricket', 'Cricket'], ['soccer', 'Soccer'], ['football', 'American football'], ['basketball', 'Basketball'], ['baseball', 'Baseball'],
+  ['softball', 'Softball'], ['ice-hockey', 'Ice hockey'], ['lacrosse', 'Lacrosse'], ['volleyball', 'Volleyball'], ['beach-volleyball', 'Beach volleyball'],
+  ['field-hockey', 'Field hockey'], ['water-polo', 'Water polo'], ['track-field', 'Track & field'], ['cross-country', 'Cross country'], ['swimming-diving', 'Swimming & diving'],
+  ['rowing', 'Rowing'], ['golf', 'Golf'], ['tennis', 'Tennis'], ['gymnastics', 'Gymnastics'], ['wrestling', 'Wrestling'],
+  ['fencing', 'Fencing'], ['rifle', 'Rifle'], ['skiing', 'Skiing'], ['bowling', 'Bowling'], ['athletic-dept', 'Athletic department']];
+const EXP = {};
+(function buildExpertsFloor() {
+  const y = FY.experts, gold = '#E8C27A', F = new THREE.Group(); scene.add(F);
+  const r = room(y, -20, 36, -14, 14, { floor: FMX.deck, glassN: true, glassS: true }); F.add(r);
+  const into = o => { F.add(o); return o };
+  // the aisle carpet: deep green with a brass border, west to east through the cubicles to the lounge
+  add(box(52, .02, 2.2, mat('#123128', { roughness: .95 })), 8, y + .01, 12.1, F);
+  // instanced partitions: walnut panels with a frosted-glass band and a brass cap, so 25 cubicles cost a handful of draw calls
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1), P = new THREE.Vector3();
+  const inst = (geo, m, list) => { const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach(([x, yy, z, ry], i) => { q.setFromAxisAngle(UPV, ry || 0); m4.compose(P.set(x, yy, z), q, S1); im.setMatrixAt(i, m4) }); im.castShadow = false; im.receiveShadow = true; F.add(im); return im };
+  const frost = new THREE.MeshStandardMaterial({ color: '#E9EEF2', roughness: .35, metalness: .05, transparent: true, opacity: .42 });
+  const cols = [-12.6, -7.2, -1.8, 3.6, 9], rows = [-10.4, -5.8, -1.2, 3.4, 8], cells = [];
+  rows.forEach(z => cols.forEach(x => cells.push([x, z])));
+  const back = [], side = [], bandB = [], bandS = [], capB = [], capS = [];
+  cells.forEach(([x, z]) => { back.push([x, y + .6, z - .85]); bandB.push([x, y + 1.42, z - .85]); capB.push([x, y + 1.66, z - .85]);
+    side.push([x - 2.45, y + .6, z + .55, Math.PI / 2]); bandS.push([x - 2.45, y + 1.42, z + .55, Math.PI / 2]); capS.push([x - 2.45, y + 1.66, z + .55, Math.PI / 2]) });
+  inst(new THREE.BoxGeometry(4.9, 1.2, .08), FM.walnut, back); inst(new THREE.BoxGeometry(2.8, 1.2, .08), FM.walnut, side);
+  inst(new THREE.BoxGeometry(4.9, .44, .03), frost, bandB); inst(new THREE.BoxGeometry(2.8, .44, .03), frost, bandS);
+  inst(new THREE.BoxGeometry(4.94, .04, .12), FM.gold, capB); inst(new THREE.BoxGeometry(2.84, .04, .12), FM.gold, capS);
+  // one cubicle per sport: a desk, a brass reading lamp, a plant, and a nameplate with the sport and its expert
+  EXP.seats = [];
+  cells.forEach(([x, z], i) => { const [key, label] = EXPERT_SPORTS[i], a = AGENTS.find(q => q.floor === 'experts' && q.sport === key);
+    const d = desk(x + .5, z, 0, gold, false); d.g.position.y = y; into(d.g);
+    plant(x + 2.0, z - .45, .55); { const pl = scene.children[scene.children.length - 1]; pl.position.y = y; into(pl) }
+    const plate = textPlane(2.2, .34, (c, w, h) => { c.fillStyle = '#120C10'; c.fillRect(0, 0, w, h); c.fillStyle = gold; c.fillRect(0, h - 6, w, 6);
+      c.textBaseline = 'middle'; c.fillStyle = '#FFF3EA'; fitText(c, label.toUpperCase(), 62, a ? w * .52 : w - 60, DISP); c.fillText(label.toUpperCase(), 28, h / 2);
+      if (a) { c.fillStyle = gold; c.font = `500 34px ${MONO}`; c.textAlign = 'right'; c.fillText(a.name.length > 18 ? a.name.slice(0, 17) + '…' : a.name, w - 24, h / 2 + 2) } }, 1024, 160);
+    add(plate, x, y + 1.9, z - .85, F); const pb = plate.clone(); pb.rotation.y = Math.PI; add(pb, x, y + 1.9, z - .87, F);
+    if (a) { const pp = floorPerson(a.id, d.seat.x, y, d.seat.z, 0); EXP.seats.push(a.id) } });
+  // the welcome: the floor's name, hung where you step out of the lift
+  into(boardSign('CRIC SECRETS · SPORT EXPERTS', gold, -16.4, y + 4.3, 3.2, Math.PI / 2, 7.2));
+  into(wallScreen(['ASK AN EXPERT', '25 sports, one specialist for each', 'Any agent can walk over and ask', 'Right data and right workflow for every model'], gold, -3.6, y + 3.5, -13.6, 0, 7.2, 3));
+  // the players' lounge, east wing: rug, a linear fireplace in a marble surround, chesterfields around it
+  const lx = 26.5, lz = -6.8;
+  add(box(11, .02, 7, mat('#3A2230', { roughness: 1 })), lx, y + .012, lz, F);
+  add(box(5.2, 1.1, .7, FM.marble), lx, y + .55, lz - 3.2, F); add(box(5.4, .08, .9, FM.gold), lx, y + 1.14, lz - 3.2, F);
+  EXP.flame = new THREE.MeshBasicMaterial({ color: '#FF9A3C', toneMapped: false, transparent: true, opacity: .9 });
+  const fl = add(new THREE.Mesh(new THREE.PlaneGeometry(4, .38), EXP.flame), lx, y + .62, lz - 2.84, F);
+  add(box(4.2, .5, .06, mat('#0B0807', { roughness: .9 })), lx, y + .6, lz - 2.88, F);
+  into(chesterfield(lx - 3.4, lz, Math.PI / 2, 3)).position.y = y; into(chesterfield(lx + 3.4, lz, -Math.PI / 2, 3)).position.y = y; into(chesterfield(lx, lz + 2.4, Math.PI, 3.4)).position.y = y;
+  add(box(2, .42, 1.1, FM.walnut), lx, y + .21, lz, F); add(box(2.04, .04, 1.14, FM.marble), lx, y + .44, lz, F);
+  // a decanter and two glasses on the table, a pair of brass floor lamps
+  add(cyl(.09, .12, .26, mat('#C7DCE6', { roughness: .05, metalness: .1, transparent: true, opacity: .5 }), 14), lx - .3, y + .59, lz, F);
+  [[-.05, .1], [.25, -.12]].forEach(([dx, dz]) => add(cyl(.045, .035, .1, mat('#D8E8EE', { roughness: .05, transparent: true, opacity: .45 }), 12), lx + dx, y + .51, lz + dz, F));
+  [[lx - 5, lz - 2.6], [lx + 5, lz - 2.6]].forEach(([px, pz]) => { add(cyl(.18, .22, .04, FM.gold, 16), px, y + .02, pz, F); add(cyl(.02, .02, 1.6, FM.gold, 8), px, y + .82, pz, F); add(cyl(.22, .3, .34, LAMP, 18, true), px, y + 1.72, pz, F) });
+  LIGHTS.hearth = new THREE.PointLight('#FF9A4A', 0, 9, 2); LIGHTS.hearth.position.set(lx, y + 1, lz - 2.2); scene.add(LIGHTS.hearth); LIGHTS.lounge2 = new THREE.PointLight('#FFD8A8', 0, 26, 1.6); LIGHTS.lounge2.position.set(28, y + 4.6, 0); scene.add(LIGHTS.lounge2);
+  // the snooker table: walnut body, green baize, brass corner pockets, the reds racked and the colours on their spots
+  { const sx = 26.5, sz = 6.6, T = grp(sx, sz, 0, F); T.position.y = y; const W2 = 3.57, D2 = 1.78;
+    add(box(W2 + .5, .7, D2 + .5, FM.walnut), 0, .45, 0, T); add(box(W2, .04, D2, mat('#1F6B3A', { roughness: .95 })), 0, .82, 0, T);
+    [[-1, -1], [0, -1], [1, -1], [-1, 1], [0, 1], [1, 1]].forEach(([a, b]) => add(cyl(.09, .09, .06, FM.gold, 14), a * (W2 / 2 + .05), .83, b * (D2 / 2 + .05), T));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]].forEach(([a, b]) => add(box(.16, .1, .16, M.leg), a * (W2 / 2 + .05), .05, b * (D2 / 2 + .05), T));
+    const red = mat('#B0182A', { roughness: .25 }), ballG = new THREE.SphereGeometry(.026, 12, 10); let k = 0;
+    for (let row = 0; row < 5; row++) for (let j = 0; j <= row; j++) { add(new THREE.Mesh(ballG, red), .9 + row * .046, .866, (j - row / 2) * .053, T); k++ }
+    [['#F4F0E2', -1.2, 0], ['#111111', 1.5, 0], ['#E8649A', .85, 0], ['#2A5BD7', 0, 0], ['#7A4A22', -1.05, 0], ['#E9C22A', -1.05, -.29], ['#2E8B4A', -1.05, .29]].forEach(([c, bx, bz]) => add(new THREE.Mesh(ballG, mat(c, { roughness: .25 })), bx, .866, bz, T));
+    const cue = add(cyl(.012, .02, 1.45, FM.walnut, 8), -1.75, .9, .1, T); cue.rotation.z = Math.PI / 2 + .04;
+    // a low brass lamp over the baize
+    add(box(3, .16, .5, mat('#1C3B2A', { roughness: .5 })), 0, 2.4, 0, T); add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, .4), new THREE.MeshBasicMaterial({ color: '#FFE8BE', toneMapped: false })), 0, 2.31, 0, T).rotation.x = Math.PI / 2;
+    [-1.2, 1.2].forEach(dx => add(cyl(.01, .01, 1.7, FM.gold, 6), dx, 3.25, 0, T)) }
+  // the espresso bar on the east wall, brass stools
+  add(box(.8, 1.08, 6.4, FM.walnut), 34.6, y + .54, 0, F); add(box(1, .06, 6.6, FM.marble), 34.5, y + 1.1, 0, F);
+  add(box(.5, .5, .55, FM.chrome), 34.7, y + 1.38, -1.8, F); add(box(.3, .4, .3, M.leg), 34.7, y + 1.33, -1.2, F);
+  for (let i = 0; i < 4; i++) { add(cyl(.2, .2, .07, M.leather, 16), 33.6, y + .8, -2.2 + i * 1.45, F); add(cyl(.03, .05, .76, FM.gold, 8), 33.6, y + .4, -2.2 + i * 1.45, F) }
+  into(boardSign("PLAYERS' LOUNGE", gold, 26.5, y + 4.4, -.2, 0, 5.4));
+  FTAG('Sport experts · 52', -1.8, y + .2, 11.6, 'experts'); FTAG("Players' lounge", lx, y + .2, lz + 3.6, 'experts'); FTAG('Snooker', 26.5, y + .2, 8.6, 'experts'); FTAG('Espresso bar', 33, y + .2, 3.6, 'experts');
+  into(lift(y, -19.8, -6, Math.PI / 2, '52', 'experts')); into(waySign(y + 2.9, -17.6, -2.2, Math.PI / 2, [['Sport experts', '52'], ["Players' lounge", '→'], ['Central AI', '↑ 53']], 'experts'));
+  noShadow(F);
+  MOREX.push(t => { if (FLOOR !== 'experts') return; const f = .82 + .1 * Math.sin(t * 7.3) + .06 * Math.sin(t * 13.1 + 1); EXP.flame.opacity = f; LIGHTS.hearth.intensity = 14 * f; fl.scale.y = .9 + .15 * Math.sin(t * 5.1) });
+})();
 
 const BALLOONS = [];
 (function buildBalloons() {
@@ -1760,6 +1838,7 @@ const FLOORS = {
   football: { n: '55', name: 'Football', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.football + .5, -12.5), max: new THREE.Vector3(34, FY.football + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   usl: { n: '54', name: 'US leagues', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.usl + .5, -12.5), max: new THREE.Vector3(34, FY.usl + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   core: { n: '53', name: 'Central AI', room: [-20, 36, -14, 14], maxD: 14, min: new THREE.Vector3(-18, FY.core + .5, -12.5), max: new THREE.Vector3(34, FY.core + 4.5, 12.5), pmin: .9, pmax: 1.55 },
+  experts: { n: '52', name: 'Cric Secrets · Sport experts', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.experts + .5, -12.5), max: new THREE.Vector3(34, FY.experts + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   park: { n: 'P1', name: 'Parking', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.park + .5, -12.5), max: new THREE.Vector3(34, FY.park + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
 };
 let FLOOR = 'office';
@@ -1767,7 +1846,7 @@ function setFloor(f) {
   FLOOR = f; const F = FLOORS[f]; camera.near = F.room ? .12 : .3; camera.updateProjectionMatrix(); controls.minPolarAngle = F.pmin; controls.maxPolarAngle = F.pmax;
   scene.traverse(o => { if (o.isCSS2DObject) { const of = o.userData.floor || 'office'; o.visible = of === f || (f === 'roof' && of === 'office') || (f === 'office' && of === 'roof') } });
   LIGHTS.gym.intensity = f === 'gym' ? 70 : 0; LIGHTS.spa.intensity = f === 'gym' ? 26 : 0; LIGHTS.park.intensity = f === 'park' ? 120 : 0; LIGHTS.park2.intensity = f === 'park' ? 90 : 0; LIGHTS.parkAmb.intensity = f === 'park' ? .9 : 0; LIGHTS.core.intensity = f === 'core' ? 26 : 0; LIGHTS.core2.intensity = f === 'core' ? .9 : 0;
-  const nf = ['pool', 'stadium', 'bball', 'football', 'usl'].includes(f); LIGHTS.flA.intensity = nf ? 110 : 0; LIGHTS.flB.intensity = nf ? 70 : 0; LIGHTS.flAmb.intensity = nf ? .75 : 0;
+  const nf = ['pool', 'stadium', 'bball', 'football', 'usl', 'experts'].includes(f); if (LIGHTS.hearth) { LIGHTS.hearth.intensity = f === 'experts' ? 14 : 0; LIGHTS.lounge2.intensity = f === 'experts' ? 70 : 0 } LIGHTS.flA.intensity = nf ? 110 : 0; LIGHTS.flB.intensity = nf ? 70 : 0; LIGHTS.flAmb.intensity = nf ? .75 : 0;
   if (nf) { LIGHTS.flA.position.set(4, FY[f] + 5.4, -2); LIGHTS.flB.position.set(24, FY[f] + 5.4, 4) }
 }
 /* ---------- Raman's physics: one wind for the whole sky, a real net session, a rotor that spools ---------- */
@@ -2162,7 +2241,7 @@ const STEPS = [
     const c = ELEV.curve.getPointAt(ELEV.u0); flyTo(V3(c.x + Math.sin(.55) * (SMALL ? 15 : 10.5), c.y + (SMALL ? 4.5 : 3), c.z + Math.cos(.55) * (SMALL ? 15 : 10.5)), c.clone(), 2.2, { lift: 4, swing: 5 }); const me = tour;
     setTimeout(() => { if (tour === me) RIDE.on = true }, 2250) }, done: e => e > 2.4 + ELEV.T + 1.6, leave: () => { RIDE.on = false; ELEV.ride = false; ELEV.wait = 5 } },
   { k: 'News room', at: 103.85, txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
-  { k: 'Helipad', txt: 'Hemi\'s jet, parked on the VIP helipad on the west sky terrace.', enter: () => view(-62, 16, -14, -37, 8.4, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
+  { k: 'Helipad', txt: 'Hemi\'s helicopter, in gloss black and gold, on the VIP helipad.', enter: () => view(-62, 16, -14, -37, 8.4, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
   { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-36, 12, 23, -44.3, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
   { k: 'On the roof', txt: 'Our name runs across Hemi\'s photo, all the way round the tower, for the whole city to see.', enter: () => view(CX - 70, -20, -D / 2 - 150, CX, CITY_Y + TOWER_H * .7, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
   { k: 'The billboards', keep: 1, txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
@@ -2174,7 +2253,8 @@ const STEPS = [
   floorStep('Football', 'Football', 'Floor 55: the football team and its pitch.'),
   floorStep('US leagues', 'US leagues', 'Floor 54: baseball, American football and hockey models.'),
   { k: 'Central AI', at: 180.5, txt: 'Floor 53: the Central AI room. Restricted: only Hemi goes in.', enter: () => { $('#lockcard').classList.add('on') }, done: e => e > 4.6 },
-  { ...floorStep('Parking', 'Parking', 'P1: parking, with EV charging along the wall.'), at: 183.05 },
+  floorStep('Sport experts', 'Cric Secrets floor', 'Floor 52: 25 sport experts, one for every sport in our data app, with a players\' lounge for time off.'),
+  floorStep('Parking', 'Parking', 'P1: parking, with EV charging along the wall.'),
   { k: "That's the office", at: 198.8, txt: 'Drag to look around 360°, pinch or use + and − to zoom, and tap anyone to meet them.', enter: () => { drift = 0; if (FLOOR !== 'office') { setFloor('office'); cut(HOME.pos.clone(), HOME.tgt.clone()) } else flyTo(HOME.pos.clone(), HOME.tgt.clone(), 3.6, { lift: 14, swing: -8, lead: .2 }) }, done: e => e > 6 },
 ];
 let tour = null;
@@ -2261,6 +2341,8 @@ const PLACES = [
   { f: 'football', k: 'Football', d: 'Floor 55 · the football team and a five-a-side pitch.', v: [6, FY.football + 1.8, 5, 20, FY.football + .6, -2] },
   { f: 'usl', k: 'US leagues', d: 'Floor 54 · baseball, American football and hockey models.', v: [12, FY.usl + 1.8, 4, 22, FY.usl + .5, -5] },
   { f: 'core', k: 'Central AI', lock: true, d: 'Floor 53 · restricted, Hemi only. Seven rings of servers in a chakravyuham, guarded at every gate, with Tamil voice assistant at the centre.', v: [CORE.x + 8.5, FY.core + 4.2, 7.5, CORE.x, FY.core + 1.8, 0] },
+  { f: 'experts', k: 'Sport experts', d: "Floor 52 · the Cric Secrets floor: 25 sport experts, one for every sport in the sports data app, each in a cubicle. Any agent can walk over and ask.", v: [-13.5, FY.experts + 3.2, 7, -1, FY.experts + .9, -2] }, // stays inside the room when phones push the camera back 1.4x
+  { f: 'experts', k: "Players' lounge", d: "Floor 52 · east wing: a fireplace, chesterfields, a snooker table and an espresso bar, for the team off the clock and for visitors.", v: [17.5, FY.experts + 2.9, 9.5, 27, FY.experts + .8, -1] },
   { f: 'park', k: 'Parking', d: 'P1 · take the lift down. EV charging along the north wall.', v: [30, FY.park + 3, 6, 6, FY.park + .8, -6] },
 ];
 const EX = { i: 0, last: 0, acc: 0 };
@@ -2282,7 +2364,7 @@ const GUIDE = document.createElement('nav'); GUIDE.id = 'guide'; GUIDE.setAttrib
 GUIDE.innerHTML = `<button class="gh" id="gtoggle" type="button" aria-expanded="false"><span class="mono">Floor guide</span><b id="gnow"></b></button><button type="button" id="gmin" aria-label="Minimise the floor guide" aria-expanded="true">–</button><p id="gdir"></p><div id="gfl"></div>
   <div class="gnav"><button type="button" id="gup" aria-label="Previous place">↑</button><span class="mono" id="gpos"></span><button type="button" id="gdn" aria-label="Next place">↓</button></div><p class="ghint mono">Scroll or use ↑ ↓ to explore</p>`;
 document.body.appendChild(GUIDE);
-{ const order = ['roof', 'office', 'gym', 'pool', 'stadium', 'bball', 'football', 'usl', 'core', 'park'], gfl = $('#gfl');
+{ const order = ['roof', 'office', 'gym', 'pool', 'stadium', 'bball', 'football', 'usl', 'core', 'experts', 'park'], gfl = $('#gfl');
   order.forEach(f => { const F = FLOORS[f], sec = document.createElement('div'); sec.className = 'gf'; sec.innerHTML = `<span class="mono gn">${F.n}</span><div class="gp"></div>`;
     PLACES.forEach((p, i) => { if (p.f !== f) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = p.k; b.dataset.i = i; b.onclick = () => goPlace(i); sec.querySelector('.gp').appendChild(b) }); gfl.appendChild(sec) }) }
 function guideUI() { const p = PLACES[EX.i]; $('#gnow').textContent = `${FLOORS[p.f].n} · ${p.k}`; $('#gdir').textContent = p.d; if (p.link) { const l = document.createElement('a'); l.href = p.link[0]; l.className = 'glink'; l.textContent = p.link[1] + ' →'; $('#gdir').append(' ', l) } $('#gpos').textContent = `${EX.i + 1} / ${PLACES.length}`;

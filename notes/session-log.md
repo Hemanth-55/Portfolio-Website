@@ -1,8 +1,8 @@
 # Build log (newest first)
 
-## 2026-12-17: Hemi's jet on the helipad, CRIC SECRETS runs across the photo (preview)
-- Done: roof signs removed; an LED band runs CRIC SECRETS round all four faces of the tower over the photo; gloss-black jet with gold "Hemi" script replaces the helicopter. Details in website-docs/29.
-- Next: live on Hemi's yes; record the two new tour lines in his voice.
+## 2026-12-17: Hemi's helicopter, CRIC SECRETS runs across the photo, Cric Secrets floor 52 (preview)
+- Done: roof signs removed; an LED band runs CRIC SECRETS round all four faces of the tower over the photo; gloss-black helicopter (attack-helicopter shape, no weapons) with gold "Hemi"; floor 52 with 25 sport-expert cubicles and a players' lounge. Details in website-docs/29.
+- Next: seat the 25 experts when the plan thread names them; live on Hemi's yes; record the new tour lines in his voice.
 
 ## 2026-12-15: rooftop agents room, zoom anywhere, full-building tour (live, bc0cbae)
 - Done: Job Hunter and AI News agents join the roster (floor 'roof'), glass agents room on the west terrace; pinch / trackpad-pinch zoom and +/- buttons (a plain wheel still walks the guide); tour = short intro, office stops, roof rooms, every lower floor, Central AI shown as a locked card, then home. Tamil's epics/Tamil-history answers went live first on Hemi's yes.
