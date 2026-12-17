@@ -12,6 +12,7 @@ caps.forEach(t=>check('tour '+t.slice(0,30),t));
 const STORY=[...html.matchAll(/'(story-\d\d)'/g)].map(m=>m[1]);STORY.forEach(id=>{if(!(dur(id)>0.5))bad.push('story '+id)});
 const host=fs.readFileSync(R+'/hq/tamil-host.js','utf8');
 ["My line dropped for a second. Ask me again?"].concat([...host.matchAll(/'(Vanakkam!(?:[^'\\]|\\.)*)'/g)].map(m=>m[1].replace(/\\'/g,"'"))).forEach(t=>check('host '+t.slice(0,30),t));
+{const w=host.match(/const WELCOME = '((?:[^'\\]|\\.)*)'/);if(w)check('host welcome note',w[1].replace(/\\'/g,"'"));else bad.push('host: welcome note missing')}
 const api=fs.readFileSync(R+'/api/tamil.js','utf8');
 [...api.matchAll(/say: "([^"]+)"/g)].map(m=>m[1]).concat(["Here's the latest on Tamil Nadu. X reports: y.","Here's the latest on Tamil Nadu politics. X","Here's the latest on Chennai. X","Here's the latest on Tamils around the world. X","Here's what Wikipedia says. X"]).forEach(t=>check('api '+t.slice(0,30),t));
 const app=fs.readFileSync(R+'/tamil/js/app.js','utf8');

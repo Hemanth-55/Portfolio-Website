@@ -1,7 +1,7 @@
 // Tamil, host of Cric Secrets HQ: a Jarvis-style assistant visitors can talk to.
 // Drop-in: <script type="module" src="./tamil-host.js"></script>
 // - Chat by text or voice (browser speech recognition), answers out loud only in Hemi's recorded voice (text only when a line has no recording).
-// - Between conversations Tamil keeps the floor moving: motivation and roadmap reminders during work hours (New York time).
+// - Tamil greets each visitor once with Hemi's welcome note, then stays quiet and only answers when a visitor asks (Hemi, Dec 17).
 // - Tells Hemi when someone enters (city level, through /api/tamil).
 // For the 3D office: listen to `tamil:state` on window ({ state: 'idle'|'listening'|'thinking'|'speaking'|'caption', level })
 // to animate Tamil's figure, and call window.TamilHost.open() when visitors click Tamil.
@@ -9,27 +9,14 @@
 const API = '/api/tamil';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = window.speechSynthesis; // only to silence any device voice still talking; Tamil never uses it
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const MOTIVATE = [
-  'Team, one honest test beats ten confident guesses. Run the baseline first.',
-  'Every ball is a decision. Make today\'s count.',
-  'Ship small, ship today. Polish is a habit, not a phase.',
-  'Athlete first, always. If it doesn\'t help a player decide better, it waits.',
-  'Hard work beats talent when talent doesn\'t work hard. Back to the nets, everyone.',
-  'Learn it. Build it. Then show it.',
-  'Good analysts ask one more question before they answer. Ask it.',
-];
-const AFTER_HOURS = [
-  'The floor is quiet. Rest is part of the training plan.',
-  'After hours in New York. The best builders recover, then come back sharper.',
-];
+// Hemi's welcome note (his words, Dec 17): Tamil says it once when a visitor enters, then speaks only when asked.
+const WELCOME = 'I heard someone say that quantum physics says nothing exists until it\'s observed. So what if the version of you that is struggling only exists because that is what you\'re choosing to look at? Anyway, have a good day.';
+let welcomeWaiting = false; // the note couldn't play yet (phones block sound until the first tap)
 
-let deadlines = [];
 let voiceOn = localStorage.getItem('tamil.voice') === 'on';
 let history = [];
 let busy = false;
-let lastTouch = Date.now();
 
 function emit(state, extra = {}) { window.dispatchEvent(new CustomEvent('tamil:state', { detail: { state, ...extra } })); }
 
@@ -48,6 +35,10 @@ function unlock() {
   if (unlocked) return;
   unlocked = true;
   if (playing) return; // a clip is already starting from this tap
+  if (welcomeWaiting) { // the visitor's first tap lets the welcome note play in Hemi's voice, while its caption is still up
+    welcomeWaiting = false;
+    if ($('cap').classList.contains('on') && localStorage.getItem('tamil.voice') !== 'off' && CLIPS[WELCOME]) { playClip(CLIPS[WELCOME]); return; }
+  }
   player.muted = true;
   player.src = '/hq/voice/host-welcome.mp3';
   player.play().then(() => { if (!playing) player.pause(); player.muted = false; }).catch(() => { player.muted = false; unlocked = false; });
@@ -216,7 +207,7 @@ function add(role, text) {
 }
 
 let capTimer;
-function caption(text, label = 'Tamil · CEO') {
+function caption(text, label = 'Tamil · CEO', voice = true) {
   if (wrap.classList.contains('away')) return;
   const c = $('cap');
   c.innerHTML = '<b></b><span></span>';
@@ -225,8 +216,8 @@ function caption(text, label = 'Tamil · CEO') {
   c.classList.add('on');
   emit('caption', { text });
   clearTimeout(capTimer);
-  capTimer = setTimeout(() => c.classList.remove('on'), Math.max(5000, text.length * 70));
-  speak(text);
+  capTimer = setTimeout(() => { c.classList.remove('on'); welcomeWaiting = false; }, Math.max(5000, text.length * 70));
+  if (voice) speak(text);
 }
 
 function setVoice(on) {
@@ -237,23 +228,23 @@ function setVoice(on) {
 }
 
 function open() {
-  lastTouch = Date.now();
+  welcomeWaiting = false;
   wrap.classList.add('open');
   $('cap').classList.remove('on');
   if (localStorage.getItem('tamil.voice') === null) setVoice(true); // first open is a tap, so the voice may play
   else $('vo').setAttribute('aria-pressed', String(voiceOn));
   if (!$('log').children.length) {
-    const hi = 'Vanakkam! In Tamil that means welcome. I\'m Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we\'re building.';
-    add('tamil', hi); history.push({ role: 'tamil', text: hi }); speak(hi);
+    const hi = 'I\'m Tamil, the CEO of Cric Secrets. Ask me about Hemi, the team, or what we\'re building.';
+    add('tamil', hi); history.push({ role: 'tamil', text: hi }); // shown, not spoken: Tamil talks only when asked
   }
   setTimeout(() => $('q').focus(), 50);
 }
-function close() { wrap.classList.remove('open'); synth?.cancel(); stopClip(); emit('idle'); }
+function close() { welcomeWaiting = false; wrap.classList.remove('open'); synth?.cancel(); stopClip(); emit('idle'); }
 
 async function ask(text) {
   text = String(text || '').trim().slice(0, 400);
   if (!text || busy) return;
-  busy = true; lastTouch = Date.now();
+  busy = true;
   $('chips').hidden = true;
   add('user', text); history.push({ role: 'user', text });
   const wait = add('tamil', '…'); wait.classList.add('dots');
@@ -297,39 +288,18 @@ if (SR) {
   };
 }
 
-// ---------- the floor: motivation and roadmap reminders ----------
-function nyNow() {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date()).map(p => [p.type, p.value]));
-  return { day: parts.weekday, hour: Number(parts.hour) % 24 };
-}
-const isWorkTime = () => { const { day, hour } = nyNow(); return !/Sat|Sun/.test(day) && hour >= 9 && hour < 18; };
-
-function deadlineLine() {
-  const now = Date.now();
-  const dated = deadlines.filter(d => d.due && Date.parse(d.due) > now).sort((a, b) => Date.parse(a.due) - Date.parse(b.due));
-  if (dated.length) {
-    const d = dated[0];
-    const days = Math.ceil((Date.parse(d.due) - now) / 86400000);
-    return `Team, ${days === 1 ? 'one day' : `${days} days`} to ${d.title}. ${d.push || 'Keep shipping.'}`;
-  }
-  const current = deadlines.find(d => d.status === 'now');
-  return current ? `Team, we're on ${current.title}: ${current.what}. ${current.push || 'Let\'s get it over the line.'}` : null;
-}
-
-let beat = 0;
-function ambient() {
-  if (document.hidden || wrap.classList.contains('open') || Date.now() - lastTouch < 45000) return;
-  beat++;
-  let line;
-  if (!isWorkTime()) line = AFTER_HOURS[beat % AFTER_HOURS.length];
-  else line = beat % 3 === 0 ? deadlineLine() || MOTIVATE[beat % MOTIVATE.length] : MOTIVATE[Math.floor(Math.random() * MOTIVATE.length)];
-  caption(line);
-}
-
 // ---------- start ----------
-fetch('/hq/data/tamil-deadlines.json').then(r => r.ok ? r.json() : []).then(d => { deadlines = Array.isArray(d.items) ? d.items : []; }).catch(() => {});
-setTimeout(() => caption(isWorkTime() ? 'Vanakkam! That means welcome in Tamil. I\'m Tamil, the CEO, and the team is at work. Tap me if you want to talk.' : 'Vanakkam! That means welcome in Tamil. The floor is quiet tonight, but I\'m here. Tap me to talk.'), 3500);
-setInterval(ambient, reduce ? 150000 : 95000);
+// The welcome note, once per page visit. After it Tamil says nothing on its own: no motivation lines, no reminders.
+function welcome() {
+  if (wrap.classList.contains('open') || wrap.classList.contains('away')) return;
+  caption(WELCOME, 'Tamil · Welcome', false);
+  const clip = CLIPS[WELCOME]; // Hemi's recording; until it exists the note shows as text only
+  if (!clip || localStorage.getItem('tamil.voice') === 'off') return;
+  if (unlocked) { playClip(clip); return; } // a tap already came, so the voice can play now
+  welcomeWaiting = true;
+  playClip(clip).then(ok => { if (ok) welcomeWaiting = false; }); // works where the browser allows sound before a tap
+}
+setTimeout(welcome, 3500);
 if (!sessionStorage.getItem('tamil.arrived')) {
   sessionStorage.setItem('tamil.arrived', '1');
   fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'arrive', ref: document.referrer }) }).catch(() => {});
