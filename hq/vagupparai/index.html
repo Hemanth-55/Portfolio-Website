@@ -45,7 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .stats div{padding:14px;border-radius:14px;background:var(--card)}.stats b{display:block;font:600 26px var(--body)}.stats small{color:var(--mute);font-size:12px}
 .cont{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-.cont h3{font-size:20px;line-height:1.25}
+.cont h3{font-size:20px;line-height:1.25}.mini{list-style:none;display:grid;gap:6px;counter-reset:m}.mini li{counter-increment:m;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}.mini li::before{content:counter(m);width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font:500 11px var(--mono)}.mini li.c{color:var(--ink)}.mini li.c::before{border-color:var(--gold);color:var(--gold)}.mini li.d::before{content:'✓';background:var(--teal);border-color:var(--teal);color:#06231F}
 .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--c,var(--gold));transition:width .6s var(--eo)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:999px;border:0;background:var(--gold);color:#1A0B12;font:700 14px var(--body);cursor:pointer;text-decoration:none;transition:transform .15s var(--eo),filter .2s}.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -162,6 +162,7 @@ function home() {
     <div class="panel cont">
       <div><span class="mono">${S.last ? 'Pick up where you left off' : 'A good first lesson'}</span>
       <h3 style="margin-top:8px">${esc(last.title)}</h3><p style="color:var(--mute);margin-top:4px">${esc(last.track.name)} · about ${last.mins} min · with a playground</p></div>
+      <ol class="mini">${last.track.lessons.map(z => `<li class="${S.done[z.id] ? 'd' : ''}${z.id === last.id ? ' c' : ''}">${esc(z.title)}</li>`).join('')}</ol>
       <div class="bar" style="--c:${last.track.color}"><i style="width:${pct(last.track)}%"></i></div>
       <a class="btn" href="#/lesson/${last.id}">${S.done[last.id] ? 'Review' : 'Start'} lesson</a>
       <small style="color:var(--mute)">No deadlines, no streaks, no timer. Come back whenever you feel like learning.</small>
@@ -185,7 +186,7 @@ function lesson(id) {
   app.innerHTML = `<div class="crumbs"><a href="#/">Vagupparai</a> / <a href="#/track/${t.id}">${esc(t.name)}</a></div>
   <div class="lesson">
     <article class="read">
-      <span class="mono" style="color:${t.color}">${esc(t.name)} · lesson ${t.lessons.indexOf(l) + 1} of ${t.lessons.length} · about ${l.mins} min</span>
+      <span class="mono" style="color:${t.color}">${esc(t.name)} · lesson ${t.lessons.findIndex(z => z.id === l.id) + 1} of ${t.lessons.length} · about ${l.mins} min</span>
       <h1>${esc(l.title)}</h1>
       ${teacher(l.say, 'vg-' + l.id)}
       ${l.body.map(p => `<p>${md(p)}</p>`).join('')}

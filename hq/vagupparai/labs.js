@@ -87,7 +87,7 @@ export const LABS = {
       const at = n => [POS[n][0] * W, POS[n][1] * H]; const k = ((now - t0) / 1400) % 1;
       edges.forEach(([a, b], i) => { const [x1, y1] = at(a), [x2, y2] = at(b), back = edges.some(([c, d]) => c === b && d === a) && i % 2; const bend = back ? 26 : 0; x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(x1, y1); x.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 - bend, x2, y2); x.stroke();
         const kk = (k + i * .13) % 1, qx = (1 - kk) ** 2 * x1 + 2 * (1 - kk) * kk * (x1 + x2) / 2 + kk ** 2 * x2, qy = (1 - kk) ** 2 * y1 + 2 * (1 - kk) * kk * ((y1 + y2) / 2 - bend) + kk ** 2 * y2; x.fillStyle = C.gold; x.beginPath(); x.arc(qx, qy, 3.5, 0, 7); x.fill() });
-      nodes.forEach(n => { const [px, py] = at(n), w = Math.max(54, n.length * 7.5 + 16); x.fillStyle = '#1C1020'; x.strokeStyle = n === 'Orchestrator' || n === 'Router' || n === 'Evaluator' ? C.lav : C.line; x.lineWidth = 1.5; x.beginPath(); x.roundRect(px - w / 2, py - 14, w, 28, 10); x.fill(); x.stroke(); txt(x, n, px, py + 4, C.ink, '12px Manrope, sans-serif', 'center') });
+      nodes.forEach(n => { const [px, py] = at(n), w = Math.max(54, n.length * 7.5 + 16); x.fillStyle = '#1C1020'; x.strokeStyle = n === 'Orchestrator' || n === 'Router' || n === 'Evaluator' ? C.lav : C.line; x.lineWidth = 1.5; x.beginPath(); x.roundRect ? x.roundRect(px - w / 2, py - 14, w, 28, 10) : x.rect(px - w / 2, py - 14, w, 28); x.fill(); x.stroke(); txt(x, n, px, py + 4, C.ink, '12px Manrope, sans-serif', 'center') });
       raf = requestAnimationFrame(frame) };
     raf = requestAnimationFrame(frame); el.addEventListener('lab:close', () => cancelAnimationFrame(raf));
     el.prepend(h('div', { className: 'row wrap' }, ...Object.keys(P).map(k => btn(k, () => { cur = k }))));
@@ -103,19 +103,21 @@ export const LABS = {
     el.append(note('Example prices: big model $3 and small model $0.25 per million tokens. Real prices differ by provider and change often; the shape of the saving is the lesson.'));
   },
   overfit(el) {
-    const r = rnd(7), f = x => Math.sin(x * 2.6) * .8, tr = Array.from({ length: 14 }, (_, i) => { const x = i / 13 * 2 - 1; return [x, f(x) + (r() - .5) * .5] }), te = Array.from({ length: 30 }, () => { const x = r() * 2 - 1; return [x, f(x) + (r() - .5) * .5] });
+    const r = rnd(7), f = x => Math.sin(x * 2.6) * .8, tr = Array.from({ length: 11 }, (_, i) => { const x = i / 10 * 2 - 1 + (r() - .5) * .08; return [x, f(x) + (r() - .5) * .6] }), te = Array.from({ length: 30 }, () => { const x = r() * 2 - 1; return [x, f(x) + (r() - .5) * .5] });
     let deg = 3;
     const fit = d => { const n = d + 1, A = Array.from({ length: n }, () => Array(n).fill(0)), b = Array(n).fill(0); tr.forEach(([x, y]) => { for (let i = 0; i < n; i++) { b[i] += y * x ** i; for (let j = 0; j < n; j++) A[i][j] += x ** (i + j) } }); for (let i = 0; i < n; i++) A[i][i] += 1e-9;
       for (let c = 0; c < n; c++) { let p = c; for (let r2 = c + 1; r2 < n; r2++) if (Math.abs(A[r2][c]) > Math.abs(A[p][c])) p = r2; [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]]; for (let r2 = c + 1; r2 < n; r2++) { const k = A[r2][c] / A[c][c]; for (let j = c; j < n; j++) A[r2][j] -= k * A[c][j]; b[r2] -= k * b[c] } }
       const w = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let j = i + 1; j < n; j++) s -= A[i][j] * w[j]; w[i] = s / A[i][i] } return x => w.reduce((s, c, i) => s + c * x ** i, 0) };
     const mse = (g, d) => d.reduce((s, [x, y]) => s + (g(x) - y) ** 2, 0) / d.length;
-    const errs = Array.from({ length: 12 }, (_, i) => { const g = fit(i + 1); return [mse(g, tr), Math.min(2, mse(g, te))] });
+    const errs = Array.from({ length: 10 }, (_, i) => { const g = fit(i + 1); return [mse(g, tr), mse(g, te)] }), EM = Math.max(...errs.flat()), sc = e => Math.sqrt(e / EM);
     const p = plot(el, .5, (x, W, H) => { const L = W * .58, g = fit(deg), X = v => 10 + (v + 1) / 2 * (L - 20), Y = v => H / 2 - v * H * .32;
       x.strokeStyle = C.line; x.strokeRect(4, 4, L - 8, H - 8); te.forEach(([a, b]) => { x.fillStyle = 'rgba(95,209,255,.55)'; x.beginPath(); x.arc(X(a), Y(b), 3, 0, 7); x.fill() }); tr.forEach(([a, b]) => { x.fillStyle = C.gold; x.beginPath(); x.arc(X(a), Y(b), 4, 0, 7); x.fill() });
       x.strokeStyle = C.rose; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= 200; i++) { const v = -1 + i / 100, yy = Math.max(-1.6, Math.min(1.6, g(v))); i ? x.lineTo(X(v), Y(yy)) : x.moveTo(X(v), Y(yy)) } x.stroke();
-      const ox = L + 20, ow = W - ox - 8, mx = 1; axes(x, W, H, ox); errs.forEach(([a, b], i) => { const px = ox + 4 + i / 11 * (ow - 8); x.fillStyle = C.gold; x.fillRect(px - 2, H - 34 - a / mx * (H - 50), 4, 4); x.fillStyle = C.sky; x.fillRect(px - 2, H - 34 - Math.min(1, b / mx) * (H - 50), 4, 4) });
-      const px = ox + 4 + (deg - 1) / 11 * (ow - 8); x.strokeStyle = C.rose; x.beginPath(); x.moveTo(px, 10); x.lineTo(px, H - 34); x.stroke(); txt(x, 'error', ox + 4, 14); txt(x, 'complexity →', W - 8, H - 12, C.mute, '12px JetBrains Mono, monospace', 'right'); txt(x, '● train', ox + 8, H - 12 + 0, C.gold); txt(x, '● test', ox + 76, H - 12, C.sky) });
-    el.append(slider('Model complexity (polynomial degree)', 1, 12, 1, deg, v => v, v => { deg = v; p.paint() }));
+      const ox = L + 20, ow = W - ox - 8, ph = H - 60, X2 = i => ox + 10 + i / 9 * (ow - 20), Y2 = e => H - 26 - sc(e) * ph; axes(x, W, H - 18, ox);
+      [[0, C.gold], [1, C.sky]].forEach(([k, col]) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); errs.forEach((e, i) => i ? x.lineTo(X2(i), Y2(e[k])) : x.moveTo(X2(i), Y2(e[k]))); x.stroke(); errs.forEach((e, i) => { x.fillStyle = col; x.beginPath(); x.arc(X2(i), Y2(e[k]), 3, 0, 7); x.fill() }) });
+      const px = X2(deg - 1); x.strokeStyle = C.rose; x.beginPath(); x.moveTo(px, 18); x.lineTo(px, H - 26); x.stroke();
+      txt(x, '● train error', ox + 6, 14, C.gold); txt(x, '● test error', ox + 112, 14, C.sky); txt(x, 'complexity →', W - 8, H - 6, C.mute, '12px JetBrains Mono, monospace', 'right') });
+    el.append(slider('Model complexity (polynomial degree)', 1, 10, 1, deg, v => v, v => { deg = v; p.paint() }));
     el.append(note('Gold dots train the curve; blue dots are new data it never saw. Push complexity up: the curve bends to hit every gold dot and misses the blue ones.'));
   },
   gd(el) {
