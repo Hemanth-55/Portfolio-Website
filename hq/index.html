@@ -280,7 +280,8 @@ const AGENTS = [
   {"id": "expert-fencing", "name": "Periya Marudhu", "role": "Fencing Expert", "d": "experts", "job": "The company's authority on Fencing: the game and its every decision point, every level from grassroots to pro, coaching, athletes, governance, and the management and business behind it.", "owns": "Whether a fencing model fits the real game", "lore": "The elder of the Marudhu brothers of Sivaganga, famed with the valari, who fought the East India Company and were executed in 1801.", "now": "Joined 17 Dec 2026: building the Fencing dossier; desk on the Sport Experts floor of the HQ.", "floor": "experts", "sport": "fencing"},
   {"id": "expert-bowling", "name": "Ottakoothar", "role": "Bowling Expert", "d": "experts", "job": "The company's authority on Bowling: the game and its every decision point, every level from grassroots to pro, coaching, athletes, governance, and the management and business behind it.", "owns": "Whether a bowling model fits the real game", "lore": "The 12th-century Chola court poet, famed for exact, cutting verse.", "now": "Joined 17 Dec 2026: building the Bowling dossier; desk on the Sport Experts floor of the HQ.", "floor": "experts", "sport": "bowling"},
   {"id": "expert-rifle", "name": "Alagumuthu Kone", "role": "Rifle Expert", "d": "experts", "job": "The company's authority on Rifle: the game and its every decision point, every level from grassroots to pro, coaching, athletes, governance, and the management and business behind it.", "owns": "Whether a rifle model fits the real game", "lore": "The 18th-century commander remembered as one of the first in the Tamil country to take up arms against the East India Company.", "now": "Joined 17 Dec 2026: building the Rifle dossier; desk on the Sport Experts floor of the HQ.", "floor": "experts", "sport": "rifle"},
-  {"id": "expert-skiing", "name": "Thirumangai Alvar", "role": "Skiing Expert", "d": "experts", "job": "The company's authority on Skiing: the game and its every decision point, every level from grassroots to pro, coaching, athletes, governance, and the management and business behind it.", "owns": "Whether a skiing model fits the real game", "lore": "The chieftain who became the last of the twelve Alvars, whose hymns praise shrines as far north as Badrinath in the Himalayas.", "now": "Joined 17 Dec 2026: building the Skiing dossier; desk on the Sport Experts floor of the HQ.", "floor": "experts", "sport": "skiing"}
+  {"id": "expert-skiing", "name": "Thirumangai Alvar", "role": "Skiing Expert", "d": "experts", "job": "The company's authority on Skiing: the game and its every decision point, every level from grassroots to pro, coaching, athletes, governance, and the management and business behind it.", "owns": "Whether a skiing model fits the real game", "lore": "The chieftain who became the last of the twelve Alvars, whose hymns praise shrines as far north as Badrinath in the Himalayas.", "now": "Joined 17 Dec 2026: building the Skiing dossier; desk on the Sport Experts floor of the HQ.", "floor": "experts", "sport": "skiing"},
+  {"id": "nachellaiyar", "name": "Nachellaiyar", "role": "Hemi's Teacher · Vagupparai", "d": "lead", "floor": "roof", "job": "Teaches Hemi one-to-one in the Vagupparai classroom on the roof: AI engineering, agent orchestration, machine learning, consulting, and the sports industry in the US, India and Europe. Explains with pictures and small experiments, at his pace, with no deadlines.", "owns": "How Hemi learns: the lesson plan, the explanations and the practice", "lore": "The Sangam poet Kakkai Padiniyar Nachellaiyar, honoured by the Chera king for her verses in the Pathitrupathu.", "now": "Joined on 27 Dec 2026: setting up the Vagupparai dashboard and the first lessons."}
 ];
 
 /* ---------- renderer ---------- */
@@ -963,7 +964,7 @@ const SKIN = ['#C58C62', '#A8714A', '#8D5B3B', '#D6A47C', '#B97E55', '#7A4E33', 
 const SUITS = ['#1B2233', '#262A33', '#14161C', '#3A3F48', '#1F2B3F', '#2E2A26', '#30343C', '#1A2A2A', '#4A4038'];
 const SHIRTS = ['#F6F3EE', '#DCE8F4', '#F2EEE6', '#E8EEF2', '#FFFFFF'];
 const HAIRC = ['#14100E', '#1E1611', '#2B1D14', '#3A2A1E', '#0E0C0B', '#56504A'];
-const FEM = new Set(['kuyili', 'kundavai', 'kannagi', 'mangammal', 'avvaiyar', 'manimekalai', 'velu', 'poonguzhali', 'mariamman', 'meenakshi', 'sembiyan', 'andal']);
+const FEM = new Set(['nachellaiyar', 'kuyili', 'kundavai', 'kannagi', 'mangammal', 'avvaiyar', 'manimekalai', 'velu', 'poonguzhali', 'mariamman', 'meenakshi', 'sembiyan', 'andal']);
 const hsh = (str, k = 0) => { let h = 2166136261 ^ k; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0) / 4294967296 };
 const pickOf = (arr, id, k) => arr[Math.floor(hsh(id, k) * arr.length) % arr.length];
 function lookFor(a, i) { const id = a.id, f = FEM.has(id), r = k => hsh(id, k);
@@ -973,6 +974,7 @@ function lookFor(a, i) { const id = a.id, f = FEM.has(id), r = k => hsh(id, k);
     suit: pickOf(SUITS, id, 10), shirt: pickOf(SHIRTS, id, 11), tie: r(12) < .78 ? DEPTS[a.d].color : null, f };
   if (a.human) Object.assign(L, { h: 1.03, b: 1.04, skin: '#A8714A', hair: 'wavy', hairCol: '#14100E', beard: 'full', glasses: false, suit: '#1E2638', shirt: '#F4EFE8', tie: '#8A1C2B' });
   if (a.id === 'tamil') Object.assign(L, { suit: '#101218', tie: '#C9A24A', glasses: false });
+  if (a.id === 'nachellaiyar') Object.assign(L, { suit: '#E6D8C0', shirt: '#7A1F2E', tie: null, hair: 'bun', hairCol: '#1A1310', glasses: true, skin: '#9C6A48' }); // the professor: ivory blazer, wine silk, reading glasses
   return L }
 const LOOK = {};
 const shade = (hex, k) => '#' + new THREE.Color(hex).offsetHSL(0, 0, k).getHexString();
@@ -1488,6 +1490,68 @@ const HELI = {};
   FTAG('Helipad · VIP', -37, y + .5, -4, 'roof'); FTAG('Smoking lounge', -44.3, y + .5, 9.5, 'roof'); FTAG('Sky terrace', -26, y + .5, -12, 'roof');
 })();
 
+/* ---------- Vagupparai, வகுப்பறை (Hemi, Dec 27): his classroom on the east rooftop deck. Nachellaiyar, his teacher, is always in.
+   A recliner faces a smart board; touch the board and the learning dashboard opens. The glass turns to frosted privacy glass at the wall switch. ---------- */
+const VAG = { k: 0, target: 0, mats: [] };
+(function buildVagupparai() {
+  const y = FY.roof, g = new THREE.Group(), cx = 48.5, cz = 0, w = 15, d = 12, h = 3.8, x0 = cx - w / 2, x1 = cx + w / 2; scene.add(g);
+  VAG.c = [cx, cz];
+  // the deck, cantilevered off the east face on steel trusses, with a glass balustrade and a brass rail
+  add(box(19, .5, 20, FM.concreteD), 47.6, y - .25, 0, g);
+  for (let z = -8; z <= 8; z += 4) { const b = add(box(.4, .4, 14, M.steel), 44, y - 4.2, z, g); b.rotation.z = -.55; b.rotation.y = Math.PI / 2; add(box(18, .35, .35, M.steel), 47.6, y - .7, z, g) }
+  [[47.6, -10, 19, 0], [47.6, 10, 19, 0], [57.1, 0, 20, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, 1.1), FM.glass), x, y + .55, z, g); p.rotation.y = r; add(box(ww, .07, .1, M.brass), x, y + 1.12, z, g).rotation.y = r });
+  // the room: walnut floor, a soft rug, a ceiling of light panels, brass posts and privacy glass all round
+  add(new THREE.Mesh(new THREE.BoxGeometry(w, .06, d), FM.walnut), cx, y + .03, cz, g);
+  add(cyl(3.2, 3.2, .02, mat('#D9CBB5', { roughness: 1 }), 40), cx - 1.6, y + .07, cz, g);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(w, d), CLEAR), cx, y + h, cz, g).rotation.x = -Math.PI / 2; // a glass roof you can look through, framed in brass
+  [[cx, -d / 2, w + .2, .14], [cx, d / 2, w + .2, .14]].forEach(([x, z, a, b]) => add(box(a, .14, b, M.brass), x, y + h, z, g)); [x0, x1].forEach(x => add(box(.14, .14, d, M.brass), x, y + h, cz, g));
+  for (let i = 0; i < 4; i++) add(box(w - 2, .02, .35, FM.panel), cx, y + h - .02, cz - 4.5 + i * 3, g);
+  for (const [x, z] of [[x0, -d / 2], [x1, -d / 2], [x0, d / 2], [x1, d / 2], [x0, 0]]) add(box(.12, h, .12, M.brass), x, y + h / 2, z, g);
+  // privacy glass: clear when open, frosted warm white when Hemi wants the room to himself
+  const glassM = () => { const m = new THREE.MeshStandardMaterial({ color: '#E8F0F5', roughness: .05, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }); VAG.mats.push(m); return m };
+  [[cx, -d / 2, w, 0], [cx, d / 2, w, 0], [x1, cz, d, Math.PI / 2], [x0, -3.6, 4.8, Math.PI / 2], [x0, 3.6, 4.8, Math.PI / 2]].forEach(([x, z, ww, r]) => { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(ww, h), glassM()), x, y + h / 2, z, g); p.rotation.y = r });
+  add(new THREE.Mesh(new THREE.PlaneGeometry(.06, h), M.brass), x0, y + h / 2, -1.2, g).rotation.y = Math.PI / 2; // the door gap between the two west panes
+  // the smart board on the east wall: touch it to open the learning dashboard
+  VAG.boardTex = staticTex(1600, 800, (c, W, H) => { const gr = c.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0B0E1A'); gr.addColorStop(1, '#141028'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#FFC857'; c.font = `500 34px ${MONO}`; if ('letterSpacing' in c) c.letterSpacing = '6px'; c.fillText('VAGUPPARAI · வகுப்பறை', 70, 92); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.fillStyle = '#FFF3EA'; c.font = `400 76px ${DISP}`; c.fillText('Pick a topic. Start learning.', 70, 190);
+    c.fillStyle = 'rgba(255,243,234,.62)'; c.font = `400 34px ${MONO}`; c.fillText('No deadlines. No time limits. Touch to begin.', 72, 250);
+    const T = [['AI engineering', '#5FD1FF'], ['Agent orchestration', '#B9A3FF'], ['Machine learning', '#2EC4B6'], ['Consulting', '#FFC857'], ['Sports industry', '#FF7A5C'], ['AI in sport', '#FF3D7F']];
+    T.forEach(([t, col], i) => { const bx = 70 + (i % 3) * 490, by = 320 + Math.floor(i / 3) * 210; c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(bx, by, 450, 180); c.fillStyle = col; c.fillRect(bx, by, 450, 8);
+      c.fillStyle = '#FFF3EA'; c.font = `500 40px ${DISP}`; c.fillText(t, bx + 28, by + 80); c.fillStyle = 'rgba(255,243,234,.18)'; c.fillRect(bx + 28, by + 126, 394, 10); c.fillStyle = col; c.fillRect(bx + 28, by + 126, 394 * [.35, .2, .5, .1, .25, .4][i], 10) }) });
+  VAG.board = add(new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: VAG.boardTex, toneMapped: false })), x1 - .25, y + 2.05, cz, g); VAG.board.rotation.y = -Math.PI / 2;
+  add(box(.12, 3.45, 6.65, M.darkwood), x1 - .14, y + 2.05, cz, g); add(box(.3, .06, 6.2, M.brass), x1 - .3, y + .42, cz, g);
+  VAG.board.userData.agent = '@vagupparai';
+  // the recliner: deep leather, back tipped, footrest up, facing the board; a side table with filter coffee and a reading lamp
+  { const r = grp(cx - 1.4, cz + .2, -Math.PI / 2, g); r.position.y = y;
+    add(box(1.1, .32, 1, M.leatherD), 0, .2, 0, r); add(box(1, .2, .95, M.leather), 0, .46, 0, r);
+    const back = add(box(1, 1.1, .26, M.leather), 0, .98, .52, r); back.rotation.x = .42; add(box(.6, .26, .22, M.leather), 0, 1.5, .78, r).rotation.x = .42;
+    const rest = add(box(1, .16, .7, M.leather), 0, .4, -.72, r); rest.rotation.x = -.35;
+    [-1, 1].forEach(s => add(box(.18, .4, 1, M.leatherD), s * .56, .6, .05, r)) }
+  { const t = grp(cx - 1.4, cz - 1.3, 0, g); t.position.y = y; add(cyl(.32, .32, .05, M.darkwood, 20), 0, .62, 0, t); add(cyl(.04, .04, .6, M.brass, 8), 0, .31, 0, t);
+    add(cyl(.06, .05, .1, mat('#C9C2B6', { metalness: .6, roughness: .25 }), 14), .1, .7, .05, t); add(cyl(.02, .02, 1.3, M.brass, 6), -.15, 1.27, -.1, t); add(cyl(.14, .2, .2, FM.warm, 14), -.15, 1.95, -.1, t) }
+  // the teacher's lectern by the board, plants in the corners, and her book stack
+  add(box(.6, 1.1, .5, M.darkwood), x1 - 1.6, y + .55, cz - 3.9, g); add(box(.66, .05, .56, M.brass), x1 - 1.6, y + 1.12, cz - 3.9, g);
+  for (const [x, z] of [[x0 + .7, -d / 2 + .7], [x1 - .7, d / 2 - .7], [x0 + .7, d / 2 - .7]]) { add(cyl(.3, .24, .6, mat('#2A2420', { roughness: .6 }), 16), x, y + .3, z, g); add(new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 1), mat('#3E7A45', { roughness: .9 })), x, y + 1.15, z, g) }
+  [0, 1, 2].forEach(i => add(box(.42, .08, .3, mat(['#8A1C2B', '#1E2638', '#C9A24A'][i])), x1 - 1.6, y + 1.19 + i * .08, cz - 3.9, g));
+  // the wall switch for the privacy glass, by the door
+  VAG.sw = add(box(.12, .34, .22, mat('#141418', { emissive: '#7DFFB0', emissiveIntensity: .6 })), x0 + .1, y + 1.3, -1.6, g); VAG.sw.userData.agent = '@privacy';
+  // the name, outside, facing the office and the terrace
+  add(textPlane(4.6, .62, (c, w2, h2) => { c.fillStyle = '#FFC857'; c.font = `500 104px ${MONO}`; c.fillText('VAGUPPARAI', 24, 150); c.font = `400 86px ${DISP}`; c.fillStyle = '#FFE3B0'; c.fillText('வகுப்பறை', 720, 150) }, 1300, 220), x0 - .03, y + h - .45, 3.6, g).rotation.y = -Math.PI / 2;
+  VAG.light = new THREE.PointLight('#FFD9A8', 0, 22, 2); VAG.light.position.set(cx - 1.5, y + 3.3, cz); scene.add(VAG.light);
+  VAG.light2 = new THREE.PointLight('#CFE2FF', 0, 14, 2); VAG.light2.position.set(x1 - 2.2, y + 2.6, cz); scene.add(VAG.light2);
+  // a soft cove of warm light along the foot of the glass, the 'smart room' glow
+  [[cx, -d / 2 + .08, w - .4, 0], [cx, d / 2 - .08, w - .4, 0]].forEach(([x, z, ww]) => add(box(ww, .04, .06, FM.warm), x, y + .08, z, g));
+  queueMicrotask(() => { floorPerson('nachellaiyar', x1 - 1.4, y, cz - 2.6, -Math.PI / 2 - .5, 'stand'); pickables.push(VAG.board, VAG.sw) });
+  noShadow(g);
+  FTAG('Vagupparai · classroom', cx, y + .5, d / 2 + 1.2, 'roof');
+  VAG.step = (dt, n) => { VAG.k += (VAG.target - VAG.k) * Math.min(1, dt * 3); const k = VAG.k;
+    VAG.mats.forEach(m => { m.opacity = .16 + .76 * k; m.color.setRGB(.91 + .09 * k, .94 + .02 * k, .96 - .1 * k); m.roughness = .05 + .8 * k });
+    VAG.sw.material.emissive.set(k > .5 ? '#FFB06A' : '#7DFFB0'); VAG.light.intensity = 18 + 52 * n; VAG.light2.intensity = 8 + 22 * n };
+})();
+function openClass() { location.href = '/hq/vagupparai/' }
+function togglePrivacy() { VAG.target = VAG.target ? 0 : 1 }
+
 /* ---------- the glass elevator (Hemi, Dec 15): a capsule in a U-shaped glass tunnel, up out of the office, over, and down onto the helipad terrace ---------- */
 const ELEV = { p: 0, dir: 1, wait: 4, T: 10, pos: new THREE.Vector3(), ride: false };
 (function buildElevator() {
@@ -1857,7 +1921,7 @@ const CORE = new THREE.Vector3(8, FY.core, 0);
   MOREX.push((t, dt) => { if (FLOOR !== 'core') return; tesseract(t); ledTex.offset.y = (t * .02) % 1 }) }
 { const anchor = grp(CORE.x, CORE.z); anchor.position.y = FY.core; import('./tamil-central.js').then(m => { m.mount({ THREE, scene, camera, renderer, anchor, scale: 1 }); TV = m }).catch(() => {}) }
 const FLOORS = {
-  roof: { n: 'Roof', name: 'Sky terrace', maxD: 70, min: new THREE.Vector3(-48, 0, -16), max: new THREE.Vector3(36, 19, 16), pmin: .35, pmax: 1.4 },
+  roof: { n: 'Roof', name: 'Sky terrace', maxD: 70, min: new THREE.Vector3(-48, 0, -16), max: new THREE.Vector3(56, 19, 16), pmin: .35, pmax: 1.4 },
   office: { n: '60', name: 'The office', maxD: 80, min: BOUND_MIN, max: BOUND_MAX, pmin: .35, pmax: 1.32 },
   gym: { n: '59', name: 'Gym and spa washrooms', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.gym + .5, -12.5), max: new THREE.Vector3(34, FY.gym + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
   pool: { n: '58', name: 'Pool, spa and lounge', room: [-20, 36, -14, 14], maxD: 12, min: new THREE.Vector3(-18, FY.pool + .5, -12.5), max: new THREE.Vector3(34, FY.pool + 3.5, 12.5), pmin: 1.0, pmax: 1.55 },
@@ -2127,7 +2191,7 @@ function walkTo(e) { const b = canvas.getBoundingClientRect(); mouse.set((e.clie
   const off = camera.position.clone().sub(controls.target); if (off.length() > 14) off.setLength(14); flyTo(HIT.clone().add(off), HIT.clone(), .9, { lift: 0 }); drift = 0; return true }
 canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const now = performance.now();
   if (now - TAP.t < 320 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 30) { TAP.t = 0; walkTo(e); return } TAP.t = now; TAP.x = e.clientX; TAP.y = e.clientY;
-  const id = pick(e); id ? select(id) : close() });
+  const id = pick(e); if (id === '@vagupparai') return openClass(); if (id === '@privacy') return togglePrivacy(); id ? select(id) : close() });
 /* W A S D (or Q/E to turn) walk the camera across the floor on a laptop */
 const KEYS = new Set(); addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); if ('wasdqe'.includes(k) && k.length === 1) { KEYS.add(k); if (tour) stopTour(); controls.autoRotate = false } });
 addEventListener('keyup', e => KEYS.delete(e.key.toLowerCase())); addEventListener('blur', () => KEYS.clear());
@@ -2271,6 +2335,7 @@ const STEPS = [
   { k: 'News room', at: 103.85, txt: 'Beside the elevator on the roof terrace: the news room, where the AI News and Job Hunter agents work for the company.', enter: () => view(-26.5, 12.6, 23, -33.2, 8.9, 11, 2.6, { lift: 3, swing: -5 }, .03), done: e => e > 5.5 },
   { k: 'Helipad', txt: 'Hemi\'s helicopter, in gloss black and gold, on the VIP helipad.', enter: () => view(-62, 16, -14, -37, 8.4, -4, 2.8, { lift: 4, swing: -6 }, .02), done: e => e > 5 },
   { k: 'Smoking lounge', txt: 'A separate glass lounge on the terrace, away from the office air.', enter: () => view(-36, 12, 23, -44.3, 8.6, 9.5, 2.6, { lift: 3, swing: 5 }, .02), done: e => e > 4.8 },
+  { k: 'Vagupparai', txt: 'On the east deck, Vagupparai: Hemi\'s classroom, where his teacher Nachellaiyar teaches him AI, data and the business of sport.', enter: () => view(36.5, 12.4, 12.5, 51, 8.9, -.5, 3, { lift: 3, swing: 6 }, .02), done: e => e > 5.5 },
   { k: 'On the roof', txt: 'Our name runs across Hemi\'s photo, all the way round the tower, for the whole city to see.', enter: () => view(CX - 70, -20, -D / 2 - 150, CX, CITY_Y + TOWER_H * .37, -D / 2, 3.2, { lift: 8, swing: -6 }, .015), done: e => e > 5.5 },
   { k: 'The billboards', keep: 1, txt: 'On both sides of our tower, facing the city: the question we exist to answer, and the proof behind it.', enter: () => { BILL.off = clock.elapsedTime + 3.4; flyTo(BILL.cam.clone(), BILL.target.clone(), 3.8, { lift: 12, swing: 10, lead: .15 }); drift = .006 }, done: e => e > 3.4 + BILL.T * 3 - BILL.F },
   floorStep('Gym', 'Gym', 'Floor 59: the gym, with cardio by the window and weights in the middle.'),
@@ -2356,6 +2421,7 @@ const PLACES = [
   { f: 'roof', k: 'Glass elevator', d: 'Office · 60 to the roof. A glass capsule rides a U-shaped glass tunnel from the office up and over to the helipad.', v: [-42, 19, 33, -23.5, 10.5, 13] },
   { f: 'roof', k: 'News room', d: 'Roof · west terrace, beside the glass elevator. The AI News and Job Hunter agents work here.', v: [-26.5, 12.6, 23, -33.2, 8.9, 11] },
   { f: 'roof', k: 'Helipad', d: 'Roof · west sky terrace. VIP arrivals land here, next to the office.', v: [-14, 24, 22, -37, 7.6, -4] },
+  { f: 'roof', k: 'Vagupparai', d: "Roof · east deck. Hemi's classroom, with his teacher Nachellaiyar. Touch the board to open the learning dashboard; the switch by the door frosts the glass.", v: [36.5, 12.4, 12.5, 51, 8.9, -.5] },
   { f: 'roof', k: 'Smoking lounge', d: 'Roof · its own glass room on the terrace, away from the office air.', v: [-36, 12, 23, -44.3, 8.6, 9.5] },
   { f: 'gym', k: 'Gym', d: 'Floor 59 · lift down one floor. Cardio by the window, weights in the middle.', v: [30, FY.gym + 3.2, 9, 8, FY.gym + 1.4, -6] },
   { f: 'gym', k: 'Cricket net', d: "Floor 59 · south side. Tamil's touch: a full-length net with a bowling machine.", v: [17.2, FY.gym + 1.9, 6.6, 23.2, FY.gym + .8, 9.5] },
@@ -2505,7 +2571,7 @@ function loop() {
     mood += ((tour ? 1 : 0) - mood) * Math.min(1, dt * 1.5); LAMP.emissiveIntensity = .3 + .5 * n + .5 * mood; renderer.toneMappingExposure = 1.05 - .12 * mood }
   // the roof: a critically damped spring toward open or shut
   if (RM) ROOF.x = ROOF.target; else { const k = 7, c = 2 * Math.sqrt(k); ROOF.v += (k * (ROOF.target - ROOF.x) - c * ROOF.v) * dt; ROOF.x += ROOF.v * dt }
-  gable(ROOF.x); elevStep(dt);
+  gable(ROOF.x); elevStep(dt); VAG.step(dt, SKY.night.value);
   billboard(t, SKY.night.value); extras(t, dt, SKY.night.value);
   precip(dt, t);
   if (tour) { const S = STEPS[tour.i], e = t - tour.t0, song = (window.TamilHost?.musicTime?.() ?? -1) >= 0;
