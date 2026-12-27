@@ -84,7 +84,7 @@ export const LABS = {
     const p = plot(el, .45, () => {}); const cv = p.cv;
     const frame = now => { const [W, H] = p.size(); const x = cv.getContext('2d'); const dpr = cv.width / W; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
       const edges = P[cur].flatMap(e => e.length > 2 ? e.slice(1).map((n, i) => [e[i], n]) : [e]); const nodes = [...new Set(edges.flat())];
-      const at = n => [POS[n][0] * W, POS[n][1] * H]; const k = ((now - t0) / 1400) % 1;
+      const at = n => { const w = Math.max(54, n.length * 7.5 + 16) / 2 + 3; return [Math.min(W - w, Math.max(w, POS[n][0] * W)), POS[n][1] * H] }; const k = ((now - t0) / 1400) % 1;
       edges.forEach(([a, b], i) => { const [x1, y1] = at(a), [x2, y2] = at(b), back = edges.some(([c, d]) => c === b && d === a) && i % 2; const bend = back ? 26 : 0; x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(x1, y1); x.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 - bend, x2, y2); x.stroke();
         const kk = (k + i * .13) % 1, qx = (1 - kk) ** 2 * x1 + 2 * (1 - kk) * kk * (x1 + x2) / 2 + kk ** 2 * x2, qy = (1 - kk) ** 2 * y1 + 2 * (1 - kk) * kk * ((y1 + y2) / 2 - bend) + kk ** 2 * y2; x.fillStyle = C.gold; x.beginPath(); x.arc(qx, qy, 3.5, 0, 7); x.fill() });
       nodes.forEach(n => { const [px, py] = at(n), w = Math.max(54, n.length * 7.5 + 16); x.fillStyle = '#1C1020'; x.strokeStyle = n === 'Orchestrator' || n === 'Router' || n === 'Evaluator' ? C.lav : C.line; x.lineWidth = 1.5; x.beginPath(); x.roundRect ? x.roundRect(px - w / 2, py - 14, w, 28, 10) : x.rect(px - w / 2, py - 14, w, 28); x.fill(); x.stroke(); txt(x, n, px, py + 4, C.ink, '12px Manrope, sans-serif', 'center') });
