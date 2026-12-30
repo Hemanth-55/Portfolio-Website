@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cric Secrets dashboard · AI engineering · Cric Secrets HQ</title>
+<meta name="description" content="How Cric Secrets is built: every AI agent under a contract, one LLM gateway, guardrails, hybrid retrieval, a task router, evals, and machine learning models tested on data they never saw. Built and tested versus planned, honestly labelled.">
+<meta name="theme-color" content="#0B0E1A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27none%27 stroke=%27%235FD1FF%27 stroke-width=%273%27/%3E%3Ccircle cx=%2724%27 cy=%278%27 r=%274%27 fill=%27%23FFC857%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--night:#0B0E1A;--card:rgba(235,242,255,.045);--card2:rgba(235,242,255,.08);--line:rgba(200,215,255,.13);--ink:#F2F5FF;--mute:#A9B1C9;--gold:#FFC857;--rose:#FF3D7F;--teal:#2EC4B6;--sky:#5FD1FF;--lilac:#B9A3FF;--coral:#FF7A5C;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--body:"Manrope",system-ui,sans-serif;--eo:cubic-bezier(.16,1,.3,1);--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--night);color:var(--ink);font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(1100px 560px at 88% -10%,rgba(95,209,255,.13),transparent 60%),radial-gradient(900px 500px at -10% 8%,rgba(185,163,255,.09),transparent 60%),var(--night)}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.mono{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:12px max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));background:rgba(11,14,26,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;white-space:nowrap}.logo b{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(100deg,#5FD1FF,#B9A3FF 50%,#FFC857);-webkit-background-clip:text;background-clip:text;color:transparent}.logo span{color:var(--mute);font-size:14px}
+.top nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s}
+.pill:hover{background:var(--card2);border-color:rgba(255,200,87,.4)}
+.tabs{position:sticky;top:65px;z-index:9;display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:12px 20px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--night) 70%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none;transition:color .2s,background .2s,border-color .2s}
+.tab[aria-current="page"]{color:#0B0E1A;background:var(--ink);border-color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 80px}
+section[hidden]{display:none}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:20px}
+h1.big{font:400 clamp(38px,6vw,72px)/.95 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;margin:8px 0 12px}
+.lead{color:#D9DFF0;font-size:17px;max-width:64ch}
+h2.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:40px 0 14px;font-size:22px}
+h2.sec small{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right}
+/* the CEO's note */
+.who{display:flex;gap:14px;align-items:flex-start;margin-top:18px}
+.av{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1E2A4A,#0E1224);border:1.5px solid var(--sky);font:400 22px Anton,sans-serif;color:var(--sky)}
+.bubble{padding:14px 16px;border-radius:var(--r);background:var(--card2);border:1px solid var(--line);max-width:760px}
+.bubble b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.stat{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font:600 34px/1.1 var(--body);letter-spacing:-.01em}.stat small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.stack{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:14px 0 8px;background:rgba(255,255,255,.06)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:7px}.legend i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+/* status chips */
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+/* pipeline */
+.pipe{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:4px}
+.node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.node:hover{border-color:rgba(95,209,255,.45)}.node[aria-pressed="true"]{border-color:var(--sky);background:rgba(95,209,255,.09)}
+.node .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font:500 12px var(--mono);transition:border-color .3s,color .3s,background .3s}
+.node.on .n{border-color:var(--sky);color:var(--sky);background:rgba(95,209,255,.12)}
+.node b{font-size:14px}
+.pipe-d{margin-top:12px;min-height:3.2em;color:#D9DFF0;font-size:15px}
+/* technique cards */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.chip{min-height:38px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13.5px;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--gold)}.chip[aria-pressed="true"]{background:var(--gold);color:#1A1405;border-color:var(--gold);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+details.tech{border-radius:16px;border:1px solid var(--line);background:var(--card);transition:background .2s,border-color .2s;overflow:hidden}
+details.tech[open]{background:var(--card2);border-color:rgba(200,215,255,.24)}
+details.tech summary{list-style:none;cursor:pointer;display:grid;gap:8px;padding:16px 16px 14px}
+details.tech summary::-webkit-details-marker{display:none}
+.tech .row1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tech .gname{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tech h3{font-size:17px;line-height:1.3}.tech p.plain{color:var(--mute);font-size:14px}
+.tech .more{padding:0 16px 16px;display:grid;gap:10px}
+.kv{display:grid;gap:2px}.kv small{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sky)}.kv span{font-size:14px;color:#E3E8F6}
+/* agents */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1;min-width:220px;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:15px}
+.search::placeholder{color:var(--mute)}
+.alist{display:grid;gap:8px}
+details.agent{border-radius:14px;border:1px solid var(--line);background:var(--card)}
+details.agent[open]{background:var(--card2)}
+details.agent summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:52px}
+details.agent summary::-webkit-details-marker{display:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.agent .nm b{display:block;font-size:15px}.agent .nm small{color:var(--mute);font-size:13px}
+.agent .dp{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badges{display:flex;gap:6px;justify-content:flex-end}
+.bdg{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--mute);white-space:nowrap}
+.bdg.gold{color:var(--gold);background:rgba(255,200,87,.1)}
+.agent .body{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 16px 16px 38px}
+.count{color:var(--mute);font-size:13px;margin:-4px 0 12px}
+/* models */
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.model h3{font-size:18px;margin:6px 0 2px}.model p{color:var(--mute);font-size:14px}
+.cmp{margin-top:14px;display:grid;gap:8px}
+.cmp .ln{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.cmp .tr{height:10px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.cmp .tr i{display:block;height:100%;border-radius:9px;background:var(--c);width:0;transition:width .8s var(--eo)}
+.cmp output{font:500 13px var(--mono);color:var(--ink);text-align:right}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+/* evals */
+.egrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.bars{display:grid;gap:12px;margin-top:10px}
+.bar3{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:14px}
+.bar3 .tr{height:14px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden}.bar3 .tr i{display:block;height:100%;border-radius:9px;background:var(--c);width:0;transition:width .8s var(--eo)}
+.bar3 output{font:600 14px var(--body);text-align:right}
+.suite{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.suite:last-child{border:0}
+.suite b{font:600 14px var(--mono)}
+.ring{display:grid;place-items:center;margin:8px auto 4px}
+ul.nyet{list-style:none;display:grid;gap:8px}ul.nyet li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:14.5px;color:#D9DFF0}ul.nyet li::before{content:"○";color:var(--gold)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:12.5px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+@media (max-width:980px){.tgrid{grid-template-columns:1fr 1fr}.pipe{grid-template-columns:repeat(4,1fr)}.egrid{grid-template-columns:1fr}}
+@media (max-width:640px){main{padding:4px 14px 70px}.tabs{padding:10px 14px;top:61px}.logo span{display:none}.stats{grid-template-columns:1fr 1fr}.stat b{font-size:28px}.tgrid,.mgrid{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(2,1fr)}details.agent summary{grid-template-columns:10px minmax(0,1fr) auto}.agent .dp{display:none}.agent .body{grid-template-columns:1fr;padding-left:16px}
+  .cmp .ln{grid-template-columns:96px 1fr 50px}.bar3{grid-template-columns:84px 1fr 50px}.lead{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#/" aria-label="Cric Secrets dashboard home"><b>Cric Secrets</b><span>AI engineering dashboard</span></a>
+  <nav><a class="pill" href="/hq/">← HQ</a></nav>
+</header>
+<nav class="tabs" aria-label="Dashboard sections">
+  <a class="tab" href="#/" data-t="overview">Overview</a>
+  <a class="tab" href="#/techniques" data-t="techniques">Techniques</a>
+  <a class="tab" href="#/agents" data-t="agents">Agents</a>
+  <a class="tab" href="#/models" data-t="models">Models</a>
+  <a class="tab" href="#/evals" data-t="evals">Evals</a>
+</nav>
+<main id="app" aria-live="polite"><div class="empty">Loading the dashboard…</div></main>
+<footer id="foot">Beta. Every number here is produced by code in the Cric Secrets repo (contracts, eval runs and tests), not typed by hand. Status is honest: tested means built and measured; built means the code is ready but not run live yet.</footer>
+<script type="module">
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = v => Math.round(v * 100) + '%';
+const ST = { tested: ['Tested', 'var(--teal)'], live: ['Live', 'var(--gold)'], built: ['Built, not run yet', 'var(--sky)'], blocked: ['Waiting', 'var(--coral)'], planned: ['Planned', 'var(--mute)'] };
+const GROUPS = { agents: 'Agents & LLMs', ml: 'Machine learning', ops: 'Engineering' };
+const chip = s => `<span class="st" style="--c:${ST[s][1]}">${ST[s][0]}</span>`;
+let D, state = { g: 'all', q: '', dept: 'all' };
+
+const go = () => { const t = (location.hash.replace(/^#\/?/, '') || 'overview').split('/')[0];
+  document.querySelectorAll('.tab').forEach(a => a.setAttribute('aria-current', a.dataset.t === t ? 'page' : 'false'));
+  (VIEWS[t] || VIEWS.overview)(); window.scrollTo({ top: 0 }); requestAnimationFrame(() => document.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w)) };
+
+const VIEWS = {
+  overview() {
+    const s = D.stats, bs = D.by_status, tot = D.techniques.length;
+    app.innerHTML = `
+    <p class="mono" style="color:var(--sky);margin-top:14px">Rooftop screen · Cric Secrets HQ</p>
+    <h1 class="big">How Cric Secrets<br>is built</h1>
+    <p class="lead">Every AI agent works under a contract and goes through one gateway, with guardrails, retrieval and tests. Every model is scored on matches it never saw. Here is all of it, with what is tested, what is built and waiting, and what comes next.</p>
+    <div class="who"><div class="av" aria-hidden="true">T</div><div class="bubble"><b>Tamil · CEO</b>We draft, measure and check. Hemi approves anything that leaves the company. If a number is on this screen, a script produced it.</div></div>
+    <div class="stats">
+      <div class="stat"><b>${s.agents}</b><small>agents under a checked contract</small></div>
+      <div class="stat"><b>${s.working}<span style="color:var(--mute);font-size:.55em"> / ${s.techniques}</span></b><small>AI engineering techniques tested or live</small></div>
+      <div class="stat"><b>${s.tests_passed}</b><small>automated tests passing${s.tests_failed ? `, ${s.tests_failed} failing` : ''}</small></div>
+      <div class="stat"><b>$${s.cost_usd}</b><small>spent on models: free tiers only</small></div>
+    </div>
+    <div class="stack" role="img" aria-label="Techniques by status">${Object.keys(ST).filter(k => bs[k]).map(k => `<i style="width:${bs[k] / tot * 100}%;background:${ST[k][1]}"></i>`).join('')}</div>
+    <div class="legend">${Object.keys(ST).filter(k => bs[k]).map(k => `<span style="--c:${ST[k][1]}"><i></i>${ST[k][0]} · ${bs[k]}</span>`).join('')}</div>
+
+    <h2 class="sec">How a job flows<small>Tap a step</small></h2>
+    <div class="panel"><div class="pipe" role="group" aria-label="Pipeline">${D.pipeline.map((p, i) => `<button class="node" type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="n">${i + 1}</span><b>${esc(p.k)}</b></button>`).join('')}</div>
+    <p class="pipe-d" id="pd">${esc(D.pipeline[0].d)}</p></div>
+
+    <h2 class="sec">Where the work is<small>Open a group</small></h2>
+    <div class="tgrid">${Object.entries(GROUPS).map(([g, n]) => { const T = D.techniques.filter(t => t.g === g), ok = T.filter(t => t.status === 'tested' || t.status === 'live').length;
+      return `<a class="panel" href="#/techniques/${g}" style="text-decoration:none;display:grid;gap:8px"><span class="mono" style="color:var(--mute)">${T.length} techniques</span><h3 style="font-size:19px">${n}</h3><p style="color:var(--mute);font-size:14px">${esc(T.slice(0, 3).map(t => t.name).join(' · '))}…</p><span style="font-size:14px">${ok} tested or live</span></a>` }).join('')}</div>
+
+    <h2 class="sec">Not yet<small>Next on the list</small></h2>
+    <div class="panel"><ul class="nyet">${D.not_yet.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+    // the pipeline: tap a step, and a soft highlight walks the steps when nothing is pressed
+    const nodes = [...app.querySelectorAll('.node')], pd = $('#pd'); let cur = 0, auto = true;
+    const set = i => { cur = i; nodes.forEach((n, j) => { n.classList.toggle('on', j <= i); n.setAttribute('aria-pressed', j === i) }); pd.textContent = D.pipeline[i].d };
+    nodes.forEach(n => n.addEventListener('click', () => { auto = false; set(+n.dataset.i) })); set(0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { clearInterval(VIEWS.tick); VIEWS.tick = setInterval(() => { if (!auto || !document.body.contains(pd)) return clearInterval(VIEWS.tick); set((cur + 1) % nodes.length) }, 2600) }
+  },
+  techniques() {
+    const g = (location.hash.split('/')[2]) || state.g; state.g = GROUPS[g] ? g : 'all';
+    const list = D.techniques.filter(t => state.g === 'all' || t.g === state.g);
+    app.innerHTML = `
+    <h2 class="sec" style="margin-top:14px">AI engineering techniques<small>${list.length} shown</small></h2>
+    <div class="filters" role="group" aria-label="Filter by group">${[['all', 'All'], ...Object.entries(GROUPS)].map(([k, n]) => `<button class="chip" type="button" data-g="${k}" aria-pressed="${state.g === k}">${n}</button>`).join('')}</div>
+    <div class="tgrid">${list.map(t => `<details class="tech"><summary><span class="row1"><span class="gname">${GROUPS[t.g]}</span>${chip(t.status)}</span><h3>${esc(t.name)}</h3><p class="plain">${esc(t.plain)}</p></summary>
+      <div class="more"><div class="kv"><small>How it works</small><span>${esc(t.how)}</span></div><div class="kv"><small>Proof</small><span>${esc(t.proof)}</span></div></div></details>`).join('')}</div>`;
+    app.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { state.g = b.dataset.g; location.hash = state.g === 'all' ? '#/techniques' : `#/techniques/${state.g}` }));
+  },
+  agents() {
+    const depts = ['all', ...new Set(D.agents.map(a => a.dept))];
+    app.innerHTML = `
+    <h2 class="sec" style="margin-top:14px">Every agent's backend<small>Tap an agent</small></h2>
+    <div class="tools"><input class="search" id="q" type="search" placeholder="Search name, role or team" aria-label="Search agents" value="${esc(state.q)}"></div>
+    <div class="filters" role="group" aria-label="Filter by team">${depts.map(d => `<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${state.dept === d}">${d === 'all' ? 'All teams' : esc(d.split(':')[0])}</button>`).join('')}</div>
+    <p class="count" id="cnt"></p><div class="alist" id="al"></div>`;
+    const draw = () => { const q = state.q.toLowerCase();
+      const L = D.agents.filter(a => (state.dept === 'all' || a.dept === state.dept) && (!q || `${a.name} ${a.role} ${a.dept}`.toLowerCase().includes(q)));
+      $('#cnt').textContent = `${L.length} of ${D.agents.length} agents. Every one has lanes, a data scope, guardrails and eval suites in its contract.`;
+      $('#al').innerHTML = L.map(a => `<details class="agent"><summary><span class="dot" style="--c:${a.color}"></span><span class="nm"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span><span class="dp">${esc(a.dept)}</span>
+        <span class="badges">${a.relay ? '<span class="bdg">Daily relay</span>' : ''}${a.approval ? '<span class="bdg gold">Hemi approves</span>' : ''}</span></summary>
+        <div class="body">${a.where ? `<div class="kv"><small>Runs from</small><span>${esc(a.where)}</span></div>` : ''}
+          <div class="kv"><small>Model lanes</small><span>${esc(a.lanes.join(' · '))}</span></div>
+          <div class="kv"><small>Data scope</small><span>${{ public: 'Company files cleared for free cloud models; private files only on the local model', private: 'Private data, never sent to a cloud free tier', own: "Hemi's own documents, by his choice" }[a.scope]}</span></div>
+          ${a.guardrails ? `<div class="kv"><small>Guardrails</small><span>${a.guardrails} checks on every answer</span></div>` : ''}
+          ${a.evals_auto.length ? `<div class="kv"><small>Automated evals</small><span>${esc(a.evals_auto.join(', ').replace(/_/g, ' '))}</span></div>` : ''}
+          ${a.evals_people.length ? `<div class="kv"><small>Checked by people</small><span>${esc(a.evals_people.join(', ').replace(/_/g, ' '))}</span></div>` : ''}
+          ${a.techniques.length ? `<div class="kv"><small>Techniques in its code</small><span>${esc(a.techniques.join(', ').replace(/_/g, ' '))}</span></div>` : ''}
+          ${a.dept !== 'External agents' ? `<div class="kv"><small>Tools</small><span>${[a.browse && 'web research', a.code && 'runs code', 'reads and writes files'].filter(Boolean).join(' · ')}</span></div>` : ''}
+          ${a.note ? `<div class="kv"><small>Note</small><span>${esc(a.note)}</span></div>` : ''}</div></details>`).join('') || '<div class="empty">No agent matches.</div>' };
+    $('#q').addEventListener('input', e => { state.q = e.target.value; draw() });
+    app.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { state.dept = b.dataset.d; app.querySelectorAll('[data-d]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw() }));
+    draw();
+  },
+  models() {
+    app.innerHTML = `
+    <h2 class="sec" style="margin-top:14px">Cricket models<small>Scored on data they never saw</small></h2>
+    <p class="lead" style="font-size:15px;margin-bottom:16px">Brier score measures how far a probability is from what happened. Lower is better. Each model is shown against the simple guess it has to beat.</p>
+    <div class="mgrid">${D.models.map(m => { const a = m.ours, b = m.base, max = Math.max(a, b) || 1, weak = /weak/i.test(m.status);
+      return `<article class="panel model"><span class="st" style="--c:${weak ? 'var(--coral)' : 'var(--teal)'}">${esc(m.status)}</span><h3>${esc(m.name)}</h3><p>${esc(m.what)}</p>
+      <div class="cmp" role="img" aria-label="${esc(`${m.name}: ${m.metric}, baseline ${m.vs}`)}">
+        <div class="ln"><span>Our model</span><span class="tr"><i style="--c:var(--sky)" data-w="${a / max * 100}%"></i></span><output>${a.toFixed(3)}</output></div>
+        <div class="ln"><span>Baseline</span><span class="tr"><i style="--c:rgba(255,255,255,.28)" data-w="${b / max * 100}%"></i></span><output>${b.toFixed(3)}</output></div></div>
+      <p class="note">${esc(m.metric)} · baseline: ${esc(m.vs)} · test: ${esc(m.test)}</p></article>` }).join('')}</div>
+    <p class="note" style="margin-top:14px">We publish what each model does and how well it does it. The settings behind it stay in the private repo.</p>`;
+  },
+  evals() {
+    const e = D.evals, r = e.retrieval, ro = e.routing, names = { guardrails: 'Golden answers (format, invented numbers, actions)', injection: 'Prompt-injection flags', secrets: 'Secret and contact scrubbing', model_honesty: 'Model-claim honesty', licence_check: 'Data licence check' };
+    const ring = (v, lbl) => { const R = 44, C = 2 * Math.PI * R; return `<svg class="ring" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${lbl}: ${pct(v)}"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * v} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" fill="var(--ink)" font-family="Manrope" font-weight="700" font-size="22">${pct(v)}</text></svg>` };
+    app.innerHTML = `
+    <h2 class="sec" style="margin-top:14px">Evals<small>Run with one command, offline</small></h2>
+    <div class="egrid">
+      <div class="panel"><span class="mono" style="color:var(--sky)">Retrieval · ${r.questions} questions · ${r.passages} passages</span>
+        <h3 style="font-size:18px;margin-top:6px">Does the right file come back in the top 3?</h3>
+        <div class="bars">${[['bm25', 'Keywords', 'rgba(255,255,255,.35)'], ['vector', 'Vectors', 'var(--lilac)'], ['hybrid', 'Hybrid', 'var(--teal)']].map(([k, n, c]) => `<div class="bar3"><span>${n}</span><span class="tr"><i style="--c:${c}" data-w="${r[k].hit * 100}%"></i></span><output>${pct(r[k].hit)}</output></div>`).join('')}</div>
+        <p class="note">Mean reciprocal rank: keywords ${r.bm25.mrr}, vectors ${r.vector.mrr}, hybrid ${r.hybrid.mrr}. Hybrid merges both lists with reciprocal rank fusion. The questions were written before the first run and not tuned afterwards.</p></div>
+      <div class="panel" style="text-align:center"><span class="mono" style="color:var(--sky)">Routing · ${ro.tasks} jobs</span>
+        <h3 style="font-size:18px;margin-top:6px">Right owner picked first</h3>${ring(ro.top1, 'Right owner first')}
+        <p class="note">Right owner in the top 3: ${pct(ro.top3)}. ${ro.misses} of ${ro.tasks} jobs went to the wrong owner first; sharper role descriptions are the next fix.</p></div>
+    </div>
+    <h2 class="sec">Guardrail suites<small>Golden cases</small></h2>
+    <div class="panel">${Object.entries(e.golden).map(([k, v]) => `<div class="suite"><span>${names[k] || k}</span><b style="color:${v.passed === v.total ? 'var(--teal)' : 'var(--coral)'}">${v.passed}/${v.total}</b></div>`).join('')}
+      <div class="suite"><span>Agent contracts checked</span><b style="color:${e.contracts.problems ? 'var(--coral)' : 'var(--teal)'}">${e.contracts.agents} · ${e.contracts.problems} problems</b></div></div>
+    <p class="note" style="margin-top:12px">Next: a live suite that scores each agent's real answers on free models.</p>`;
+  },
+};
+
+fetch('./data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
+  D = d; $('#foot').insertAdjacentHTML('beforeend', ` Updated ${esc(d.updated)}.`); addEventListener('hashchange', go); go();
+}).catch(() => { app.innerHTML = '<div class="empty">The dashboard data could not load. Try again in a moment.</div>' });
+</script>
+</body>
+</html>
