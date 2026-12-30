@@ -1,4 +1,4 @@
-# 31 · Cric Secrets AI engineering dashboard and its rooftop screen (30 Dec 2026, preview)
+# 31 · Cric Secrets AI engineering dashboard and its rooftop screen (30 Dec 2026, live 5:26 PM ET on Hemi's yes)
 
 ## The ask
 Hemi (30 Dec 2026): show the AI engineer path behind Cric Secrets. Make every agent's backend follow AI engineering practice, then build a Cric Secrets dashboard, like the Vagupparai learning dashboard, shown on one of the rooftop screens, with everything we do: the techniques behind the ML models and behind running the agents.
