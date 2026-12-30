@@ -1,5 +1,9 @@
 # Build log (newest first)
 
+## 2026-12-30: Cric Secrets AI engineering dashboard + rooftop screen (preview, feat/engine-room)
+- Done: `/hq/engine/` dashboard (overview, techniques, agents, models, evals) fed by `hq/engine/data.json`, which Cric-Secrets `company/engine/export_dashboard.py` writes; a two-sided LED screen on the east deck beside Vagupparai shows the live numbers and opens the page. Details in website-docs/31.
+- Next: Hemi checks the 3D screen on his phone; live on his yes.
+
 ## 2026-12-17: Hemi's helicopter, CRIC SECRETS runs across the photo, Cric Secrets floor 52 (live)
 - Done: roof signs removed; an LED band runs CRIC SECRETS round all four faces of the tower over the photo; gloss-black helicopter (attack-helicopter shape, no weapons) with gold "Hemi"; floor 52 with 25 sport-expert cubicles and a players' lounge. Details in website-docs/29.
 - Next: record the new tour lines in his voice; keep upgrading interiors.
