@@ -195,7 +195,8 @@ const VIEWS = {
     <p class="count" id="cnt"></p><div class="alist" id="al"></div>`;
     const draw = () => { const q = state.q.toLowerCase();
       const L = D.agents.filter(a => (state.dept === 'all' || a.dept === state.dept) && (!q || `${a.name} ${a.role} ${a.dept}`.toLowerCase().includes(q)));
-      $('#cnt').textContent = `${L.length} of ${D.agents.length} agents. Every one has lanes, a data scope, guardrails and eval suites in its contract.`;
+      const inside = D.agents.filter(a => a.dept !== 'External agents').length;
+      $('#cnt').textContent = `${L.length} of ${D.agents.length} agents. All have model lanes and a data scope in their contract; the ${inside} company agents also have guardrails and eval suites.`;
       $('#al').innerHTML = L.map(a => `<details class="agent"><summary><span class="dot" style="--c:${a.color}"></span><span class="nm"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span><span class="dp">${esc(a.dept)}</span>
         <span class="badges">${a.relay ? '<span class="bdg">Daily relay</span>' : ''}${a.approval ? '<span class="bdg gold">Hemi approves</span>' : ''}</span></summary>
         <div class="body">${a.where ? `<div class="kv"><small>Runs from</small><span>${esc(a.where)}</span></div>` : ''}
