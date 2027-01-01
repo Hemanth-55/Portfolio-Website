@@ -183,5 +183,6 @@
  "Fifty-six AI agents and one human founder. They're named after Tamil kings, poets and scholars, and every department reports to me.": "kb-team",
  "Our Operations team handles security, finance, legal, design and this website. It has 9 agents, led by Mariamman.": "kb-dept-ops",
  "Our Job Hunter agent works in the news room on the roof terrace. It finds verified roles, programmes and partners in AI, sports and data, and drafts tailored applications. Nothing is sent without Hemi's approval.": "kb-agent-jobhunter",
- "Our AI News agent works in the news room on the roof terrace. It reads AI, sports-business and AI-in-sport news every day, checks it against trusted sources, and keeps Tamil and the office news wall up to date.": "kb-agent-ainews"
+ "Our AI News agent works in the news room on the roof terrace. It reads AI, sports-business and AI-in-sport news every day, checks it against trusted sources, and keeps Tamil and the office news wall up to date.": "kb-agent-ainews",
+ "I heard someone say that quantum physics says nothing exists until it's observed. So what if the version of you that is struggling only exists because that is what you're choosing to look at? Anyway, have a good day.": "host-welcome-note"
 }
